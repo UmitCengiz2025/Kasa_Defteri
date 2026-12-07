@@ -1,85 +1,4 @@
-/* NexTR — 0xCF Fihrist / Okuma Modu (kasa.nextr.tr & ortak moduller) */
-html[data-reading-mode="1"] {
-  --nx-read-bg: #fcfbf7;
-  --nx-read-fg: #111827;
-  --nx-read-muted: #4b5563;
-  --nx-read-rule: rgba(17, 24, 39, 0.14);
-  font-size: clamp(14.5px, 0.28vw + 13.8px, 16px);
-}
-
-html[data-reading-mode="1"][data-theme="dark"],
-html[data-reading-mode="1"][data-theme="panel"],
-html[data-reading-mode="1"].dark {
-  --nx-read-bg: #0f1318;
-  --nx-read-fg: #edf2f7;
-  --nx-read-muted: #94a3b8;
-  --nx-read-rule: rgba(237, 242, 247, 0.14);
-}
-
-html[data-reading-mode="1"] body {
-  background: var(--nx-read-bg) !important;
-  color: var(--nx-read-fg) !important;
-  font-size: clamp(14.5px, 0.28vw + 13.8px, 16px) !important;
-  line-height: 1.68 !important;
-  text-wrap: pretty;
-  font-variant-numeric: tabular-nums;
-}
-
-html[data-reading-mode="1"] main,
-html[data-reading-mode="1"] .container,
-html[data-reading-mode="1"] .wrap,
-html[data-reading-mode="1"] .app-shell {
-  max-width: 78ch !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
-
-html[data-reading-mode="1"] h1,
-html[data-reading-mode="1"] h2,
-html[data-reading-mode="1"] h3,
-html[data-reading-mode="1"] h4 {
-  text-wrap: balance;
-  text-transform: none !important;
-  letter-spacing: -0.01em !important;
-  font-weight: 600 !important;
-  color: var(--nx-read-fg) !important;
-}
-
-html[data-reading-mode="1"] .card,
-html[data-reading-mode="1"] .panel,
-html[data-reading-mode="1"] .box,
-html[data-reading-mode="1"] .kasa-card,
-html[data-reading-mode="1"] .stat-card,
-html[data-reading-mode="1"] .nx-card,
-html[data-reading-mode="1"] section,
-html[data-reading-mode="1"] article {
-  background: transparent !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--nx-read-rule) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-
-html[data-reading-mode="1"] table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-html[data-reading-mode="1"] th,
-html[data-reading-mode="1"] td {
-  border: 0 !important;
-  border-bottom: 1px solid var(--nx-read-rule) !important;
-  background: transparent !important;
-  color: var(--nx-read-fg) !important;
-}
-
-html[data-reading-mode="1"] .muted,
-html[data-reading-mode="1"] small {
-  color: var(--nx-read-muted) !important;
-}
-
+/* NexTR — 0xCF NexTR Proje Fihristi / Rehberi Modal Stilleri */
 .nx-fihrist-btn {
   display: inline-flex;
   align-items: center;
@@ -94,7 +13,6 @@ html[data-reading-mode="1"] small {
   line-height: 1.2;
   cursor: pointer;
 }
-
 .nx-fihrist-btn svg {
   width: 14px;
   height: 14px;
@@ -104,9 +22,80 @@ html[data-reading-mode="1"] small {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
-.nx-fihrist-btn[aria-pressed="true"] {
-  border-color: currentColor;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.nx-fihrist-btn[aria-expanded="true"] { border-color: currentColor; }
+.nx-fihrist-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  background: rgba(10, 14, 20, 0.56);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
+.nx-fihrist-backdrop.is-open { display: flex; }
+.nx-fihrist-dialog {
+  --nx-m-bg: #ffffff;
+  --nx-m-fg: #111827;
+  --nx-m-muted: #4b5563;
+  --nx-m-border: rgba(17, 24, 39, 0.14);
+  --nx-m-hover: rgba(17, 24, 39, 0.04);
+  width: 100%;
+  max-width: 640px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--nx-m-bg);
+  color: var(--nx-m-fg);
+  border: 1px solid var(--nx-m-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+html[data-theme="dark"] .nx-fihrist-dialog,
+html[data-theme="panel"] .nx-fihrist-dialog,
+html.dark .nx-fihrist-dialog {
+  --nx-m-bg: #141920;
+  --nx-m-fg: #edf2f7;
+  --nx-m-muted: #94a3b8;
+  --nx-m-border: rgba(237, 242, 247, 0.14);
+  --nx-m-hover: rgba(237, 242, 247, 0.05);
+}
+.nx-fihrist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--nx-m-border);
+}
+.nx-fihrist-title { font-size: 15px; font-weight: 600; margin: 0; }
+.nx-fihrist-sub { font-size: 12px; color: var(--nx-m-muted); margin: 2px 0 0; }
+.nx-fihrist-close {
+  border: 1px solid var(--nx-m-border);
+  background: transparent;
+  color: var(--nx-m-fg);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nx-fihrist-grp { font-size: 11px; font-weight: 600; color: var(--nx-m-muted); margin: 14px 0 4px; }
+.nx-fihrist-list { display: flex; flex-direction: column; }
+.nx-fihrist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--nx-m-border);
+  text-decoration: none;
+  color: inherit;
+}
+.nx-fihrist-row:hover { background: var(--nx-m-hover); }
+.nx-fihrist-name { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.nx-fihrist-desc { font-size: 12px; color: var(--nx-m-muted); margin-top: 2px; }
+.nx-fihrist-url { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--nx-m-muted); white-space: nowrap; }
+.nx-fihrist-tag { font-size: 10.5px; padding: 1px 6px; border: 1px solid var(--nx-m-border); border-radius: 4px; color: var(--nx-m-fg); }

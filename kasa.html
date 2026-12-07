@@ -211,112 +211,34 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
 .hidden { display: none !important; }
 .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var(--border); }
-/* 0xCF Fihrist / Okuma Modu */
-html[data-reading-mode="1"][data-theme="light"] {
-  --bg: #FCFBF7;
-  --surface: #FCFBF7;
-  --surface2: #F4F1EA;
-  --border: rgba(17, 24, 39, 0.14);
-  --text: #111827;
-  --muted: #4B5563;
-}
-html[data-reading-mode="1"][data-theme="dark"] {
-  --bg: #0F1318;
-  --surface: #0F1318;
-  --surface2: #161B22;
-  --border: rgba(237, 242, 247, 0.14);
-  --text: #EDF2F7;
-  --muted: #94A3B8;
-}
-html[data-reading-mode="1"],
-html[data-reading-mode="1"] body {
-  font-size: clamp(14.5px, 0.28vw + 13.8px, 16px);
-  line-height: 1.68;
-  text-wrap: pretty;
-}
-html[data-reading-mode="1"] .stat-big,
-html[data-reading-mode="1"] .stat-mid,
-html[data-reading-mode="1"] .tx-amt,
-html[data-reading-mode="1"] #hdrRateBtn {
-  font-variant-numeric: tabular-nums;
-}
-html[data-reading-mode="1"] .brand-title,
-html[data-reading-mode="1"] .stat-lbl,
-html[data-reading-mode="1"] h1,
-html[data-reading-mode="1"] h2,
-html[data-reading-mode="1"] h3 {
-  text-wrap: balance;
-  text-transform: none;
-}
-html[data-reading-mode="1"] .app-shell {
-  max-width: 68ch;
-  border-left: 0;
-  border-right: 0;
-}
-html[data-reading-mode="1"] .card,
-html[data-reading-mode="1"] .tx-item,
-html[data-reading-mode="1"] .banner {
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
-  padding: 12px 0;
-  margin-bottom: 0;
-}
-html[data-reading-mode="1"] .grid-2,
-html[data-reading-mode="1"] .grid-3 {
-  grid-template-columns: 1fr;
-  gap: 0;
-  margin-bottom: 0;
-}
-html[data-reading-mode="1"] .sub-split {
-  border-top: 0;
-  padding-top: 4px;
-  margin-top: 4px;
-  font-size: 0.88rem;
-}
-html[data-reading-mode="1"] .tx-desc {
-  white-space: normal;
-  font-size: 0.96rem;
-  text-wrap: pretty;
-}
-html[data-reading-mode="1"] .tx-amt,
-html[data-reading-mode="1"] .stat-mid {
-  font-size: 1.02rem;
-}
-html[data-reading-mode="1"] .stat-big {
-  font-size: 1.55rem;
-}
-html[data-reading-mode="1"] .stat-lbl,
-html[data-reading-mode="1"] .tx-meta {
-  font-size: 0.86rem;
-}
-html[data-reading-mode="1"] .seg-tabs {
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  padding: 0 0 6px;
-}
-html[data-reading-mode="1"] .nav-btn.active {
-  background: transparent;
-}
+/* 0xCF NexTR Proje Fihristi / Rehberi Modalı */
 .btn-reading svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 14px; height: 14px; stroke: currentColor; fill: none;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
 }
-.btn-reading[aria-pressed="true"] {
-  border-color: var(--text);
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.btn-reading[aria-expanded="true"] { border-color: var(--text); color: var(--text); }
+.fihrist-backdrop {
+  position: fixed; inset: 0; background: rgba(8, 12, 18, 0.62);
+  display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80;
 }
+.fihrist-modal {
+  width: 100%; max-width: 540px; max-height: 84dvh; overflow-y: auto;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+}
+.fihrist-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.fihrist-grp { font-size: 11px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
+.fihrist-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 4px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit;
+}
+.fihrist-row:hover { background: var(--surface2); }
+.fihrist-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.fihrist-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.fihrist-url { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -337,7 +259,7 @@ html[data-reading-mode="1"] .nav-btn.active {
     <div class="top-actions">
       <button class="btn btn-sm" onclick="openRateSheet()" id="hdrRateBtn" title="Döviz Kurları">$34,80</button>
       <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" title="Tema Değiştir">☀️</button>
-      <button class="btn btn-sm btn-reading" onclick="toggleReadingMode()" id="readingModeBtn" aria-pressed="false" title="Fihrist / Okuma Modu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22z"/></svg><span>Fihrist</span></button>
+      <button class="btn btn-sm btn-reading" onclick="toggleFihristModal()" id="readingModeBtn" aria-expanded="false" title="NexTR Proje Fihristi / Rehberi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22z"/></svg><span>Fihrist</span></button>
     </div>
   </header>
 
@@ -1780,18 +1702,69 @@ function toggleTheme() {
   renderStats();
 }
 
-function applyReadingMode(on) {
-  const aktif = !!on;
-  if (aktif) document.documentElement.setAttribute("data-reading-mode", "1");
-  else document.documentElement.removeAttribute("data-reading-mode");
-  try { localStorage.setItem("kasa_v2_reading_mode", aktif ? "1" : "0"); } catch {}
-  const btn = document.getElementById("readingModeBtn");
-  if (btn) btn.setAttribute("aria-pressed", aktif ? "true" : "false");
+const NEXTR_FIHRIST_CANLI = [
+  { name: "NexTR Ana Portal", url: "https://nextr.tr", desc: "NexTR dijital çözüm merkezi, kurumsal vitrin ve dış erişim kapısı." },
+  { name: "Kasa Defteri (PWA)", url: "https://kasa.nextr.tr", desc: "Çoklu döviz (TRY/USD/EUR) destekli, cihaz HES ve Google Drive kilitli mobil kasa." },
+  { name: "Sudeloji · Odyoloji Platformu", url: "https://odyoloji.nextr.tr", desc: "Medikal odyoloji simülasyon, 20 klinik cihaz konsolu ve akademik eğitim." },
+  { name: "Sudeloji · Klinik Cihazlar (K2)", url: "https://odyoloji.nextr.tr/cihaz/", desc: "AC40 odyometri, ABR, OAE, timpanometri, REM-FIT ve vestibüler modüller." },
+  { name: "Sudeloji · Akademi & OSCE (K5)", url: "https://odyoloji.nextr.tr/akademi/", desc: "Öğrenci arşivi, QR eşleştirme ve akademik değerlendirme merkezi." },
+  { name: "Sudeloji · Yedek Alan Adı", url: "https://sudeloji.nextr.tr", desc: "Sudeloji alternatif kurumsal web erişim noktası." }
+];
+const NEXTR_FIHRIST_YEREL = [
+  { name: "NexTR Yerel Komuta Merkezi", url: "http://127.0.0.1:5000", desc: "Ana Flask sunucusu, portföy, kasa ve ticaret/analitik motorları." },
+  { name: "Sudeloji Yerel Sunucu", url: "http://127.0.0.1:5055", desc: "Sudeloji yerel Flask geliştirme ve klinik test sunucusu." },
+  { name: "Maestro AI Köprüsü", url: "http://127.0.0.1:5077", desc: "Yerel ajansal CLI ve kod denetim köprüsü." }
+];
+
+function _fihristEsc(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-function toggleReadingMode() {
-  applyReadingMode(!document.documentElement.hasAttribute("data-reading-mode"));
+function _fihristRows(items) {
+  return items.map((it) => {
+    let aktif = false;
+    try { const u = new URL(it.url); aktif = u.origin === location.origin; } catch {}
+    const kisa = it.url.replace(/^https?:\/\//, "");
+    return `<a class="fihrist-row" href="${_fihristEsc(it.url)}" target="_blank" rel="noopener noreferrer">` +
+      `<div><div class="fihrist-name">${_fihristEsc(it.name)}${aktif ? ' <span class="pill pill-gold">Aktif</span>' : ""}</div>` +
+      `<div class="fihrist-desc">${_fihristEsc(it.desc)}</div></div>` +
+      `<span class="fihrist-url">${_fihristEsc(kisa)}</span></a>`;
+  }).join("");
 }
+
+function closeFihristModal() {
+  const bd = document.getElementById("kasaFihristBackdrop");
+  if (bd) bd.classList.add("hidden");
+  const btn = document.getElementById("readingModeBtn");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function toggleFihristModal() {
+  let bd = document.getElementById("kasaFihristBackdrop");
+  if (!bd) {
+    bd = document.createElement("div");
+    bd.id = "kasaFihristBackdrop";
+    bd.className = "fihrist-backdrop hidden";
+    bd.setAttribute("role", "dialog");
+    bd.setAttribute("aria-modal", "true");
+    bd.setAttribute("aria-label", "NexTR Proje Fihristi");
+    bd.innerHTML =
+      `<div class="fihrist-modal"><div class="fihrist-head">` +
+      `<div><div style="font-size:15px;font-weight:700">NexTR Proje Fihristi</div>` +
+      `<div style="font-size:11.5px;color:var(--muted)">Aktif GitHub Pages, web portalları ve yerel servisler</div></div>` +
+      `<button class="btn btn-sm" type="button" onclick="closeFihristModal()" aria-label="Kapat">✕</button></div>` +
+      `<div class="fihrist-grp">Yayınlanmış Web &amp; GitHub Pages Projeleri</div><div>${_fihristRows(NEXTR_FIHRIST_CANLI)}</div>` +
+      `<div class="fihrist-grp">Yerel Geliştirme / Komuta Servisleri</div><div>${_fihristRows(NEXTR_FIHRIST_YEREL)}</div></div>`;
+    bd.addEventListener("click", (ev) => { if (ev.target === bd) closeFihristModal(); });
+    document.body.appendChild(bd);
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !bd.classList.contains("hidden")) closeFihristModal(); });
+  }
+  const acilacak = bd.classList.contains("hidden");
+  bd.classList.toggle("hidden", !acilacak);
+  const btn = document.getElementById("readingModeBtn");
+  if (btn) btn.setAttribute("aria-expanded", acilacak ? "true" : "false");
+}
+window.toggleReadingMode = toggleFihristModal;
 
 function saveUserProfile() {
   if (!activePayload) {
@@ -1837,7 +1810,7 @@ function copyHesCode() {
   const savedTheme = localStorage.getItem("kasa_v2_theme") || "dark";
   document.documentElement.setAttribute("data-theme", savedTheme);
   document.getElementById("themeBtn").innerText = savedTheme === "dark" ? "☀️" : "🌙";
-  applyReadingMode((() => { try { return localStorage.getItem("kasa_v2_reading_mode") === "1"; } catch { return false; } })());
+  try { document.documentElement.removeAttribute("data-reading-mode"); } catch {}
 
   document.getElementById("cfgApiUrl").value = connCfg.apiUrl || "";
   document.getElementById("cfgAdminWa").value = connCfg.adminWa || "";
