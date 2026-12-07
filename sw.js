@@ -1,3 +1,4 @@
+// build-trigger: 2026-12-08T02:55
 // NexTR Kasa Defteri — Network-Only Service Worker (Önbellek Kapalı / Anında Güncelleme)
 self.addEventListener("install", () => {
   self.skipWaiting();
