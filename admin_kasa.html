@@ -404,6 +404,10 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
     </div>
     <nav class="nx-a5-bar-sag" aria-label="Gezinme">
       <a class="nx-a5-nav-link" href="index.html">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Geri
+      </a>
+      <a class="nx-a5-nav-link" href="https://nextr.tr">
         <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
         Ana Sayfa
       </a>
@@ -553,6 +557,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
           <tbody id="memberTbody"></tbody>
         </table>
       </div>
+      <div id="memberPager" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);"></div>
     </div>
   </section>
 
@@ -630,6 +635,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
         </thead>
         <tbody id="txTbody"></tbody>
       </table>
+      <div id="adminTxPager" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);"></div>
     </div>
   </section>
 
@@ -1196,6 +1202,9 @@ function reissueMemberQR(hes) {
   }
 }
 
+const ADMIN_PAGE_LIMIT = 20;
+let admMemberPage = 1;
+let admCashPage = 1;
 function renderMembers() {
   const q = (document.getElementById("memberSearch").value || "").toLowerCase();
   const nowSec = Math.floor(Date.now() / 1000);
@@ -1205,12 +1214,22 @@ function renderMembers() {
     (m.gmail || "").toLowerCase().includes(q)
   );
   document.getElementById("memberCount").innerText = list.length;
+  const totalP = Math.max(1, Math.ceil(list.length / ADMIN_PAGE_LIMIT));
+  if (admMemberPage > totalP) admMemberPage = totalP;
+  if (admMemberPage < 1) admMemberPage = 1;
+  const pageList = list.slice((admMemberPage - 1) * ADMIN_PAGE_LIMIT, admMemberPage * ADMIN_PAGE_LIMIT);
+  const mp = document.getElementById("memberPager");
+  if (mp) {
+    mp.innerHTML = list.length > ADMIN_PAGE_LIMIT
+      ? `<button type="button" class="btn btn-sm" onclick="admMemberPage--;renderMembers();" ${admMemberPage <= 1 ? "disabled" : ""}>← Önceki</button><span>Sayfa ${admMemberPage} / ${totalP} (Maks ${ADMIN_PAGE_LIMIT} satır)</span><button type="button" class="btn btn-sm" onclick="admMemberPage++;renderMembers();" ${admMemberPage >= totalP ? "disabled" : ""}>Sonraki →</button>`
+      : "";
+  }
   const tb = document.getElementById("memberTbody");
-  if (!list.length) {
+  if (!pageList.length) {
     tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Henüz kayıtlı üye yok.</td></tr>`;
     return;
   }
-  tb.innerHTML = list.map(m => {
+  tb.innerHTML = pageList.map(m => {
     const remDays = Math.ceil((m.expSec - nowSec) / 86400);
     const badge = remDays > 7
       ? `<span class="pill pill-inc">${remDays} Gün</span>`
@@ -1309,12 +1328,22 @@ function renderCash() {
   document.getElementById("pIncTL").innerText = fmtMoney(pInc, "TL");
   document.getElementById("pExpTL").innerText = fmtMoney(pExp, "TL");
 
+  const totalCP = Math.max(1, Math.ceil(filtered.length / ADMIN_PAGE_LIMIT));
+  if (admCashPage > totalCP) admCashPage = totalCP;
+  if (admCashPage < 1) admCashPage = 1;
+  const pageCash = filtered.slice((admCashPage - 1) * ADMIN_PAGE_LIMIT, admCashPage * ADMIN_PAGE_LIMIT);
+  const cp = document.getElementById("adminTxPager");
+  if (cp) {
+    cp.innerHTML = filtered.length > ADMIN_PAGE_LIMIT
+      ? `<button type="button" class="btn btn-sm" onclick="admCashPage--;renderCash();window.scrollTo(0,0);" ${admCashPage <= 1 ? "disabled" : ""}>← Önceki</button><span>Sayfa ${admCashPage} / ${totalCP} (Maks ${ADMIN_PAGE_LIMIT} satır)</span><button type="button" class="btn btn-sm" onclick="admCashPage++;renderCash();window.scrollTo(0,0);" ${admCashPage >= totalCP ? "disabled" : ""}>Sonraki →</button>`
+      : "";
+  }
   const tb = document.getElementById("txTbody");
-  if (!filtered.length) {
+  if (!pageCash.length) {
     tb.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">Kayıt bulunamadı.</td></tr>`;
     return;
   }
-  tb.innerHTML = filtered.map(t => {
+  tb.innerHTML = pageCash.map(t => {
     const isInc = t.type === "INCOME";
     const tl = getTxTl(t);
     const rateUsed = t.currency === "TL" ? "1.00" : (isInc ? rates[t.currency] : t.lockedRate);
@@ -1658,6 +1687,9 @@ function switchTab(t) {
     document.getElementById("sec" + cap).classList.toggle("hidden", x !== t);
     document.getElementById("tBtn" + cap).classList.toggle("active", x === t);
   });
+  window.scrollTo(0, 0);
+  if (document.documentElement) document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
   if (t === "cash") renderCash();
   if (t === "stat") renderStats();
 }
