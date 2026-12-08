@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#16181C">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,11 +16,11 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root[data-theme="light"] {
-  --bg: #F2F4F7;
+  --bg: #ffffff;
   --surface: #FFFFFF;
   --surface2: #FFFFFF;
   --border: #94A3B8;
-  --text: #000000;
+  --text: #111111;
   --muted: #222222;
   --gold: #7A5808;
   --gold-soft: rgba(122, 88, 8, 0.11);
@@ -57,7 +57,7 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  max-width: 520px;
+  max-width: 820px;
   margin: 0 auto;
   background: var(--bg);
   border-left: 1px solid var(--border);
@@ -201,7 +201,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
 }
 .sheet {
   background: var(--surface); border-top: 1px solid var(--border);
-  border-radius: 12px 12px 0 0; width: 100%; max-width: 520px;
+  border-radius: 12px 12px 0 0; width: 100%; max-width: 820px;
   padding: 16px 15px 22px; max-height: 90dvh; overflow-y: auto;
 }
 .qr-frame {
@@ -222,7 +222,7 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
   display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80;
 }
 .fihrist-modal {
-  width: 100%; max-width: 540px; max-height: 84dvh; overflow-y: auto;
+  width: 100%; max-width: 820px; max-height: 84dvh; overflow-y: auto;
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
   border-radius: 10px; padding: 16px 18px;
 }
@@ -239,6 +239,182 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
 .fihrist-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .fihrist-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .fihrist-url { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); white-space: nowrap; }
+
+:root[data-theme="renkli"] {
+  --bg: #f3f7fc;
+  --surface: #ffffff;
+  --surface2: #e8f1fb;
+  --border: #93c5fd;
+  --text: #0f172a;
+  --muted: #334155;
+  --gold: #1e3a8a;
+  --gold-soft: rgba(30, 58, 138, 0.10);
+  --green: #166534;
+  --green-soft: rgba(22, 101, 52, 0.11);
+  --red: #991b1b;
+  --red-soft: rgba(153, 27, 27, 0.11);
+}
+
+/* NexTR Glassmorphism Açılır Menü Bileşeni */
+.nx-glass-select {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 110px;
+  vertical-align: middle;
+  font-family: inherit;
+  z-index: 20;
+}
+
+.nx-glass-select.is-open {
+  z-index: 950;
+}
+
+.nx-gs-trigger {
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--nx-border, #94a3b8);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--nx-text, #000000);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.nx-gs-trigger:hover {
+  border-color: var(--nx-accent, #7a5808);
+}
+
+.nx-gs-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.nx-gs-caret {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.16s ease;
+}
+
+.nx-glass-select.is-open .nx-gs-caret {
+  transform: rotate(180deg);
+}
+
+.nx-gs-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-width: min(360px, 86vw);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--nx-border, #94a3b8);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 960;
+}
+
+.nx-glass-select.is-open .nx-gs-menu {
+  display: flex;
+}
+
+.nx-gs-opt {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--nx-text, #000000);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 6px 9px;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.nx-gs-opt:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.nx-gs-opt.is-selected {
+  background: rgba(122, 88, 8, 0.12);
+  border-color: var(--nx-accent, #7a5808);
+  color: var(--nx-accent, #7a5808);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .nx-gs-trigger {
+  background: rgba(27, 33, 43, 0.88);
+  border-color: var(--nx-border, #2e3746);
+  color: var(--nx-text, #e4e8ef);
+}
+
+html[data-theme="dark"] .nx-gs-menu {
+  background: rgba(24, 30, 40, 0.95);
+  border-color: var(--nx-border, #2e3746);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .nx-gs-opt {
+  color: var(--nx-text, #e4e8ef);
+}
+
+html[data-theme="dark"] .nx-gs-opt:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .nx-gs-opt.is-selected {
+  background: rgba(194, 160, 70, 0.16);
+  border-color: var(--nx-accent, #c2a046);
+  color: var(--nx-accent, #c2a046);
+}
+
+html[data-theme="renkli"] .nx-gs-trigger {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #93c5fd;
+  color: #0f172a;
+}
+
+html[data-theme="renkli"] .nx-gs-menu {
+  background: rgba(243, 247, 252, 0.96);
+  border-color: #93c5fd;
+}
+
+html[data-theme="renkli"] .nx-gs-opt.is-selected {
+  background: #dbeafe;
+  border-color: #1e3a8a;
+  color: #1e3a8a;
+}
+
 </style>
 </head>
 <body>
@@ -258,8 +434,8 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
     </div>
     <div class="top-actions">
       <button class="btn btn-sm" onclick="openRateSheet()" id="hdrRateBtn" title="Döviz Kurları">$34,80</button>
-      <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" title="Tema Değiştir">☀️</button>
-      <button class="btn btn-sm btn-reading" onclick="toggleFihristModal()" id="readingModeBtn" aria-expanded="false" title="NexTR Proje Fihristi / Rehberi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22z"/></svg><span>Fihrist</span></button>
+      <button class="btn btn-sm hidden" onclick="switchScreen('home')" id="kasaBackBtn">← Geri</button>
+      <button class="btn btn-sm hidden" onclick="switchScreen('home')" id="kasaHomeBtn">Ana Sayfa</button>
     </div>
   </header>
 
@@ -333,22 +509,9 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
         <div><label>Bitiş</label><input type="date" id="txEnd" onchange="renderAll()"></div>
       </div>
       <div class="grid-3" style="margin-bottom:8px">
-        <select id="txType" onchange="renderAll()">
-          <option value="ALL">Tüm Türler</option>
-          <option value="INCOME">Gelir (+)</option>
-          <option value="EXPENSE">Gider (-)</option>
-        </select>
-        <select id="txCur" onchange="renderAll()">
-          <option value="ALL">Tüm Paralar</option>
-          <option value="TL">TL (₺)</option>
-          <option value="USD">USD ($)</option>
-          <option value="EUR">EUR (€)</option>
-        </select>
-        <select id="txLoc" onchange="renderAll()">
-          <option value="ALL">Tüm Konumlar</option>
-          <option value="BANK">Banka</option>
-          <option value="WALLET">Cüzdan</option>
-        </select>
+        <div class="nx-glass-select" id="txType" data-onchange="renderAll()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Türler</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Türler</button><button type="button" class="nx-gs-opt" role="option" data-value="INCOME">Gelir (+)</button><button type="button" class="nx-gs-opt" role="option" data-value="EXPENSE">Gider (-)</button></div></div>
+        <div class="nx-glass-select" id="txCur" data-onchange="renderAll()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Paralar</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Paralar</button><button type="button" class="nx-gs-opt" role="option" data-value="TL">TL (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR (€)</button></div></div>
+        <div class="nx-glass-select" id="txLoc" data-onchange="renderAll()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Konumlar</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Konumlar</button><button type="button" class="nx-gs-opt" role="option" data-value="BANK">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span class="stat-lbl">Sıralama Ölçütü:</span>
@@ -422,6 +585,22 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
       </div>
     </div>
 
+    
+    <div class="card" id="kasaTemaAyarKart">
+      <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Görünüm ve Tema (Ayarlar)</strong>
+      <div class="nx-glass-select" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
+        <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="nx-gs-label">Aydınlık (Varsayılan)</span>
+          <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nx-gs-menu" role="listbox">
+          <button type="button" class="nx-gs-opt is-selected" role="option" data-value="light" data-selected="1">Aydınlık (Varsayılan)</button>
+          <button type="button" class="nx-gs-opt" role="option" data-value="dark">Karanlık</button>
+          <button type="button" class="nx-gs-opt" role="option" data-value="renkli">Renkli</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CİHAZ HES & GMAIL KİMLİK KARTI -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -464,12 +643,7 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
         <div class="grid-2" style="margin-bottom:8px">
           <div>
             <label>Lisans Paketi</label>
-            <select id="reqDaysSelect">
-              <option value="30">1 Aylık (30 Gün)</option>
-              <option value="90">3 Aylık (90 Gün)</option>
-              <option value="180">6 Aylık (180 Gün)</option>
-              <option value="365">1 Yıllık (365 Gün)</option>
-            </select>
+            <div class="nx-glass-select" id="reqDaysSelect" data-value="30"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">1 Aylık (30 Gün)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="30" data-selected="1">1 Aylık (30 Gün)</button><button type="button" class="nx-gs-opt" role="option" data-value="90">3 Aylık (90 Gün)</button><button type="button" class="nx-gs-opt" role="option" data-value="180">6 Aylık (180 Gün)</button><button type="button" class="nx-gs-opt" role="option" data-value="365">1 Yıllık (365 Gün)</button></div></div>
           </div>
           <div>
             <label>Ödeme / Dekont Notu</label>
@@ -616,18 +790,11 @@ video { width: 100%; max-width: 280px; border-radius: 8px; border: 1px solid var
       <div class="grid-2" style="margin-bottom:9px">
         <div>
           <label>Para Birimi</label>
-          <select id="fCur" onchange="updateFormRateVis()">
-            <option value="TL">Türk Lirası (₺)</option>
-            <option value="USD">ABD Doları ($)</option>
-            <option value="EUR">Euro (€)</option>
-          </select>
+          <div class="nx-glass-select" id="fCur" data-onchange="updateFormRateVis()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Türk Lirası (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">Türk Lirası (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">ABD Doları ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">Euro (€)</button></div></div>
         </div>
         <div>
           <label>Kasa Konumu</label>
-          <select id="fLoc">
-            <option value="BANK">Banka</option>
-            <option value="WALLET">Cüzdan (Nakit)</option>
-          </select>
+          <div class="nx-glass-select" id="fLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan (Nakit)</button></div></div>
         </div>
       </div>
       <div class="grid-2" style="margin-bottom:9px">
@@ -1388,6 +1555,7 @@ function switchScreen(name) {
     document.getElementById("sec" + cap).classList.toggle("active", s === name);
     document.getElementById("nav" + cap).classList.toggle("active", s === name);
   });
+  var b1 = document.getElementById("kasaBackBtn"); var b2 = document.getElementById("kasaHomeBtn"); if (b1) b1.classList.toggle("hidden", name === "home"); if (b2) b2.classList.toggle("hidden", name === "home");
   if (name === "stat") renderStats();
 }
 
@@ -1698,7 +1866,7 @@ function toggleTheme() {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("kasa_v2_theme", next);
-  document.getElementById("themeBtn").innerText = next === "dark" ? "☀️" : "🌙";
+  if (window.NexTRTema) window.NexTRTema.uygula(next, true);
   renderStats();
 }
 
@@ -1807,9 +1975,9 @@ function copyHesCode() {
     history.replaceState({}, "", location.pathname);
   }
 
-  const savedTheme = localStorage.getItem("kasa_v2_theme") || "dark";
+  const savedTheme = localStorage.getItem("nx_tema") || localStorage.getItem("kasa_v2_theme") || "light";
   document.documentElement.setAttribute("data-theme", savedTheme);
-  document.getElementById("themeBtn").innerText = savedTheme === "dark" ? "☀️" : "🌙";
+  if (window.NexTRTema) { window.NexTRTema.uygula(savedTheme, false); window.NexTRTema.bagla(); }
   try { document.documentElement.removeAttribute("data-reading-mode"); } catch {}
 
   document.getElementById("cfgApiUrl").value = connCfg.apiUrl || "";
@@ -1844,6 +2012,427 @@ function copyHesCode() {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 })();
+</script>
+<script>
+/* NexTR Glassmorphism Açılır Menü Yöneticisi — Geriye Dönük Tam Uyumlu */
+(function (global) {
+  "use strict";
+  if (global.__nxGlassSelectYuklendi) return;
+  global.__nxGlassSelectYuklendi = true;
+
+  var CARET_SVG =
+    '<svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M6 9l6 6 6-6"/></svg>';
+
+  var tumMenuler = [];
+
+  function hepsiniKapat(haric) {
+    for (var i = 0; i < tumMenuler.length; i++) {
+      var el = tumMenuler[i];
+      if (el && el !== haric) {
+        el.classList.remove("is-open");
+        var tr = el.querySelector(":scope > .nx-gs-trigger");
+        if (tr) tr.setAttribute("aria-expanded", "false");
+      }
+    }
+  }
+
+  function optionListesiOku(el) {
+    var menu = el.querySelector(":scope > .nx-gs-menu");
+    var btns = menu ? Array.prototype.slice.call(menu.querySelectorAll(".nx-gs-opt")) : [];
+    btns.item = function (idx) { return btns[idx] || null; };
+    return btns;
+  }
+
+  function secenekButonYap(val, text, selected) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "nx-gs-opt" + (selected ? " is-selected" : "");
+    b.setAttribute("role", "option");
+    b.setAttribute("data-value", String(val != null ? val : text || ""));
+    if (selected) b.setAttribute("data-selected", "1");
+    b.textContent = String(text != null ? text : val || "");
+    return b;
+  }
+
+  function guncelleGorunum(el) {
+    var opts = optionListesiOku(el);
+    var lbl = el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
+    var hidden = el.querySelector(':scope > input[type="hidden"]');
+    var secili = null;
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].classList.contains("is-selected") || opts[i].getAttribute("data-selected") === "1") {
+        secili = opts[i];
+        break;
+      }
+    }
+    if (!secili && opts.length > 0) {
+      secili = opts[0];
+      secili.classList.add("is-selected");
+      secili.setAttribute("data-selected", "1");
+    }
+    if (lbl) lbl.textContent = secili ? secili.textContent : "Seçiniz";
+    if (hidden) hidden.value = secili ? (secili.getAttribute("data-value") || "") : "";
+  }
+
+  function tetikleDegisim(el) {
+    var ev = new Event("change", { bubbles: true });
+    el.dispatchEvent(ev);
+    var code = el.getAttribute("data-onchange");
+    if (code) {
+      try {
+        (new Function("event", code)).call(el, ev);
+      } catch (e) {}
+    }
+  }
+
+  function secimYap(el, hedefOpt, kullaniciTetigi) {
+    var opts = optionListesiOku(el);
+    for (var i = 0; i < opts.length; i++) {
+      var aktif = opts[i] === hedefOpt;
+      opts[i].classList.toggle("is-selected", aktif);
+      if (aktif) opts[i].setAttribute("data-selected", "1");
+      else opts[i].removeAttribute("data-selected");
+      opts[i].setAttribute("aria-selected", aktif ? "true" : "false");
+    }
+    guncelleGorunum(el);
+    if (kullaniciTetigi) {
+      el.classList.remove("is-open");
+      var tr = el.querySelector(":scope > .nx-gs-trigger");
+      if (tr) tr.setAttribute("aria-expanded", "false");
+      tetikleDegisim(el);
+    }
+  }
+
+  function optionHtmlToButtons(menu, htmlStr) {
+    menu.innerHTML = "";
+    var tmp = document.createElement("div");
+    tmp.innerHTML = String(htmlStr || "").replace(/<option\b/gi, "<div data-nx-tmp-opt='1'").replace(/<\/option>/gi, "</div>");
+    var items = tmp.querySelectorAll("[data-nx-tmp-opt='1']");
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var val = it.hasAttribute("value") ? it.getAttribute("value") : it.textContent.trim();
+      var sel = it.hasAttribute("selected") || it.getAttribute("data-selected") === "1";
+      menu.appendChild(secenekButonYap(val, it.textContent.trim(), sel));
+    }
+  }
+
+  function enhance(el) {
+    if (!el || el.getAttribute("data-nx-gs-hazir") === "1") return;
+    el.setAttribute("data-nx-gs-hazir", "1");
+    if (tumMenuler.indexOf(el) === -1) tumMenuler.push(el);
+
+    var hamOpts = Array.prototype.slice.call(el.querySelectorAll(":scope > .nx-gs-opt"));
+    var nameAttr = el.getAttribute("data-name") || el.getAttribute("name") || "";
+
+    var menu = document.createElement("div");
+    menu.className = "nx-gs-menu";
+    menu.setAttribute("role", "listbox");
+
+    for (var i = 0; i < hamOpts.length; i++) {
+      var opt = hamOpts[i];
+      if (!opt.hasAttribute("data-value") && opt.hasAttribute("value")) {
+        opt.setAttribute("data-value", opt.getAttribute("value"));
+      }
+      if (opt.getAttribute("data-selected") === "1") {
+        opt.classList.add("is-selected");
+      }
+      opt.setAttribute("role", "option");
+      menu.appendChild(opt);
+    }
+
+    var trig = document.createElement("button");
+    trig.type = "button";
+    trig.className = "nx-gs-trigger";
+    trig.setAttribute("aria-haspopup", "listbox");
+    trig.setAttribute("aria-expanded", "false");
+    trig.innerHTML = '<span class="nx-gs-label">Seçiniz</span>' + CARET_SVG;
+
+    el.innerHTML = "";
+    if (nameAttr) {
+      var hidden = document.createElement("input");
+      hidden.type = "hidden";
+      hidden.name = nameAttr;
+      el.appendChild(hidden);
+    }
+    el.appendChild(trig);
+    el.appendChild(menu);
+
+    function optPropTanimla(btn) {
+      if (btn.__nxOptHazir) return;
+      btn.__nxOptHazir = true;
+      Object.defineProperty(btn, "value", {
+        configurable: true,
+        get: function () { return btn.getAttribute("data-value") || ""; },
+        set: function (v) { btn.setAttribute("data-value", String(v != null ? v : "")); guncelleGorunum(el); }
+      });
+      Object.defineProperty(btn, "text", {
+        configurable: true,
+        get: function () { return btn.textContent || ""; },
+        set: function (v) { btn.textContent = String(v != null ? v : ""); guncelleGorunum(el); }
+      });
+      Object.defineProperty(btn, "selected", {
+        configurable: true,
+        get: function () { return btn.classList.contains("is-selected"); },
+        set: function (v) { if (v) secimYap(el, btn, false); else btn.classList.remove("is-selected"); }
+      });
+    }
+
+    optionListesiOku(el).forEach(optPropTanimla);
+    guncelleGorunum(el);
+
+    trig.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var acik = el.classList.contains("is-open");
+      hepsiniKapat(acik ? null : el);
+      el.classList.toggle("is-open", !acik);
+      trig.setAttribute("aria-expanded", !acik ? "true" : "false");
+    });
+
+    menu.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".nx-gs-opt");
+      if (!b) return;
+      ev.stopPropagation();
+      secimYap(el, b, true);
+    });
+
+    // Mevcut JS kodlari ile %100 uyumlu value / selectedIndex / options / innerHTML / appendChild arayuzu
+    Object.defineProperty(el, "value", {
+      configurable: true,
+      get: function () {
+        var opts = optionListesiOku(el);
+        for (var j = 0; j < opts.length; j++) {
+          if (opts[j].classList.contains("is-selected")) return opts[j].getAttribute("data-value") || "";
+        }
+        return opts.length ? (opts[0].getAttribute("data-value") || "") : "";
+      },
+      set: function (v) {
+        var hedef = String(v != null ? v : "");
+        var opts = optionListesiOku(el);
+        for (var j = 0; j < opts.length; j++) {
+          if ((opts[j].getAttribute("data-value") || "") === hedef || opts[j].textContent === hedef) {
+            secimYap(el, opts[j], false);
+            return;
+          }
+        }
+      }
+    });
+
+    Object.defineProperty(el, "selectedIndex", {
+      configurable: true,
+      get: function () {
+        var opts = optionListesiOku(el);
+        for (var j = 0; j < opts.length; j++) {
+          if (opts[j].classList.contains("is-selected")) return j;
+        }
+        return opts.length ? 0 : -1;
+      },
+      set: function (idx) {
+        var opts = optionListesiOku(el);
+        var i = Number(idx);
+        if (i >= 0 && i < opts.length) secimYap(el, opts[i], false);
+      }
+    });
+
+    Object.defineProperty(el, "options", {
+      configurable: true,
+      get: function () {
+        var opts = optionListesiOku(el);
+        opts.forEach(optPropTanimla);
+        return opts;
+      }
+    });
+
+    Object.defineProperty(el, "selectedOptions", {
+      configurable: true,
+      get: function () {
+        var opts = optionListesiOku(el);
+        opts.forEach(optPropTanimla);
+        return opts.filter(function (o) { return o.classList.contains("is-selected"); });
+      }
+    });
+
+    Object.defineProperty(el, "length", {
+      configurable: true,
+      get: function () { return optionListesiOku(el).length; }
+    });
+
+    el.add = function (node) {
+      if (!node) return;
+      var b = secenekButonYap(node.value || node.getAttribute?.("data-value") || node.textContent, node.text || node.textContent, !!node.selected);
+      optPropTanimla(b);
+      menu.appendChild(b);
+      guncelleGorunum(el);
+    };
+
+    var origAppend = Element.prototype.appendChild;
+    el.appendChild = function (node) {
+      if (node && node.tagName && node.tagName.toLowerCase() === "option") {
+        el.add(node);
+        return node;
+      }
+      if (node && node.classList && node.classList.contains("nx-gs-opt")) {
+        optPropTanimla(node);
+        menu.appendChild(node);
+        guncelleGorunum(el);
+        return node;
+      }
+      return origAppend.call(el, node);
+    };
+
+    Object.defineProperty(el, "innerHTML", {
+      configurable: true,
+      get: function () { return menu.innerHTML; },
+      set: function (htmlStr) {
+        optionHtmlToButtons(menu, htmlStr);
+        optionListesiOku(el).forEach(optPropTanimla);
+        guncelleGorunum(el);
+      }
+    });
+  }
+
+  document.addEventListener("click", function () { hepsiniKapat(null); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") hepsiniKapat(null); });
+
+  function init() {
+    document.querySelectorAll("[data-nx-select]").forEach(enhance);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+  if (typeof MutationObserver === "function" && document.documentElement) {
+    new MutationObserver(function () { init(); }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  global.NxGlassSelect = { init: init, enhance: enhance };
+})(window);
+
+</script>
+<script>
+/* NexTR Ortak Tekil Tema Yöneticisi (Yalnızca Ayarlar Sayfasından Kontrol Edilir) */
+(function (global) {
+  "use strict";
+
+  var ANAHTAR = "nx_tema";
+  var ESKI_KASA_ANAHTARI = "kasa_v2_theme";
+  var GECERLI_TEMALAR = ["light", "dark", "renkli"];
+  var ETIKETLER = {
+    light: "Aydınlık",
+    dark: "Karanlık",
+    renkli: "Renkli"
+  };
+
+  function gecerliMi(tema) {
+    return GECERLI_TEMALAR.indexOf(tema) !== -1;
+  }
+
+  function oku() {
+    var kayit = null;
+    try {
+      kayit = global.localStorage.getItem(ANAHTAR);
+      if (!gecerliMi(kayit)) {
+        var eski = global.localStorage.getItem(ESKI_KASA_ANAHTARI);
+        if (gecerliMi(eski)) {
+          kayit = eski;
+          global.localStorage.setItem(ANAHTAR, kayit);
+        }
+      }
+    } catch (_) {}
+    if (!gecerliMi(kayit)) {
+      kayit = "light";
+    }
+    return kayit;
+  }
+
+  function uygula(tema, kaydet) {
+    var hedef = gecerliMi(tema) ? tema : "light";
+    if (document.documentElement) {
+      document.documentElement.setAttribute("data-theme", hedef);
+      if (document.body) {
+        document.body.setAttribute("data-theme", hedef);
+      }
+    }
+    if (kaydet !== false) {
+      try {
+        global.localStorage.setItem(ANAHTAR, hedef);
+        global.localStorage.setItem(ESKI_KASA_ANAHTARI, hedef);
+      } catch (_) {}
+    }
+    secicileriSenkronla(hedef);
+    return hedef;
+  }
+
+  function secicileriSenkronla(aktifTema) {
+    var seciciler = document.querySelectorAll("[data-nx-tema-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      var el = seciciler[i];
+      if (el.value !== aktifTema) {
+        el.value = aktifTema;
+      }
+      var butonlar = el.querySelectorAll("[data-tema-deger]");
+      for (var j = 0; j < butonlar.length; j++) {
+        var btn = butonlar[j];
+        var secili = btn.getAttribute("data-tema-deger") === aktifTema;
+        btn.setAttribute("aria-pressed", secili ? "true" : "false");
+        btn.classList.toggle("aktif", secili);
+      }
+    }
+  }
+
+  function bagla() {
+    var seciciler = document.querySelectorAll("[data-nx-tema-secici]");
+    var aktif = oku();
+    for (var i = 0; i < seciciler.length; i++) {
+      (function (el) {
+        if (el.dataset.nxTemaBagli === "1") return;
+        el.dataset.nxTemaBagli = "1";
+        el.addEventListener("change", function (ev) {
+          var deger = (ev && ev.detail && ev.detail.value) || el.value;
+          if (gecerliMi(deger)) {
+            uygula(deger, true);
+          }
+        });
+        var butonlar = el.querySelectorAll("[data-tema-deger]");
+        for (var j = 0; j < butonlar.length; j++) {
+          butonlar[j].addEventListener("click", function () {
+            var d = this.getAttribute("data-tema-deger");
+            if (gecerliMi(d)) {
+              uygula(d, true);
+            }
+          });
+        }
+      })(seciciler[i]);
+    }
+    secicileriSenkronla(aktif);
+  }
+
+  // Sayfa yüklenirken flaşsız ilk uygulama
+  uygula(oku(), false);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bagla);
+  } else {
+    bagla();
+  }
+
+  global.addEventListener("storage", function (ev) {
+    if (ev && ev.key === ANAHTAR && gecerliMi(ev.newValue)) {
+      uygula(ev.newValue, false);
+    }
+  });
+
+  global.NexTRTema = {
+    anahtar: ANAHTAR,
+    temalar: GECERLI_TEMALAR.slice(),
+    etiketler: ETIKETLER,
+    oku: oku,
+    uygula: uygula,
+    bagla: bagla
+  };
+})(window);
+
 </script>
 </body>
 </html>
