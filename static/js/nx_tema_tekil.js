@@ -48,6 +48,9 @@
       } catch (_) {}
     }
     secicileriSenkronla(hedef);
+    try {
+      global.dispatchEvent(new CustomEvent("nx-tema-degisti", { detail: { tema: hedef } }));
+    } catch (_) {}
     return hedef;
   }
 

@@ -452,19 +452,21 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 }
 .nx-a5-bar-sag {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 5px;
   flex-shrink: 0;
 }
 .nx-a5-nav-link {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 0;
-  font-size: 11px;
+  min-width: 34px;
+  font-size: 9.5px;
   font-weight: 500;
   line-height: 1.1;
+  white-space: nowrap;
   color: var(--muted);
   background: transparent;
   border: none;
@@ -486,9 +488,9 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   stroke-linejoin: round;
 }
 .nx-a5-nav-link .nx-a5-ico {
-  width: 40px;
-  height: 32px;
-  padding: 6px 9px;
+  width: 34px;
+  height: 28px;
+  padding: 5px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -497,6 +499,55 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 .nx-a5-nav-link:hover .nx-a5-ico {
   background: var(--surface2);
   border-color: var(--gold);
+}
+.nx-a5-nav-link.is-active .nx-a5-ico {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.nx-tool-drawer {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.nx-tool-drawer[hidden] { display: none; }
+.nx-tool-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.nx-tool-chat-log {
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.nx-tool-chat-form { display: flex; gap: 6px; align-items: center; }
+.nx-a5-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  font-size: 12.5px; font-weight: 500; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+}
+.nx-a5-btn-primary { background: var(--gold); border-color: var(--gold); color: #ffffff; }
+.nx-a5-input {
+  width: 100%; padding: 7px 9px; font-size: 12.5px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+}
+@media (max-width: 720px) {
+  .nx-a5-bar { flex-wrap: wrap; }
+  .nx-a5-bar-sag { width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 4px; }
 }
 .nx-a5-list {
   display: flex;
@@ -585,63 +636,36 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 .nx-pager { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--muted); }
 
 
-:root[data-theme="dark"] .btn-gold {
-  background: #333a47;
-  color: #ffffff;
-  border-color: #4b5563;
-}
 #btnNewTxHome {
-  background: #ffffff;
-  border: 1px solid #2b303a;
+  background: #eef1f5;
+  border: 1px solid #94a3b8;
   color: #1f242c;
   font-size: 16px;
   font-weight: 400;
   letter-spacing: 0.015em;
   padding: 10px 14px;
+  cursor: pointer;
 }
-#btnNewTxHome:disabled,
-#btnNewTxHome.disabled {
-  opacity: 0.88;
-  color: #1f242c;
-  cursor: not-allowed;
-  pointer-events: auto;
+#btnNewTxHome:hover {
+  background: #e3e7ee;
+  border-color: #64748b;
 }
-:root[data-theme="dark"] #btnNewTxHome,
-:root[data-theme="dark"] #btnNewTxHome:disabled,
-:root[data-theme="dark"] #btnNewTxHome.disabled {
-  background: #1f242d;
+#btnNewTxHome.is-readonly {
+  background: #f1f3f6;
+  border-color: #cbd5e1;
+  color: #4b5563;
+  cursor: pointer;
+  opacity: 1;
+}
+:root[data-theme="dark"] #btnNewTxHome {
+  background: #272c35;
   border-color: #4b5563;
   color: #f3f4f6;
 }
-
-
-:root[data-theme="dark"] .btn-gold {
-  background: #333a47;
-  color: #ffffff;
-  border-color: #4b5563;
-}
-#btnNewTxHome {
-  background: #ffffff;
-  border: 1px solid #2b303a;
-  color: #1f242c;
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0.015em;
-  padding: 10px 14px;
-}
-#btnNewTxHome:disabled,
-#btnNewTxHome.disabled {
-  opacity: 0.88;
-  color: #1f242c;
-  cursor: not-allowed;
-  pointer-events: auto;
-}
-:root[data-theme="dark"] #btnNewTxHome,
-:root[data-theme="dark"] #btnNewTxHome:disabled,
-:root[data-theme="dark"] #btnNewTxHome.disabled {
-  background: #1f242d;
-  border-color: #4b5563;
-  color: #f3f4f6;
+:root[data-theme="dark"] #btnNewTxHome.is-readonly {
+  background: #20242c;
+  border-color: #374151;
+  color: #9ca3af;
 }
 
 </style>
@@ -1265,8 +1289,10 @@ function updateLicenseUI() {
     if (dialWrap) dialWrap.className = "dial-wrap locked";
     titleEl.innerText = "Kasa Yazma Kilidi Kapalı";
     subEl.innerText = "Ödeme bildirimi veya Aktivasyon Karekodu ile kasanızı açabilirsiniz.";
-    btnHome.disabled = true;
-    btnTop.disabled = true;
+    btnHome.classList.add("is-readonly");
+    btnHome.dataset.readonly = "1";
+    btnTop.classList.add("is-readonly");
+    btnTop.dataset.readonly = "1";
     certCard.classList.add("hidden");
     return;
   }
@@ -1294,8 +1320,10 @@ function updateLicenseUI() {
     if (dialWrap) dialWrap.className = "dial-wrap locked";
     titleEl.innerText = "Lisans Süresi Doldu (Salt Okunur Mod)";
     subEl.innerText = `Bitiş: ${expDateStr} • Geçmiş kayıtlarınız ve Drive yedeğiniz güvende.`;
-    btnHome.disabled = true;
-    btnTop.disabled = true;
+    btnHome.classList.add("is-readonly");
+    btnHome.dataset.readonly = "1";
+    btnTop.classList.add("is-readonly");
+    btnTop.dataset.readonly = "1";
   } else {
     isReadOnly = false;
     hdrBadge.className = remDays <= 7 ? "pill pill-gold" : "pill pill-inc";
@@ -1310,8 +1338,10 @@ function updateLicenseUI() {
     if (dialWrap) dialWrap.className = "dial-wrap unlocked";
     titleEl.innerText = `Lisans Aktif (${remDays} Gün Kaldı)`;
     subEl.innerText = `${activePayload.gmail} • Bitiş Tarihi: ${expDateStr}`;
-    btnHome.disabled = false;
-    btnTop.disabled = false;
+    btnHome.classList.remove("is-readonly");
+    btnHome.dataset.readonly = "0";
+    btnTop.classList.remove("is-readonly");
+    btnTop.dataset.readonly = "0";
   }
 }
 
@@ -2623,6 +2653,7 @@ function copyHesCode() {
       } catch (_) {}
     }
     secicileriSenkronla(hedef);
+    try { global.dispatchEvent(new CustomEvent("nx-tema-degisti", { detail: { tema: hedef } })); } catch (_) {}
     return hedef;
   }
 
@@ -2696,5 +2727,6 @@ function copyHesCode() {
 })(window);
 
 </script>
+<script src="static/js/nx_ust_bar.js" defer></script>
 </body>
 </html>

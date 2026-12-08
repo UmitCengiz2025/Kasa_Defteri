@@ -131,8 +131,8 @@ a:hover {
 
 .nx-a5-bar-sag {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -140,11 +140,13 @@ a:hover {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 0;
-  font-size: 11px;
+  min-width: 34px;
+  font-size: 9.5px;
   font-weight: 500;
   line-height: 1.1;
+  white-space: nowrap;
   color: var(--nx-muted);
   background: transparent;
   border: none;
@@ -235,9 +237,9 @@ a:hover {
 }
 
 .nx-a5-nav-link .nx-a5-ico {
-  width: 40px;
-  height: 32px;
-  padding: 6px 9px;
+  width: 34px;
+  height: 28px;
+  padding: 5px;
   background: var(--nx-surface);
   border: 1px solid var(--nx-border);
   border-radius: 6px;
@@ -247,6 +249,11 @@ a:hover {
 .nx-a5-nav-link:hover .nx-a5-ico {
   background: var(--nx-surface-alt);
   border-color: var(--nx-border-strong);
+}
+
+.nx-a5-nav-link.is-active .nx-a5-ico {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
 }
 
 .nx-a5-dev-ico {
@@ -403,12 +410,159 @@ a:hover {
   color: var(--nx-muted);
 }
 
-@media (max-width: 600px) {
+/* Sayfa İçi İnce Çerçeveli Araç Çekmecesi (Opak Overlay Olmadan) */
+.nx-tool-drawer {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  background: var(--nx-surface-alt);
+  color: var(--nx-text);
+  font-size: 13px;
+}
+
+.nx-tool-drawer[hidden] {
+  display: none;
+}
+
+.nx-tool-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.nx-tool-drawer-head strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nx-text);
+}
+
+.nx-tool-chat-log {
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--nx-border);
+  border-radius: 6px;
+  background: var(--nx-surface);
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.nx-tool-chat-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 2 Sütunlu Kompakt Ana Sayfa Proje Izgarası (0xCF İnce Bölme Çizgili) */
+.nx-a5-grid-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--nx-surface);
+}
+
+.nx-a5-grid-list .nx-a5-row {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--nx-border);
+  border-right: 1px solid var(--nx-border);
+}
+
+.nx-a5-grid-list .nx-a5-row:nth-child(2n) {
+  border-right: none;
+}
+
+.nx-a5-grid-list .nx-a5-row:last-child {
+  border-bottom: none;
+}
+
+.nx-a5-grid-list .nx-a5-row-sol {
+  width: 100%;
+  min-width: 0;
+}
+
+.nx-a5-grid-list .nx-a5-row-sol > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nx-a5-grid-list .nx-a5-dev-ico {
+  width: 28px;
+  height: 28px;
+}
+
+.nx-a5-grid-list .nx-a5-row-title {
+  font-size: 13px;
+}
+
+.nx-a5-grid-list .nx-a5-row-sub {
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cihaz İçi Tek Satır Ölçüm Kayıt Şeridi */
+.nx-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--nx-border);
+  border-radius: 6px;
+  background: var(--nx-surface-alt);
+  font-size: 12px;
+}
+
+.nx-save-bar-sol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nx-save-bar .nx-a5-input {
+  width: 126px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.nx-save-status {
+  color: var(--nx-muted);
+  font-size: 11.5px;
+}
+
+@media (max-width: 720px) {
+  .nx-a5-bar {
+    flex-wrap: wrap;
+  }
+  .nx-a5-bar-sag {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 620px) {
   .nx-a5-wrap {
     padding: 12px 10px 24px;
   }
-  .nx-a5-bar {
-    flex-wrap: wrap;
+  .nx-a5-grid-list {
+    grid-template-columns: 1fr;
+  }
+  .nx-a5-grid-list .nx-a5-row {
+    border-right: none;
   }
   .nx-a5-sec {
     padding: 14px 12px;

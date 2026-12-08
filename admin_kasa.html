@@ -283,19 +283,21 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 }
 .nx-a5-bar-sag {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 5px;
   flex-shrink: 0;
 }
 .nx-a5-nav-link {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 0;
-  font-size: 11px;
+  min-width: 34px;
+  font-size: 9.5px;
   font-weight: 500;
   line-height: 1.1;
+  white-space: nowrap;
   color: var(--muted);
   background: transparent;
   border: none;
@@ -317,9 +319,9 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   stroke-linejoin: round;
 }
 .nx-a5-nav-link .nx-a5-ico {
-  width: 40px;
-  height: 32px;
-  padding: 6px 9px;
+  width: 34px;
+  height: 28px;
+  padding: 5px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -328,6 +330,55 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 .nx-a5-nav-link:hover .nx-a5-ico {
   background: var(--surface2);
   border-color: var(--gold);
+}
+.nx-a5-nav-link.is-active .nx-a5-ico {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.nx-tool-drawer {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.nx-tool-drawer[hidden] { display: none; }
+.nx-tool-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.nx-tool-chat-log {
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.nx-tool-chat-form { display: flex; gap: 6px; align-items: center; }
+.nx-a5-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  font-size: 12.5px; font-weight: 500; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+}
+.nx-a5-btn-primary { background: var(--gold); border-color: var(--gold); color: #ffffff; }
+.nx-a5-input {
+  width: 100%; padding: 7px 9px; font-size: 12.5px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+}
+@media (max-width: 720px) {
+  .nx-a5-bar { flex-wrap: wrap; }
+  .nx-a5-bar-sag { width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 4px; }
 }
 .nx-a5-list {
   display: flex;
@@ -2136,6 +2187,7 @@ async function fetchLiveRates(silent = true) {
       } catch (_) {}
     }
     secicileriSenkronla(hedef);
+    try { global.dispatchEvent(new CustomEvent("nx-tema-degisti", { detail: { tema: hedef } })); } catch (_) {}
     return hedef;
   }
 
@@ -2209,5 +2261,6 @@ async function fetchLiveRates(silent = true) {
 })(window);
 
 </script>
+<script src="static/js/nx_ust_bar.js" defer></script>
 </body>
 </html>
