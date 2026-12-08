@@ -140,7 +140,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .btn:active { transform: translateY(1px); }
-.btn-gold { background: var(--gold); color: #16181C; border-color: var(--gold); }
+.btn-gold { background: #272c35; color: #ffffff; border-color: #272c35; font-weight: 400; }
 .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
 .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
 .btn-block { width: 100%; padding: 10px 14px; font-size: 13px; }
@@ -570,6 +570,66 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 }
 .nx-pager { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--muted); }
 
+
+:root[data-theme="dark"] .btn-gold {
+  background: #333a47;
+  color: #ffffff;
+  border-color: #4b5563;
+}
+#btnNewTxHome {
+  background: #ffffff;
+  border: 1px solid #2b303a;
+  color: #1f242c;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  padding: 10px 14px;
+}
+#btnNewTxHome:disabled,
+#btnNewTxHome.disabled {
+  opacity: 0.88;
+  color: #1f242c;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+:root[data-theme="dark"] #btnNewTxHome,
+:root[data-theme="dark"] #btnNewTxHome:disabled,
+:root[data-theme="dark"] #btnNewTxHome.disabled {
+  background: #1f242d;
+  border-color: #4b5563;
+  color: #f3f4f6;
+}
+
+
+:root[data-theme="dark"] .btn-gold {
+  background: #333a47;
+  color: #ffffff;
+  border-color: #4b5563;
+}
+#btnNewTxHome {
+  background: #ffffff;
+  border: 1px solid #2b303a;
+  color: #1f242c;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  padding: 10px 14px;
+}
+#btnNewTxHome:disabled,
+#btnNewTxHome.disabled {
+  opacity: 0.88;
+  color: #1f242c;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+:root[data-theme="dark"] #btnNewTxHome,
+:root[data-theme="dark"] #btnNewTxHome:disabled,
+:root[data-theme="dark"] #btnNewTxHome.disabled {
+  background: #1f242d;
+  border-color: #4b5563;
+  color: #f3f4f6;
+}
+
 </style>
 </head>
 <body>
@@ -948,14 +1008,43 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
     <div class="card">
       <strong style="color:var(--gold);font-size:13px;display:block;margin-bottom:10px">Yeni Kasa İşlemi</strong>
       <form id="txForm" onsubmit="saveTransaction(event)">
-      <div class="seg-tabs" style="margin-bottom:10px">
-        <button type="button" class="seg-btn active" id="fBtnInc" onclick="setFormType('INCOME')">Gelir (+)</button>
-        <button type="button" class="seg-btn" id="fBtnExp" onclick="setFormType('EXPENSE')">Gider (-)</button>
-      </div>
-      <div class="grid-2" style="margin-bottom:9px">
-        <div>
-          <label>Para Birimi</label>
-          <div class="nx-glass-select" id="fCur" data-onchange="updateFormRateVis()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Türk Lirası (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">Türk Lirası (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">ABD Doları ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">Euro (€)</button>
+        <div class="seg-tabs" style="margin-bottom:10px">
+          <button type="button" class="seg-btn active" id="fBtnInc" onclick="setFormType('INCOME')">Gelir (+)</button>
+          <button type="button" class="seg-btn" id="fBtnExp" onclick="setFormType('EXPENSE')">Gider (-)</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:9px">
+          <div>
+            <label>Para Birimi</label>
+            <div class="nx-glass-select" id="fCur" data-onchange="updateFormRateVis()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Türk Lirası (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">Türk Lirası (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">ABD Doları ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">Euro (€)</button></div></div>
+          </div>
+          <div>
+            <label>Kasa Konumu</label>
+            <div class="nx-glass-select" id="fLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan (Nakit)</button></div></div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:9px">
+          <div>
+            <label>Tutar</label>
+            <input type="number" id="fAmt" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <div>
+            <label>Tarih</label>
+            <input type="date" id="fDate" required>
+          </div>
+        </div>
+        <div id="fRateBox" class="hidden" style="margin-bottom:9px">
+          <label id="fRateLbl">İşlem Kuru (TL)</label>
+          <input type="number" id="fRate" step="0.0001">
+        </div>
+        <div style="margin-bottom:12px">
+          <label>Açıklama</label>
+          <input type="text" id="fDesc" placeholder="Örn: Müşteri tahsilatı, kira..." required>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" style="flex:1" onclick="closeTxSheet()">İptal</button>
+          <button type="submit" class="btn btn-gold" style="flex:2">Kaydet</button>
+        </div>
+      </form>
     </div>
   </main>
 
@@ -964,11 +1053,16 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
     <div class="card">
       <strong style="color:var(--gold);font-size:13px;display:block;margin-bottom:8px">Güncel Döviz Kurları</strong>
       <p style="font-size:11px;color:var(--muted);margin-bottom:10px">
-      Gelir döviz bakiyeleri güncel kurla hesaplanır; gider döviz işlemleri ise kaydedildiği andaki kurla sabitlenir.
-    </p>
-    <div class="grid-2" style="margin-bottom:12px">
-      <div><label>USD / TL Kuru</label><input type="number" id="sheetRateUSD" step="0.01"></div>
-      <div><label>EUR / TL Kuru</label><input type="number" id="sheetRateEUR" step="0.01">
+        Gelir döviz bakiyeleri güncel kurla hesaplanır; gider döviz işlemleri ise kaydedildiği andaki kurla sabitlenir.
+      </p>
+      <div class="grid-2" style="margin-bottom:12px">
+        <div><label>USD / TL Kuru</label><input type="number" id="sheetRateUSD" step="0.01"></div>
+        <div><label>EUR / TL Kuru</label><input type="number" id="sheetRateEUR" step="0.01"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" style="flex:1" onclick="fetchLiveRates()">Merkez Kur Çek</button>
+        <button type="button" class="btn btn-gold" style="flex:1" onclick="saveSheetRates()">Uygula</button>
+      </div>
     </div>
   </main>
 
@@ -976,47 +1070,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   <footer class="nx-a5-footer">
     <span>Kasa Defteri · Çoklu Döviz ve Şifreli Yedekleme</span>
   </footer>
-</div>
-
-
-        </div>
-        <div>
-          <label>Kasa Konumu</label>
-          <div class="nx-glass-select" id="fLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan (Nakit)</button></div></div>
-        </div>
-      </div>
-      <div class="grid-2" style="margin-bottom:9px">
-        <div>
-          <label>Tutar</label>
-          <input type="number" id="fAmt" step="0.01" min="0.01" placeholder="0.00" required>
-        </div>
-        <div>
-          <label>Tarih</label>
-          <input type="date" id="fDate" required>
-        </div>
-      </div>
-      <div id="fRateBox" class="hidden" style="margin-bottom:9px">
-        <label id="fRateLbl">İşlem Kuru (TL)</label>
-        <input type="number" id="fRate" step="0.0001">
-      </div>
-      <div style="margin-bottom:12px">
-        <label>Açıklama</label>
-        <input type="text" id="fDesc" placeholder="Örn: Müşteri tahsilatı, kira..." required>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn" style="flex:1" onclick="closeTxSheet()">İptal</button>
-        <button type="submit" class="btn btn-gold" style="flex:2">Kaydet</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-
-    <div style="display:flex;gap:8px">
-      <button class="btn" style="flex:1" onclick="fetchLiveRates()">🌐 Merkez Kur Çek</button>
-      <button class="btn btn-gold" style="flex:1" onclick="saveSheetRates()">Uygula</button>
-    </div>
-  </div>
 </div>
 
 <script>
