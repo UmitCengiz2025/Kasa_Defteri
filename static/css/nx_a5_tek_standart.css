@@ -138,22 +138,22 @@ a:hover {
 
 .nx-a5-nav-link {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
-  font-size: 13px;
+  gap: 3px;
+  padding: 0;
+  font-size: 11px;
   font-weight: 500;
-  color: var(--nx-text-2);
-  background: var(--nx-surface);
-  border: 1px solid var(--nx-border);
-  border-radius: 6px;
+  line-height: 1.1;
+  color: var(--nx-muted);
+  background: transparent;
+  border: none;
   cursor: pointer;
   text-decoration: none;
 }
 
 .nx-a5-nav-link:hover {
-  background: var(--nx-surface-alt);
-  border-color: var(--nx-border-strong);
+  color: var(--nx-text);
   text-decoration: none;
 }
 
@@ -235,8 +235,18 @@ a:hover {
 }
 
 .nx-a5-nav-link .nx-a5-ico {
-  width: 21px;
-  height: 21px;
+  width: 40px;
+  height: 32px;
+  padding: 6px 9px;
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  border-radius: 6px;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.nx-a5-nav-link:hover .nx-a5-ico {
+  background: var(--nx-surface-alt);
+  border-color: var(--nx-border-strong);
 }
 
 .nx-a5-dev-ico {
