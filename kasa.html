@@ -665,7 +665,8 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <span class="pill pill-gold" id="homeTxCountPill">0 İşlem</span>
-        <button class="btn btn-sm" onclick="openRateSheet()" id="hdrRateBtn" title="Döviz Kurları">$34,80</button>
+        <span class="pill" id="hdrRateUsd" title="Güncel USD / TL Kuru" style="border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:500;">$ 34.80</span>
+        <span class="pill" id="hdrRateEur" title="Güncel EUR / TL Kuru" style="border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:500;">€ 37.60</span>
       </div>
     </div>
 
@@ -719,15 +720,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
           <div>
             <div class="nx-a5-row-title">İstatistik ve Analiz</div>
             <div class="nx-a5-row-sub">Dönem gelir/gider dağılımı ve net bakiye grafiği</div>
-          </div>
-        </div>
-      </button>
-      <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="openRateSheet()">
-        <div class="nx-a5-row-sol">
-          <svg class="nx-a5-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
-          <div>
-            <div class="nx-a5-row-title">Döviz Kurları (USD / EUR)</div>
-            <div class="nx-a5-row-sub">Canlı veya manuel döviz kuru güncelleme</div>
           </div>
         </div>
       </button>
@@ -1045,24 +1037,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
           <button type="submit" class="btn btn-gold" style="flex:2">Kaydet</button>
         </div>
       </form>
-    </div>
-  </main>
-
-  <!-- EKRAN 6: GÜNCEL DÖVİZ KURLARI (AYRI SAYFA) -->
-  <main id="secRates" class="screen">
-    <div class="card">
-      <strong style="color:var(--gold);font-size:13px;display:block;margin-bottom:8px">Güncel Döviz Kurları</strong>
-      <p style="font-size:11px;color:var(--muted);margin-bottom:10px">
-        Gelir döviz bakiyeleri güncel kurla hesaplanır; gider döviz işlemleri ise kaydedildiği andaki kurla sabitlenir.
-      </p>
-      <div class="grid-2" style="margin-bottom:12px">
-        <div><label>USD / TL Kuru</label><input type="number" id="sheetRateUSD" step="0.01"></div>
-        <div><label>EUR / TL Kuru</label><input type="number" id="sheetRateEUR" step="0.01"></div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn" style="flex:1" onclick="fetchLiveRates()">Merkez Kur Çek</button>
-        <button type="button" class="btn btn-gold" style="flex:1" onclick="saveSheetRates()">Uygula</button>
-      </div>
     </div>
   </main>
 
@@ -1783,7 +1757,7 @@ const TX_PAGE_LIMIT = 20;
 
 function switchScreen(name) {
   kasaAktifEkran = name || "home";
-  ["home", "tx", "stat", "vault", "vaultProfil", "vaultLisans", "vaultDrive", "newTx", "rates"].forEach(s => {
+  ["home", "tx", "stat", "vault", "vaultProfil", "vaultLisans", "vaultDrive", "newTx"].forEach(s => {
     const cap = s.charAt(0).toUpperCase() + s.slice(1);
     const secEl = document.getElementById("sec" + cap);
     const navEl = document.getElementById("nav" + cap);
@@ -1801,8 +1775,7 @@ function switchScreen(name) {
     vaultProfil: "Ayarlar · 1. Cihaz HES Kimliği & Profil",
     vaultLisans: "Ayarlar · 2. Lisans Aktivasyon & QR",
     vaultDrive: "Ayarlar · 3. Google Drive Şifreli Yedekleme",
-    newTx: "Yeni Gelir / Gider Kaydı",
-    rates: "Güncel Döviz Kurları (USD / EUR)"
+    newTx: "Yeni Gelir / Gider Kaydı"
   };
   const altEl = document.getElementById("kasaBarAlt");
   if (altEl) altEl.textContent = altBasliklar[name] || altBasliklar.home;
@@ -1953,7 +1926,10 @@ function escapeHtml(s) {
 }
 
 function renderAll() {
-  document.getElementById("hdrRateBtn").innerText = `$${Number(rates.USD).toFixed(2)}`;
+  const hdrUsdEl = document.getElementById("hdrRateUsd");
+  const hdrEurEl = document.getElementById("hdrRateEur");
+  if (hdrUsdEl) hdrUsdEl.textContent = `$ ${Number(rates.USD).toFixed(2)}`;
+  if (hdrEurEl) hdrEurEl.textContent = `€ ${Number(rates.EUR).toFixed(2)}`;
 
   // Kronolojik bakiye hesabı
   const cron = [...transactions].sort((a, b) => (a.date === b.date ? a.id - b.id : a.date.localeCompare(b.date)));
@@ -2114,30 +2090,21 @@ function renderStats() {
 // ============================================================================
 // 7. KUR, TEMA VE PROFİL YARDIMCILARI
 // ============================================================================
-function openRateSheet() {
-  document.getElementById("sheetRateUSD").value = rates.USD;
-  document.getElementById("sheetRateEUR").value = rates.EUR;
-  switchScreen("rates");
-}
-function closeRateSheet() { switchScreen("home"); }
-
-function saveSheetRates() {
-  rates.USD = parseFloat(document.getElementById("sheetRateUSD").value) || rates.USD;
-  rates.EUR = parseFloat(document.getElementById("sheetRateEUR").value) || rates.EUR;
-  localStorage.setItem("kasa_v2_rates", JSON.stringify(rates));
-  closeRateSheet();
-  renderAll();
-}
-
+// Çevrimiçi olduğunda USD/EUR kurlarını arka planda sessizce günceller
 async function fetchLiveRates() {
   try {
-    const r = await fetch("https://open.er-api.com/v6/latest/TRY");
+    const r = await fetch("https://open.er-api.com/v6/latest/TRY", { cache: "no-store" });
+    if (!r.ok) return false;
     const d = await r.json();
-    if (d && d.rates) {
-      document.getElementById("sheetRateUSD").value = (1 / d.rates.USD).toFixed(2);
-      document.getElementById("sheetRateEUR").value = (1 / d.rates.EUR).toFixed(2);
+    if (d && d.rates && d.rates.USD > 0 && d.rates.EUR > 0) {
+      rates.USD = +(1 / d.rates.USD).toFixed(2);
+      rates.EUR = +(1 / d.rates.EUR).toFixed(2);
+      localStorage.setItem("kasa_v2_rates", JSON.stringify(rates));
+      renderAll();
+      return true;
     }
-  } catch (e) { alert("Kur servisine ulaşılamadı."); }
+  } catch (e) {}
+  return false;
 }
 
 function toggleTheme() {
@@ -2280,6 +2247,9 @@ function copyHesCode() {
 
   setStatPreset("month");
   renderAll();
+  if (navigator.onLine) fetchLiveRates();
+  window.addEventListener("online", () => { fetchLiveRates(); });
+  setInterval(() => { if (navigator.onLine) fetchLiveRates(); }, 30 * 60 * 1000);
 
   // İnternet varsa arka planda Admin'in tek tık onayını otomatik kontrol et
   if (navigator.onLine && connCfg.apiUrl && userProfile.gmail) {

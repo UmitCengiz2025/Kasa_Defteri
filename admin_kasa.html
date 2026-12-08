@@ -416,7 +416,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   <div class="row-gap" style="justify-content:flex-end;margin-bottom:10px;">
     <span style="font-size:11px;color:var(--muted)">USD: <input type="number" id="rateUSD" step="0.01" style="width:68px;padding:4px 5px" onchange="saveRates()"></span>
     <span style="font-size:11px;color:var(--muted)">EUR: <input type="number" id="rateEUR" step="0.01" style="width:68px;padding:4px 5px" onchange="saveRates()"></span>
-    <button class="btn btn-sm" onclick="fetchLiveRates()">Kur Çek</button>
   </div>
 
 <div class="tabs">
@@ -1725,18 +1724,26 @@ function saveRates() {
   renderCash();
 }
 
-async function fetchLiveRates() {
+// Çevrimiçi olduğunda USD/EUR kurlarını arka planda sessizce günceller
+async function fetchLiveRates(silent = true) {
   try {
-    const r = await fetch("https://open.er-api.com/v6/latest/TRY");
+    const r = await fetch("https://open.er-api.com/v6/latest/TRY", { cache: "no-store" });
+    if (!r.ok) return false;
     const d = await r.json();
-    if (d && d.rates) {
+    if (d && d.rates && d.rates.USD > 0 && d.rates.EUR > 0) {
       rates.USD = +(1 / d.rates.USD).toFixed(2);
       rates.EUR = +(1 / d.rates.EUR).toFixed(2);
-      document.getElementById("rateUSD").value = rates.USD;
-      document.getElementById("rateEUR").value = rates.EUR;
+      const usdEl = document.getElementById("rateUSD");
+      const eurEl = document.getElementById("rateEUR");
+      if (usdEl) usdEl.value = rates.USD;
+      if (eurEl) eurEl.value = rates.EUR;
       saveRates();
+      return true;
     }
-  } catch (e) { alert("Kur servisine ulaşılamadı."); }
+  } catch (e) {
+    if (!silent) console.warn("Kur servisine ulaşılamadı.");
+  }
+  return false;
 }
 
 (function init() {
@@ -1761,6 +1768,9 @@ async function fetchLiveRates() {
   setStatRange("month");
   renderMembers();
   renderCash();
+  if (navigator.onLine) fetchLiveRates(true);
+  window.addEventListener("online", () => { fetchLiveRates(true); });
+  setInterval(() => { if (navigator.onLine) fetchLiveRates(true); }, 30 * 60 * 1000);
   if (cloudCfg.apiUrl && navigator.onLine) loadPendingFromCloud(false);
 })();
 </script>
