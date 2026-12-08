@@ -652,7 +652,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">20 satırlık sayfalı gelir/gider listesi ve filtre</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Aç →</span>
       </button>
       <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="switchScreen('stat')">
         <div class="nx-a5-row-sol">
@@ -662,7 +661,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">Dönem gelir/gider dağılımı ve net bakiye grafiği</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Aç →</span>
       </button>
       <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="openRateSheet()">
         <div class="nx-a5-row-sol">
@@ -672,7 +670,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">Canlı veya manuel döviz kuru güncelleme</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Düzenle →</span>
       </button>
       <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="switchScreen('vault')">
         <div class="nx-a5-row-sol">
@@ -682,7 +679,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">Tema, HES kimliği, aktivasyon QR ve şifreli yedekleme</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Ayarlar →</span>
       </button>
     </div>
   </main>
@@ -766,7 +762,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 
     <div class="card" style="text-align:center;margin-bottom:0">
       <span class="stat-lbl" style="display:block;margin-bottom:6px">Gelir / Gider Oranı ve Net Bakiye (TL)</span>
-      <canvas id="statChartCanvas" width="300" height="135" style="max-width:100%;height:auto"></canvas>
+      <canvas id="statChartCanvas" width="320" height="148" style="max-width:100%;height:auto"></canvas>
     </div>
   </main>
 
@@ -774,9 +770,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   <main id="secVault" class="screen">
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <div id="vaultDialWrap" class="dial-wrap locked" style="width:44px;height:44px;margin:0;flex-shrink:0;">
-          <img src="data:image/webp;base64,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" id="vaultDialImg" alt="Mekanik Kasa Kadranı" class="dial-img">
-        </div>
+        <svg class="nx-a5-ico" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         <div>
           <div style="font-weight:700;font-size:13.5px" id="vaultStatusTitle">Lisans Doğrulanmadı (Salt Okunur)</div>
           <div style="font-size:11.5px;color:var(--muted)" id="vaultStatusSub">Aktivasyon yapıldığında yazma kilidi açılır.</div>
@@ -812,7 +806,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">Kilitli Gmail adresi, WhatsApp numarası ve ünvan kaydı</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Aç →</span>
       </button>
       <button type="button" class="nx-a5-row" onclick="switchScreen('vaultLisans')">
         <div class="nx-a5-row-sol">
@@ -822,7 +815,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">Talep QR üretimi, aktivasyon kodu okutma ve dijital sertifika</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Aç →</span>
       </button>
       <button type="button" class="nx-a5-row" onclick="switchScreen('vaultDrive')">
         <div class="nx-a5-row-sol">
@@ -832,7 +824,6 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <div class="nx-a5-row-sub">AES-256 Drive yedek/geri yükleme, .kasa dosya ve OAuth ayarları</div>
           </div>
         </div>
-        <span class="nx-a5-row-sag">Aç →</span>
       </button>
     </div>
   </main>
@@ -952,21 +943,11 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
     </div>
   </main>
 
-  <!-- SİTE STANDART ALT BİLGİ -->
-  <footer class="nx-a5-footer">
-    <span>Kasa Defteri · Çoklu Döviz ve Şifreli Yedekleme</span>
-    <a href="https://nextr.tr">nextr.tr Portalı →</a>
-  </footer>
-</div>
-
-<!-- ALT ÇEKMECE 1: YENİ İŞLEM EKLEME -->
-<div id="txSheetBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeTxSheet()">
-  <div class="sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
-      <strong style="font-size:14px">Yeni Kasa İşlemi</strong>
-      <button class="btn btn-sm" onclick="closeTxSheet()">✕</button>
-    </div>
-    <form id="txForm" onsubmit="saveTransaction(event)">
+  <!-- EKRAN 5: YENİ KASA İŞLEMİ (AYRI SAYFA) -->
+  <main id="secNewTx" class="screen">
+    <div class="card">
+      <strong style="color:var(--gold);font-size:13px;display:block;margin-bottom:10px">Yeni Kasa İşlemi</strong>
+      <form id="txForm" onsubmit="saveTransaction(event)">
       <div class="seg-tabs" style="margin-bottom:10px">
         <button type="button" class="seg-btn active" id="fBtnInc" onclick="setFormType('INCOME')">Gelir (+)</button>
         <button type="button" class="seg-btn" id="fBtnExp" onclick="setFormType('EXPENSE')">Gider (-)</button>
@@ -974,7 +955,30 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
       <div class="grid-2" style="margin-bottom:9px">
         <div>
           <label>Para Birimi</label>
-          <div class="nx-glass-select" id="fCur" data-onchange="updateFormRateVis()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Türk Lirası (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">Türk Lirası (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">ABD Doları ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">Euro (€)</button></div></div>
+          <div class="nx-glass-select" id="fCur" data-onchange="updateFormRateVis()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Türk Lirası (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">Türk Lirası (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">ABD Doları ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">Euro (€)</button>
+    </div>
+  </main>
+
+  <!-- EKRAN 6: GÜNCEL DÖVİZ KURLARI (AYRI SAYFA) -->
+  <main id="secRates" class="screen">
+    <div class="card">
+      <strong style="color:var(--gold);font-size:13px;display:block;margin-bottom:8px">Güncel Döviz Kurları</strong>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:10px">
+      Gelir döviz bakiyeleri güncel kurla hesaplanır; gider döviz işlemleri ise kaydedildiği andaki kurla sabitlenir.
+    </p>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div><label>USD / TL Kuru</label><input type="number" id="sheetRateUSD" step="0.01"></div>
+      <div><label>EUR / TL Kuru</label><input type="number" id="sheetRateEUR" step="0.01">
+    </div>
+  </main>
+
+  <!-- SİTE STANDART ALT BİLGİ -->
+  <footer class="nx-a5-footer">
+    <span>Kasa Defteri · Çoklu Döviz ve Şifreli Yedekleme</span>
+  </footer>
+</div>
+
+
         </div>
         <div>
           <label>Kasa Konumu</label>
@@ -1007,20 +1011,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   </div>
 </div>
 
-<!-- ALT ÇEKMECE 2: DÖVİZ KURU AYARLARI -->
-<div id="rateSheetBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeRateSheet()">
-  <div class="sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
-      <strong style="font-size:14px">Güncel Döviz Kurları</strong>
-      <button class="btn btn-sm" onclick="closeRateSheet()">✕</button>
-    </div>
-    <p style="font-size:11px;color:var(--muted);margin-bottom:10px">
-      Gelir döviz bakiyeleri güncel kurla hesaplanır; gider döviz işlemleri ise kaydedildiği andaki kurla sabitlenir.
-    </p>
-    <div class="grid-2" style="margin-bottom:12px">
-      <div><label>USD / TL Kuru</label><input type="number" id="sheetRateUSD" step="0.01"></div>
-      <div><label>EUR / TL Kuru</label><input type="number" id="sheetRateEUR" step="0.01"></div>
-    </div>
+
     <div style="display:flex;gap:8px">
       <button class="btn" style="flex:1" onclick="fetchLiveRates()">🌐 Merkez Kur Çek</button>
       <button class="btn btn-gold" style="flex:1" onclick="saveSheetRates()">Uygula</button>
@@ -1230,7 +1221,7 @@ function updateLicenseUI() {
     warnBanner.classList.add("hidden");
     lockBanner.classList.remove("hidden");
     document.getElementById("lockBannerTxt").innerText = "Salt Okunur Mod: Yeni kayıt için Kilit & Drive sekmesinden lisansınızı aktif edin.";
-    dialWrap.className = "dial-wrap locked";
+    if (dialWrap) dialWrap.className = "dial-wrap locked";
     titleEl.innerText = "Kasa Yazma Kilidi Kapalı";
     subEl.innerText = "Ödeme bildirimi veya Aktivasyon Karekodu ile kasanızı açabilirsiniz.";
     btnHome.disabled = true;
@@ -1259,7 +1250,7 @@ function updateLicenseUI() {
     warnBanner.classList.add("hidden");
     lockBanner.classList.remove("hidden");
     document.getElementById("lockBannerTxt").innerText = `Lisans süreniz (${expDateStr}) doldu. Kendi Google Drive yedeğinizi Salt Okunur açabilirsiniz.`;
-    dialWrap.className = "dial-wrap locked";
+    if (dialWrap) dialWrap.className = "dial-wrap locked";
     titleEl.innerText = "Lisans Süresi Doldu (Salt Okunur Mod)";
     subEl.innerText = `Bitiş: ${expDateStr} • Geçmiş kayıtlarınız ve Drive yedeğiniz güvende.`;
     btnHome.disabled = true;
@@ -1275,7 +1266,7 @@ function updateLicenseUI() {
     } else {
       warnBanner.classList.add("hidden");
     }
-    dialWrap.className = "dial-wrap unlocked";
+    if (dialWrap) dialWrap.className = "dial-wrap unlocked";
     titleEl.innerText = `Lisans Aktif (${remDays} Gün Kaldı)`;
     subEl.innerText = `${activePayload.gmail} • Bitiş Tarihi: ${expDateStr}`;
     btnHome.disabled = false;
@@ -1739,7 +1730,7 @@ const TX_PAGE_LIMIT = 20;
 
 function switchScreen(name) {
   kasaAktifEkran = name || "home";
-  ["home", "tx", "stat", "vault", "vaultProfil", "vaultLisans", "vaultDrive"].forEach(s => {
+  ["home", "tx", "stat", "vault", "vaultProfil", "vaultLisans", "vaultDrive", "newTx", "rates"].forEach(s => {
     const cap = s.charAt(0).toUpperCase() + s.slice(1);
     const secEl = document.getElementById("sec" + cap);
     const navEl = document.getElementById("nav" + cap);
@@ -1756,7 +1747,9 @@ function switchScreen(name) {
     vault: "Ayarlar, Tema & Kilit Merkezi",
     vaultProfil: "Ayarlar · 1. Cihaz HES Kimliği & Profil",
     vaultLisans: "Ayarlar · 2. Lisans Aktivasyon & QR",
-    vaultDrive: "Ayarlar · 3. Google Drive Şifreli Yedekleme"
+    vaultDrive: "Ayarlar · 3. Google Drive Şifreli Yedekleme",
+    newTx: "Yeni Gelir / Gider Kaydı",
+    rates: "Güncel Döviz Kurları (USD / EUR)"
   };
   const altEl = document.getElementById("kasaBarAlt");
   if (altEl) altEl.textContent = altBasliklar[name] || altBasliklar.home;
@@ -1790,14 +1783,15 @@ function openTxSheet() {
     switchScreen("vault");
     return;
   }
-  document.getElementById("txSheetBackdrop").classList.remove("hidden");
   document.getElementById("fDate").value = localYMD(new Date());
   updateFormRateVis();
+  switchScreen("newTx");
 }
 
 function closeTxSheet() {
-  document.getElementById("txSheetBackdrop").classList.add("hidden");
-  document.getElementById("txForm").reset();
+  const frm = document.getElementById("txForm");
+  if (frm) frm.reset();
+  switchScreen("home");
 }
 
 function setFormType(t) {
@@ -2034,20 +2028,22 @@ function renderStats() {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const total = incTL + expTL;
-  const cx = 95, cy = 92, r = 64;
+  const cx = 82;
+  const cy = Math.round(canvas.height / 2);
+  const r = Math.min(48, Math.floor(canvas.height / 2) - 16);
 
   if (total <= 0) {
     ctx.strokeStyle = "#353A45";
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 14;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#9AA1AC";
     ctx.font = "12px Open Sans, sans-serif";
-    ctx.fillText("Bu dönemde veri yok", 175, 96);
+    ctx.fillText("Bu dönemde veri yok", 156, cy + 4);
     return;
   }
 
   const incAngle = (incTL / total) * Math.PI * 2;
-  ctx.lineWidth = 20;
+  ctx.lineWidth = 14;
   ctx.strokeStyle = "#2EA96D";
   ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + incAngle); ctx.stroke();
   ctx.strokeStyle = "#E05A5A";
@@ -2056,10 +2052,10 @@ function renderStats() {
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
   ctx.fillStyle = isDark ? "#E6E8EC" : "#1E2229";
   ctx.font = "bold 12px Open Sans, sans-serif";
-  ctx.fillText("Gelir: " + fmtMoney(incTL, "TL"), 180, 66);
-  ctx.fillText("Gider: " + fmtMoney(expTL, "TL"), 180, 94);
+  ctx.fillText("Gelir: " + fmtMoney(incTL, "TL"), 156, cy - 22);
+  ctx.fillText("Gider: " + fmtMoney(expTL, "TL"), 156, cy + 4);
   ctx.fillStyle = "#C8A23B";
-  ctx.fillText("Net: " + fmtMoney(incTL - expTL, "TL"), 180, 124);
+  ctx.fillText("Net: " + fmtMoney(incTL - expTL, "TL"), 156, cy + 30);
 }
 
 // ============================================================================
@@ -2068,9 +2064,9 @@ function renderStats() {
 function openRateSheet() {
   document.getElementById("sheetRateUSD").value = rates.USD;
   document.getElementById("sheetRateEUR").value = rates.EUR;
-  document.getElementById("rateSheetBackdrop").classList.remove("hidden");
+  switchScreen("rates");
 }
-function closeRateSheet() { document.getElementById("rateSheetBackdrop").classList.add("hidden"); }
+function closeRateSheet() { switchScreen("home"); }
 
 function saveSheetRates() {
   rates.USD = parseFloat(document.getElementById("sheetRateUSD").value) || rates.USD;
