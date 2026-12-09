@@ -30,6 +30,8 @@
   var ttsYumusakEnerji = 0;
   var ttsOscFaz = 0;
   var ttsVuKare = 0;
+  var anlikVolum = 0;
+  var ttsVolum = 1.0;
   var ttsMetin = "";
   var ttsCharIdx = 0;
   var ttsSaat = 0;
@@ -242,63 +244,90 @@
       var an = aktifAnalyserBul();
       var sesAktif = false;
       var tepeSapma = 0;
+      var kareToplam = 0;
+      var sifirGecis = 0;
 
       if (an && typeof an.getFloatTimeDomainData === "function") {
         if (oscFloatBuf.length !== an.fftSize) oscFloatBuf = new Float32Array(an.fftSize);
         an.getFloatTimeDomainData(oscFloatBuf);
         for (var k = 0; k < oscFloatBuf.length; k++) {
-          var d = Math.abs(oscFloatBuf[k]);
+          var sVal = oscFloatBuf[k];
+          var d = Math.abs(sVal);
           if (d > tepeSapma) tepeSapma = d;
+          kareToplam += sVal * sVal;
+          if (k > 0 && ((oscFloatBuf[k - 1] < 0 && sVal >= 0) || (oscFloatBuf[k - 1] >= 0 && sVal < 0))) {
+            sifirGecis += 1;
+          }
         }
       }
 
       var ttsAktif = !!(ttsKonusuyor && global.speechSynthesis && global.speechSynthesis.speaking);
+      var aktifKarakter = "";
       var fonemKatsayi = 0.72;
+      var fonemVolum = 0.68;
       if (ttsAktif) {
         ttsSaat += 1;
         ttsEnerji = Math.max(0.42, ttsEnerji * 0.96);
-        var aktifKarakter = "";
         if (ttsMetin && ttsMetin.length) {
           var cIdx = Math.max(0, Math.min(ttsMetin.length - 1, ttsCharIdx));
           aktifKarakter = ttsMetin.charAt(cIdx).toLowerCase();
         }
-        if (/[aeıioöuü]/.test(aktifKarakter)) fonemKatsayi = 1.0;
-        else if (/[ptkçşszfbdg]/.test(aktifKarakter)) fonemKatsayi = 0.78;
-        else if (/[\s.,;:!?]/.test(aktifKarakter)) fonemKatsayi = 0.18;
+        if (/[aeıioöuü]/.test(aktifKarakter)) {
+          fonemKatsayi = 1.0;
+          fonemVolum = 0.95;
+        } else if (/[mnrlbdgvz]/.test(aktifKarakter)) {
+          fonemKatsayi = 0.78;
+          fonemVolum = 0.58;
+        } else if (/[sşfhptkç]/.test(aktifKarakter)) {
+          fonemKatsayi = 0.78;
+          fonemVolum = 0.38;
+        } else if (/[\s.,;:!?]/.test(aktifKarakter)) {
+          fonemKatsayi = 0.18;
+          fonemVolum = 0.12;
+        }
       }
 
       if (stil !== "vumetre") {
-        /* VARSAYILAN: Gerçek Osiloskop Çizgisi */
+        /* VARSAYILAN: Merkezden Sola ve Sağa Küçülen + Volüme Duyarlı Saf Ses Dalgası */
         ctx2d.strokeStyle = renk;
         ctx2d.lineWidth = 1.5;
         ctx2d.beginPath();
 
+        var dalgaSikligi = 26;
+        var hedefVolum = 0;
+
         if (tepeSapma >= 0.0005) {
           sesAktif = true;
-          var olcek = Math.min(28, 0.82 / Math.max(0.015, tepeSapma));
-          var xAdim = w / oscFloatBuf.length;
-          for (var i = 0; i < oscFloatBuf.length; i++) {
-            var v = Math.max(-1, Math.min(1, oscFloatBuf[i] * olcek));
-            var y = h / 2 + v * (h * 0.44);
-            if (i === 0) ctx2d.moveTo(0, y);
-            else ctx2d.lineTo(i * xAdim, y);
-          }
+          var rms = Math.sqrt(kareToplam / Math.max(1, oscFloatBuf.length));
+          var dbSeviye = 20 * (Math.log(Math.max(0.0004, rms)) / Math.LN10);
+          hedefVolum = Math.max(0.08, Math.min(1.0, (dbSeviye + 68) / 64));
+          dalgaSikligi = Math.max(20, Math.min(36, 18 + sifirGecis * 0.45));
         } else if (ttsAktif) {
           sesAktif = true;
-          var hedefE = Math.min(1.0, fonemKatsayi * ttsEnerji);
-          ttsYumusakEnerji += (hedefE - ttsYumusakEnerji) * 0.25;
-          ttsOscFaz += 0.34;
-          var noktaSay = 180;
-          var xTtsAdim = w / noktaSay;
+          var heceDalga = 0.65 + 0.35 * Math.abs(Math.sin(ttsSaat * 0.32));
+          hedefVolum = Math.min(1.0, fonemVolum * ttsEnerji * ttsVolum * heceDalga);
+          dalgaSikligi = /[aeıioöuü]/.test(aktifKarakter) ? 24 : 30;
+        }
+
+        if (sesAktif) {
+          anlikVolum += (hedefVolum - anlikVolum) * 0.28;
+          ttsOscFaz += 0.28;
+        } else {
+          anlikVolum *= 0.35;
+          if (anlikVolum < 0.02) anlikVolum = 0;
+        }
+
+        if (anlikVolum >= 0.02) {
+          var noktaSay = 200;
+          var xAdim = w / noktaSay;
+          var tepePx = anlikVolum * (h * 0.45);
           for (var nc = 0; nc <= noktaSay; nc++) {
-            var t = nc / noktaSay;
-            var pencere = Math.pow(Math.sin(t * Math.PI), 0.7);
-            var harm = Math.sin(t * 68 + ttsOscFaz) * 0.50
-                     + Math.sin(t * 142 - ttsOscFaz * 1.3) * 0.30
-                     + Math.sin(t * 235 + ttsOscFaz * 0.7) * 0.20;
-            var ty = h / 2 + harm * pencere * ttsYumusakEnerji * (h * 0.44);
+            var u = (nc / noktaSay) * 2 - 1;
+            var r = Math.sqrt(u * u + 0.0025);
+            var zarf = Math.exp(-4.5 * u * u) * (1 - u * u);
+            var ty = h / 2 + Math.sin(r * dalgaSikligi - ttsOscFaz) * zarf * tepePx;
             if (nc === 0) ctx2d.moveTo(0, ty);
-            else ctx2d.lineTo(nc * xTtsAdim, ty);
+            else ctx2d.lineTo(nc * xAdim, ty);
           }
         } else {
           ttsYumusakEnerji = 0;
@@ -431,6 +460,8 @@
       }
       u.rate = o.hiz || 1.02;
       u.pitch = 1.0;
+      u.volume = (typeof o.volum === "number") ? Math.max(0.1, Math.min(1.0, o.volum)) : 1.0;
+      ttsVolum = u.volume;
       var basladi = false;
       u.onstart = function () {
         basladi = true;
