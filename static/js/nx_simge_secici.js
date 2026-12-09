@@ -1,4 +1,4 @@
-/* NexTR Simge Grubu Seçici ve Seçili Önizleme Kartı (Sade 0xCF A5 Görünüm) */
+/* NexTR Simge Grubu Seçici ve Seçili Sade Önizleme Kartı (Eşit Sütunlu, Boş Sütunsuz) */
 (function (global) {
   "use strict";
 
@@ -26,6 +26,10 @@
     serit.className = "nx-ico-strip";
     serit.setAttribute("role", "tablist");
     serit.setAttribute("aria-label", ops.etiket || "Modül Simgeleri");
+
+    // Tek satırda tüm simgeler eşit sütunlara yayılır; sağda boş sütun bırakılmaz
+    var sutunSayisi = ops.sutun || (ogeler.length <= 12 ? ogeler.length : Math.ceil(ogeler.length / 2));
+    serit.style.gridTemplateColumns = "repeat(" + sutunSayisi + ", minmax(0, 1fr))";
 
     var kart = document.createElement("a");
     kart.className = "nx-focus-card";

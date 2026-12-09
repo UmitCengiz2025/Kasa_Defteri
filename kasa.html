@@ -546,21 +546,20 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
 }
 .nx-konusan-cizgi-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-height: 34px; margin-bottom: 8px; padding: 4px 10px;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 30px; margin-bottom: 8px; padding: 3px 12px;
   border: 1px solid var(--border); border-radius: 7px; background: var(--surface2);
-  color: var(--text); font-size: 12px;
+  cursor: pointer;
 }
-.nx-wave-svg { width: 96px; height: 22px; flex-shrink: 0; }
-.nx-wave-path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.nx-kc-text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); cursor: pointer; }
-.nx-kc-roles { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
-.nx-kc-rol-btn { padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 10.5px; cursor: pointer; }
+.nx-osc-canvas { display: block; width: 100%; max-width: 520px; height: 22px; }
+.nx-kc-roles { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nx-kc-rol-btn { padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
 .nx-kc-rol-btn.is-active { border-color: var(--gold); background: var(--gold-soft); color: var(--text); font-weight: 600; }
-.nx-ico-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); margin-bottom: 8px; }
-.nx-ico-tile { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; padding: 3px 2px; background: transparent; border: none; cursor: pointer; color: var(--muted); font-size: 10.5px; font-weight: 500; text-align: center; }
-.nx-ico-box { width: 46px; height: 40px; padding: 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
-.nx-ico-box svg, .nx-focus-ico svg { width: 24px; height: 24px; stroke: var(--gold); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nx-ico-strip { display: grid; align-items: start; justify-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); margin-bottom: 8px; }
+.nx-ico-tile { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-width: 0; padding: 2px 1px; background: transparent; border: none; cursor: pointer; color: var(--muted); font-size: 9.5px; font-weight: 500; text-align: center; }
+.nx-ico-box { width: 34px; height: 28px; padding: 5px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
+.nx-ico-box svg { width: 20px; height: 20px; stroke: var(--gold); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nx-focus-ico svg { width: 24px; height: 24px; stroke: var(--gold); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .nx-ico-tile.is-selected { color: var(--text); font-weight: 600; }
 .nx-ico-tile.is-selected .nx-ico-box { border-color: var(--gold); background: var(--gold-soft); }
 .nx-focus-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); text-decoration: none; cursor: pointer; margin-bottom: 8px; }
