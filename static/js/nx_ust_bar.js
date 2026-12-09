@@ -837,6 +837,9 @@
     if (ttsAcikMi()) {
       setTimeout(function () { ekranYorumla(null, { otomatik: true }); }, 120);
     }
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    }
   }
 
   if (document.readyState === "loading") {
