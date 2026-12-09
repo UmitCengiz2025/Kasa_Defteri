@@ -651,6 +651,167 @@
     return String(s || "").replace(/\s+/g, " ").trim();
   }
 
+  function trKelimeDegistir(metin, desen, yeni, caseSensitive) {
+    var flg = caseSensitive ? "g" : "gi";
+    var re = new RegExp("(^|[\\s(\\[{\"'.,;:!?/\\-])" + desen + "(?=$|[\\s)\\]}\"'.,;:!?/\\-])", flg);
+    return metin.replace(re, "$1" + yeni);
+  }
+
+  function ttsMetinDogallastir(metin, dil) {
+    var s = metinTemizle(metin);
+    if (!s) return "";
+    var aktifDil = dil || dilOku();
+
+    /* Ortak ayraç ve sembol sadeleştirme */
+    s = s.replace(/\s*[·•]\s*/g, ", ");
+    s = s.replace(/\s*[→←|]+\s*/g, ", ");
+
+    if (aktifDil === "en") {
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*%/g, "$1 percent");
+      s = s.replace(/%\s*(\d+(?:[.,]\d+)?)/g, "$1 percent");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*nHL(?=$|[\s)\].,;:!?/])/gi, "$1 decibels normalized hearing level");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*HL(?=$|[\s)\].,;:!?/])/gi, "$1 decibels hearing level");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*SPL(?=$|[\s)\].,;:!?/])/gi, "$1 decibels sound pressure level");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*SL(?=$|[\s)\].,;:!?/])/gi, "$1 decibels sensation level");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*SNR(?=$|[\s)\].,;:!?/])/gi, "$1 decibels signal to noise ratio");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB(?=$|[\s)\].,;:!?/])/gi, "$1 decibels");
+      s = trKelimeDegistir(s, "dB\\s*nHL", "decibels normalized hearing level");
+      s = trKelimeDegistir(s, "dB\\s*HL", "decibels hearing level");
+      s = trKelimeDegistir(s, "dB\\s*SPL", "decibels sound pressure level");
+      s = trKelimeDegistir(s, "dB\\s*SL", "decibels sensation level");
+      s = trKelimeDegistir(s, "dB", "decibels");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*kHz(?=$|[\s)\].,;:!?/])/gi, "$1 kilohertz");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*Hz(?=$|[\s)\].,;:!?/])/gi, "$1 hertz");
+      s = trKelimeDegistir(s, "kHz", "kilohertz");
+      s = trKelimeDegistir(s, "Hz", "hertz");
+      s = trKelimeDegistir(s, "daPa", "decapascals");
+      s = s.replace(/(\d+(?:[.,]\d+)?)\s*ms(?=$|[\s)\].,;:!?/])/gi, "$1 milliseconds");
+      s = trKelimeDegistir(s, "SNR", "signal to noise ratio", true);
+      s = trKelimeDegistir(s, "AI", "artificial intelligence", true);
+      s = trKelimeDegistir(s, "URL", "web address", true);
+      s = s.replace(/\s*,\s*,+/g, ", ").replace(/\s+/g, " ").trim();
+      return s;
+    }
+
+    /* Türkçe: teknik kartuş / modül ön kodlarını temizle */
+    s = s.replace(/(^|\s)[KU]\d{1,2}\s*[-–]\s*\d{2}(?=$|\s)/g, " ");
+    s = s.replace(/(^|\s)[KU]\d{1,2}\s*,\s*/g, " ");
+
+    /* Aralıklar ve negatif sayılar */
+    s = s.replace(/(-?\d+(?:[.,]\d+)?)\s*\.\.\s*(-?\d+(?:[.,]\d+)?)/g, "$1 ile $2 arası");
+    s = s.replace(/(^|[\s(\[{"':,;])\-(\d+(?:[.,]\d+)?)/g, "$1eksi $2");
+
+    /* Yüzdeler */
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*%/g, "yüzde $1");
+    s = s.replace(/%\s*(\d+(?:[.,]\d+)?)/g, "yüzde $1");
+
+    /* Kısaltılmış frekanslar (1k, 1.5k, 8k) */
+    s = s.replace(/(^|[\s(\[{"':,;])(\d+(?:[.,]\d+)?)k(?=$|[\s)\]}"'.,;:!?/])/gi, "$1$2 kilohertz");
+
+    /* Bileşik ve tekil akustik birimler (sayıya bitişik veya boşluklu) */
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*nHL(?=$|[\s)\].,;:!?/])/gi, "$1 desibel normalleştirilmiş işitme seviyesi");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*HL(?=$|[\s)\].,;:!?/])/gi, "$1 desibel işitme seviyesi");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*SPL(?=$|[\s)\].,;:!?/])/gi, "$1 desibel ses basınç seviyesi");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*SL(?=$|[\s)\].,;:!?/])/gi, "$1 desibel duyum seviyesi");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB\s*SNR(?=$|[\s)\].,;:!?/])/gi, "$1 desibel sinyal gürültü oranı");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*dB(?=$|[\s)\].,;:!?/])/gi, "$1 desibel");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*kHz(?=$|[\s)\].,;:!?/])/gi, "$1 kilohertz");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*Hz(?=$|[\s)\].,;:!?/])/gi, "$1 hertz");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*daPa(?=$|[\s)\].,;:!?/])/gi, "$1 dekapaskal");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*°\s*\/\s*sn(?=$|[\s)\].,;:!?/])/gi, "$1 derece bölü saniye");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*ms(?=$|[\s)\].,;:!?/])/gi, "$1 milisaniye");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*sn(?=$|[\s)\].,;:!?/])/gi, "$1 saniye");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*mL(?=$|[\s)\].,;:!?/])/gi, "$1 mililitre");
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*mm(?=$|[\s)\].,;:!?/])/gi, "$1 milimetre");
+
+    s = trKelimeDegistir(s, "dB\\s*nHL", "desibel normalleştirilmiş işitme seviyesi");
+    s = trKelimeDegistir(s, "dB\\s*HL", "desibel işitme seviyesi");
+    s = trKelimeDegistir(s, "dB\\s*SPL", "desibel ses basınç seviyesi");
+    s = trKelimeDegistir(s, "dB\\s*SL", "desibel duyum seviyesi");
+    s = trKelimeDegistir(s, "dB\\s*SNR", "desibel sinyal gürültü oranı");
+    s = trKelimeDegistir(s, "dB", "desibel");
+    s = trKelimeDegistir(s, "kHz", "kilohertz");
+    s = trKelimeDegistir(s, "Hz", "hertz");
+    s = trKelimeDegistir(s, "daPa", "dekapaskal");
+    s = trKelimeDegistir(s, "ms", "milisaniye");
+
+    /* Para birimleri ve web adresi */
+    s = s.replace(/\$\s*(\d+(?:[.,]\d+)?)/g, "$1 Amerikan doları");
+    s = s.replace(/€\s*(\d+(?:[.,]\d+)?)/g, "$1 avro");
+    s = s.replace(/₺\s*(\d+(?:[.,]\d+)?)/g, "$1 Türk lirası");
+    s = s.replace(/nextr\.tr/gi, "neks te re nokta te re");
+
+    /* Klinik, teknik ve kurumsal kısaltmalar */
+    var acilimlar = [
+      ["WHO\\s*[-–]?\\s*2021", "Dünya Sağlık Örgütü 2021 sınıflaması", false],
+      ["WHO", "Dünya Sağlık Örgütü", true],
+      ["AC40", "klinik saf ses odyometresi", false],
+      ["REM\\s*[-–]?\\s*FIT", "gerçek kulak ölçüm sistemi", false],
+      ["REM", "gerçek kulak ölçümü", true],
+      ["REUR", "gerçek kulak desteksiz yanıtı", true],
+      ["REAR", "gerçek kulak destekli yanıtı", true],
+      ["REIG", "gerçek kulak ekleme kazancı", true],
+      ["NAL\\s*[-–]?\\s*NL2", "nonalineer iki hedef formülü", false],
+      ["DSL", "istenen duyum seviyesi formülü", true],
+      ["SSO", "saf ses ortalaması", true],
+      ["PTA4", "dört frekans saf ses ortalaması", false],
+      ["PTA", "saf ses ortalaması", true],
+      ["ABG", "hava kemik aralığı", true],
+      ["IA", "kulaklar arası zayıflama", true],
+      ["NR", "yanıt yok", true],
+      ["SRT", "konuşmayı alma eşiği", true],
+      ["WRS", "kelime tanıma skoru", true],
+      ["SDS", "konuşmayı ayırt etme skoru", true],
+      ["MCL", "en rahat ses yüksekliği", true],
+      ["UCL", "rahatsız edici ses yüksekliği", true],
+      ["SNR\\s*[-–]?\\s*50", "yüzde elli konuşma anlama sinyal gürültü oranı", false],
+      ["SNR", "sinyal gürültü oranı", true],
+      ["DPOAE", "distorsiyon ürünü otoakustik emisyon", false],
+      ["TEOAE", "geçici uyarılmış otoakustik emisyon", false],
+      ["OAE", "otoakustik emisyon", true],
+      ["ASSR", "işitsel kararlı hal yanıtı", true],
+      ["ABR", "işitsel beyinsapı yanıtı", true],
+      ["SISI", "kısa artış duyarlılık indeksi", true],
+      ["ABLB", "alternatif binaural ses yüksekliği dengelemesi", true],
+      ["RGDT", "rastgele aralık tespit testi", true],
+      ["CAPD", "merkezi işitsel işlemleme", true],
+      ["vHIT", "video baş savurma testi", false],
+      ["VNG", "videonistagmografi", true],
+      ["cVEMP", "servikal vestibüler uyarılmış miyojenik potansiyel", false],
+      ["oVEMP", "oküler vestibüler uyarılmış miyojenik potansiyel", false],
+      ["VEMP", "vestibüler uyarılmış miyojenik potansiyel", true],
+      ["VOR", "vestibülo oküler refleks", true],
+      ["VRA", "görsel pekiştirmeli odyometri", true],
+      ["BEP", "bireyselleştirilmiş eğitim programı", true],
+      ["DSP", "dijital sinyal işleme", true],
+      ["OSCE", "yapılandırılmış klinik sınav", true],
+      ["KVKK", "Kişisel Verilerin Korunması Kanunu", false],
+      ["HES", "donanım kimlik kodu", true],
+      ["QR", "karekod", true],
+      ["PDF", "belge", true],
+      ["CSV", "tablo dosyası", true],
+      ["JSON", "veri dosyası", true],
+      ["WAV", "ses dosyası", true],
+      ["MP3", "ses dosyası", false],
+      ["URL", "internet adresi", true],
+      ["AI", "yapay zeka", true],
+      ["MT5", "MetaTrader beş", false],
+      ["TJK", "Türkiye Jokey Kulübü", true],
+      ["ESP", "mikrodenetleyici modülü", true],
+      ["PWA", "web uygulaması", true],
+      ["ISO", "uluslararası standart", true],
+      ["USD", "Amerikan doları", true],
+      ["EUR", "avro", true],
+      ["TL", "Türk lirası", true]
+    ];
+    for (var i = 0; i < acilimlar.length; i++) {
+      s = trKelimeDegistir(s, acilimlar[i][0], acilimlar[i][1], acilimlar[i][2]);
+    }
+
+    s = s.replace(/\s*,\s*,+/g, ", ").replace(/\s+([.,;:!?])/g, "$1").replace(/\s+/g, " ").trim();
+    return s;
+  }
+
   function tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar) {
     if (!global.speechSynthesis || !temiz) return false;
     try {
@@ -706,12 +867,12 @@
   function seslendir(metin, ops) {
     var o = ops || {};
     if (!o.zorla && !ttsAcikMi()) return false;
-    var temiz = metinTemizle(metin);
+    var aktifDil = dilOku();
+    var temiz = ttsMetinDogallastir(metin, aktifDil);
     if (!temiz) return false;
     if (baslatZamanlayici) { clearTimeout(baslatZamanlayici); baslatZamanlayici = null; }
     aktifTtsDurdur();
     var istekId = ttsIstekNo;
-    var aktifDil = dilOku();
     var sesAyar = sesAyarOku();
     var rate = o.hiz || sesAyar.ttsHiz || 1.02;
     var vol = (typeof o.volum === "number")
@@ -799,21 +960,65 @@
 
   function sayfaOzetiTopla(detay) {
     var d = detay || {};
-    var aktifSecBaslik = metinTemizle((document.querySelector(".kasa-sec.active h2, .nx-pane.is-active h2, .nx-a5-sec-head h1") || {}).textContent || "");
-    var baslik = metinTemizle(d.baslik || aktifSecBaslik || (document.querySelector(".nx-a5-brand") || {}).textContent || document.title);
-    var alt = metinTemizle(d.alt || (document.querySelector(".nx-a5-subtitle") || {}).textContent || "");
-    var icoBaslik = metinTemizle((document.getElementById("nxIcoBaslik") || {}).textContent || "");
-    var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
-    var sonuc = metinTemizle((document.getElementById("sonucMetin") || {}).textContent || "");
+    var aktifDil = dilOku();
+    var yol = String((global.location && global.location.pathname) || "").toLowerCase();
+    var host = String((global.location && global.location.hostname) || "").toLowerCase();
     var b = rolBilgisi(rolOku());
 
-    var parcalar = [baslik + "."];
-    if (alt && alt !== baslik) parcalar.push(alt + ".");
-    if (icoBaslik && icoBaslik !== baslik) parcalar.push("Seçili modül: " + icoBaslik + ".");
-    if (lcd) parcalar.push("Güncel değer: " + lcd + ".");
-    if (sonuc) parcalar.push(sonuc + ".");
-    parcalar.push("Maestro " + b.ad + ": " + b.ipucu);
-    return parcalar.join(" ");
+    if (aktifDil === "en") {
+      if (yol.indexOf("/cihaz/ac40") !== -1) {
+        return "Pure tone audiometry console is ready. Start at one kilohertz air conduction, present a tone, and mark the threshold once a response is confirmed.";
+      }
+      return "Screen ready in " + b.ad + " mode. Choose a module icon to proceed or review the controls below.";
+    }
+
+    var ozelRehberler = [
+      ["/cihaz/ac40", "Saf ses odyometri konsolu hazır. Başlamak için bin hertz hava yolu uyaranı verip eşiği işaretleyin; ardından sıradaki frekanslara geçebilir, gerekirse maskeli iletime dönebilirsiniz."],
+      ["/cihaz/konusma", "Konuşma odyometrisi ekranındasınız. Önce eşik arama için konuşmayı alma eşiğiyle başlayıp ardından kelime tanıma skoruna geçmenizi öneririm."],
+      ["/cihaz/ling", "Ling altı doğrulama modülü hazır. Alçak, orta ve tiz bant kazancını kontrol etmek için altı konuşma sesini rastgele sırayla sunup yanıtı kaydedebilirsiniz."],
+      ["/cihaz/hood", "Hood maskeleme platosu ekranındasınız. Maskesiz eşiği belirledikten sonra şiddeti kademeli artırarak sabit plato genişliğini bulabilirsiniz."],
+      ["/cihaz/sisi", "Kısa artış duyarlılık indeksi testi hazır. Test edilecek frekansta eşik üstü sabit tonu başlatıp küçük artışların fark edilme oranını takip edin."],
+      ["/cihaz/rgdt", "Rastgele aralık tespit testi ekranındasınız. Çift uyaranlar arasındaki milisaniye boşluğu daraltarak zamansal çözümleme eşiğine ulaşabilirsiniz."],
+      ["/cihaz/snr", "Gürültüde konuşma testi hazır. Sabit gürültü altında konuşma seviyesini ayarlayıp anlama eşiğine ulaşınca sonucu kaydedin."],
+      ["/cihaz/abr", "İşitsel beyinsapı yanıtı simülasyonu hazır. Uyaran hızını ve polariteyi seçip klik uyaranla dalga latanslarını gözlemleyebilirsiniz."],
+      ["/cihaz/oae", "Otoakustik emisyon taraması hazır. Uyaran frekans çiftini seçip dış tüy hücresi yanıtını ve sinyal gürültü oranını kaydedin."],
+      ["/cihaz/assr", "İşitsel kararlı hal yanıtı konsolu hazır. Çoklu frekans taşıyıcılarını seçerek tahmini davranışsal eşiği oluşturabilirsiniz."],
+      ["/cihaz/tymp", "Timpanometri ve akustik refleks ekranındasınız. Basınç taramasını başlatarak orta kulak tepe basıncını ve kompliyansı ölçün."],
+      ["/cihaz/rem", "Gerçek kulak ölçümü modülü hazır. Açık kulak ve cihazlı kazanç eğrilerini ölçerek hedef formülle uyumu değerlendirin."],
+      ["/cihaz/vemp", "Vestibüler miyojenik potansiyel ekranındasınız. Uyaran şiddetini ayarlayıp asimetri oranını ölçüm grafiğinden inceleyin."],
+      ["/cihaz/vng", "Videonistagmografi ve kalorik test konsolundasınız. Yön ve sıcaklık uyaranını seçerek nistagmus baskınlığını değerlendirin."],
+      ["/cihaz/capd", "Merkezi işitsel işlemleme modülü hazır. Dikotik veya örüntü testini seçip kulaklar arası asimetriyi kaydedin."],
+      ["/cihaz/vhit", "Video baş savurma testi hazır. Seçili yarım daire kanalı için baş darbesini uygulayıp kazanç değerini kaydedin."],
+      ["/cihaz/tinnitus", "Tinnitus eşleme konsolu hazır. Danışanın çınlamasına en yakın frekans ve şiddeti birlikte belirleyip artık baskılama adımına geçebilirsiniz."],
+      ["/cihaz/stenger", "Stenger tek taraflı işitme kontrolü hazır. İki kulağa aynı anda farklı şiddette ton vererek yön algısını doğrulayabilirsiniz."],
+      ["/cihaz/ablb", "Fowler alternan dengeleme testi hazır. Referans kulaktaki yüksekliği karşı kulakla eşitleyerek rekrütman varlığını kontrol edin."],
+      ["/studyo/rehabilitasyon", "Doğal ses rehabilitasyon konsolu hazır. Yukarıdan bir ses kategorisi seçin, uyaran şiddetini belirleyip Çal düğmesiyle başlatın ve danışan yanıtına göre puanlayın."],
+      ["/formuller", "Bilimsel formül kataloğundasınız. Arama kutusundan veya kategori düğmelerinden aradığınız formülü filtreleyip açıklamasını inceleyebilirsiniz."],
+      ["/ayarlar", "Ayarlar sayfasındasınız. Tema, dil, osiloskop görünümü, ses seviyesi ve yedekleme tercihlerinizi buradan düzenleyip kaydedebilirsiniz."],
+      ["/lisans", "Lisans ve aktivasyon ekranındasınız. Donanım kimlik kodunuzu kontrol edip lisans anahtarınızı buradan etkinleştirebilirsiniz."],
+      ["/sozlesme", "Sözleşmeler ve veri koruma ekranındasınız. İlgili sekmeyi seçip onay kutusunu işaretleyerek kaydınızı tamamlayabilirsiniz."],
+      ["/uye-roller", "Üye ve rol profilleri ekranındasınız. Çalışma biçiminize uygun rol kartını seçerek sistem yönlendirmesini özelleştirebilirsiniz."]
+    ];
+
+    for (var i = 0; i < ozelRehberler.length; i++) {
+      if (yol.indexOf(ozelRehberler[i][0]) !== -1) {
+        return ozelRehberler[i][1];
+      }
+    }
+
+    if (host.indexOf("kasa.") !== -1 || yol.indexOf("kasa.html") !== -1) {
+      return "Kasa defteri hazır. Yeni gelir veya gider kaydı ekleyebilir, sekmelerden hesap hareketlerini ve dönem özetlerini inceleyebilirsiniz.";
+    }
+
+    if (yol.indexOf("/cihaz/") !== -1) {
+      return "Klinik cihaz konsolu hazır. Uyaran parametrelerini ayarlayıp ölçümü başlatın; ardından sonucu grafik ekranından inceleyip vaka koduna kaydedebilirsiniz.";
+    }
+
+    var baslik = metinTemizle(d.baslik || (document.querySelector(".nx-a5-brand") || {}).textContent || "Ekran");
+    if (baslik.toLowerCase().indexOf("nextr.tr") !== -1) {
+      return "Ana portal hazır. Çalışmak istediğiniz proje simgesini seçerek alt modülleri açabilir, ardından istediğiniz ekrana doğrudan geçebilirsiniz.";
+    }
+    return baslik + " ekranı hazır. Maestro " + b.ad + " modu etkin: " + b.ipucu + " İsterseniz ilgili seçeneğe dokunarak sıradaki adımı başlatabilirsiniz.";
   }
 
   function ekranYorumla(detay, ops) {
@@ -825,6 +1030,9 @@
   function etkilesimYorumOlaylariniBagla() {
     if (global.__nxUstBarDinleyiciHazir) return;
     global.__nxUstBarDinleyiciHazir = true;
+
+    var sonMaskeUyarisi = false;
+    var sonKonforUyarisi = false;
 
     function ilkEtkilesimSesAc() {
       if (barAudioCtx && barAudioCtx.state === "suspended" && typeof barAudioCtx.resume === "function") {
@@ -843,11 +1051,15 @@
       if (!ttsAcikMi()) return;
       var oge = ev && ev.detail ? ev.detail.oge : null;
       if (!oge) return;
-      var rol = rolBilgisi(rolOku());
-      var parcalar = [metinTemizle(oge.ad) + " seçildi."];
-      if (oge.alt) parcalar.push(metinTemizle(oge.alt) + ".");
-      if (oge.aciklama) parcalar.push(metinTemizle(oge.aciklama));
-      if (rol.id === "ogrenci") parcalar.push("Açmak için orta karta dokunun.");
+      var ad = metinTemizle(oge.ad);
+      var alt = metinTemizle(oge.alt);
+      var parcalar = [ad + " modülü seçildi."];
+      if (alt && alt !== ad) parcalar.push(alt + ".");
+      if (oge.altlar && oge.altlar.length) {
+        parcalar.push("Açılan alt simgelerden çalışmak istediğiniz ekranı seçebilirsiniz.");
+      } else {
+        parcalar.push("İlgili ekranı açmak için alt seçime dokunun.");
+      }
       seslendir(parcalar.join(" "));
     });
 
@@ -863,7 +1075,7 @@
         if (klikZamanlayici) clearTimeout(klikZamanlayici);
         klikZamanlayici = setTimeout(function () {
           var b = rolBilgisi(rolOku());
-          seslendir("Maestro " + b.ad + " modu aktif. " + b.ipucu);
+          seslendir("Maestro " + b.ad + " modu etkinleştirildi. " + b.ipucu);
         }, 90);
         return;
       }
@@ -871,7 +1083,7 @@
       if (t.closest("#nxBarTemaBtn")) {
         if (klikZamanlayici) clearTimeout(klikZamanlayici);
         klikZamanlayici = setTimeout(function () {
-          seslendir(aktifTemaOku() === "dark" ? "Karanlık tema etkinleştirildi." : "Aydınlık tema etkinleştirildi.");
+          seslendir(aktifTemaOku() === "dark" ? "Karanlık tema etkinleştirildi; düşük ışıklı ortam için göz konforu sağlandı." : "Aydınlık tema etkinleştirildi.");
         }, 90);
         return;
       }
@@ -879,7 +1091,7 @@
       if (t.closest("#nxBarYardimBtn")) {
         if (klikZamanlayici) clearTimeout(klikZamanlayici);
         klikZamanlayici = setTimeout(function () {
-          ekranYorumla({ baslik: "Sayfa Yardımı" });
+          ekranYorumla(null, { zorla: true });
         }, 90);
         return;
       }
@@ -889,35 +1101,55 @@
           seslendir(bekleyenYorum);
         } else if (t.closest("#nxKonusanCizgiBar, #nxBarSohbetBtn")) {
           var drw = document.getElementById("nxBarDrawer");
-          if (drw && !drw.hidden) seslendir("Maestro " + rolBilgisi(rolOku()).ad + " sohbet paneli açıldı.");
+          if (drw && !drw.hidden) seslendir("Maestro " + rolBilgisi(rolOku()).ad + " sohbet paneli açık. Soru veya komutunuzu yazabilirsiniz.");
         }
         return;
       }
 
-      var opt = t.closest(".nx-gs-opt");
-      if (opt) {
-        var optMetin = metinTemizle(opt.textContent);
-        if (klikZamanlayici) clearTimeout(klikZamanlayici);
-        klikZamanlayici = setTimeout(function () {
-          var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
-          seslendir((optMetin || "Seçenek") + " seçildi." + (lcd ? " Güncel değer: " + lcd + "." : ""));
-        }, 90);
-        return;
+      /* Anlamlı klinik ve uygulama eylem butonları — sayı tekrarı yok, sıradaki adımı önerir */
+      var btn = t.closest("button");
+      if (btn) {
+        var bid = btn.id || "";
+        if (bid === "btnIsaretle") {
+          seslendir("Eşik noktası odyograma eklendi. Şimdi sıradaki test frekansına geçip aynı adımı tekrarlayabilirsiniz.");
+          return;
+        }
+        if (bid === "btnGrafikAc") {
+          seslendir("Canlı grafik ekranı açıldı. İşaretlediğiniz eğrileri karşılaştırabilir veya kontrol ekranına dönebilirsiniz.");
+          return;
+        }
+        if (bid === "btnKontrolDon") {
+          seslendir("Kontrol paneline dönüldü. Kaldığınız frekanstan uyaran sunmaya devam edebilirsiniz.");
+          return;
+        }
+        if (bid === "btnBazKaydet") {
+          seslendir("Başlangıç ölçümü baz katman olarak kaydedildi. Karşılaştırma için Önce Sonra Katmanı seçeneğini açabilirsiniz.");
+          return;
+        }
+        if (bid === "btnTemizle") {
+          sonMaskeUyarisi = false;
+          sonKonforUyarisi = false;
+          seslendir("Grafik temizlendi. Bin hertz hava yolu eşik aramasıyla yeni ölçümü başlatabilirsiniz.");
+          return;
+        }
+        if (bid === "nxOlcumKaydetBtn") {
+          seslendir("Ölçüm sonucu vaka koduna kaydedildi. İsterseniz kayıt listesinden inceleyebilir veya dışa aktarabilirsiniz.");
+          return;
+        }
+        if (bid === "btnPortalKaydet" || bid === "btnSudAyarKaydet" || bid === "btnKasaSave") {
+          seslendir("Ayarlarınız güvenle kaydedildi.");
+          return;
+        }
       }
 
-      var etkilesim = t.closest(".nx-a5-btn, .btn, .nx-step-btn, .seg-btn, .nx-tab-btn, .nx-kasa-satir, button");
-      if (etkilesim) {
-        if (klikZamanlayici) clearTimeout(klikZamanlayici);
-        var hamEtiket = metinTemizle(etkilesim.getAttribute("aria-label") || etkilesim.title || etkilesim.textContent);
-        klikZamanlayici = setTimeout(function () {
-          var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
-          var sonuc = metinTemizle((document.getElementById("sonucMetin") || {}).textContent || "");
-          var parcalar = [];
-          if (hamEtiket) parcalar.push(hamEtiket + ".");
-          if (lcd) parcalar.push("Değer: " + lcd + ".");
-          if (sonuc) parcalar.push(sonuc + ".");
-          if (parcalar.length) seslendir(parcalar.join(" "));
-        }, 90);
+      /* Maskeli iletim seçildiğinde bilgilendirici yönlendirme */
+      var opt = t.closest(".nx-gs-opt");
+      if (opt) {
+        var sel = opt.closest("#acCondSel");
+        var val = opt.getAttribute("data-value") || "";
+        if (sel && (val === "AC_M" || val === "BC_M")) {
+          seslendir("Maskeli iletim yolu seçildi. Plato yöntemine göre sabit aralık yakaladığınızda eşiği işaretleyebilirsiniz.");
+        }
         return;
       }
 
@@ -931,15 +1163,41 @@
       var el = ev.target;
       if (!el) return;
       if (el.type === "checkbox") {
-        var kap = el.closest("label");
-        var lbl = metinTemizle((kap ? kap.textContent : "") || el.getAttribute("aria-label") || el.id || "Seçenek");
-        seslendir(lbl + (el.checked ? " açıldı." : " kapatıldı."));
-      } else if (el.type === "range") {
-        if (klikZamanlayici) clearTimeout(klikZamanlayici);
-        klikZamanlayici = setTimeout(function () {
-          var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
-          seslendir(lcd ? "Yeni seviye: " + lcd + "." : "Seviye: " + el.value + ".");
-        }, 120);
+        if (el.id === "chkAcMercek") {
+          seslendir(el.checked ? "Pasif akustik mercek takılı durumu açıldı. Kazanımı görmek için baz katmanla karşılaştırmanızı öneririm." : "Pasif akustik mercek katmanı kapatıldı.");
+          return;
+        }
+        if (el.id === "chkAcNr") {
+          seslendir(el.checked ? "Yanıt yok durumu işaretlendi; bu frekans duyulmadı olarak kaydedilecek." : "Yanıt yok işareti kaldırıldı.");
+          return;
+        }
+        if (el.id === "chkAcKatman") {
+          seslendir(el.checked ? "Önce ve sonra katmanı açıldı; grafik ekranından önceki ölçümle farkı görebilirsiniz." : "Önce ve sonra katmanı kapatıldı.");
+          return;
+        }
+        return;
+      }
+
+      if (el.type === "range" && el.closest && el.closest("#acKnobHost, #devKnobHost")) {
+        var v = Number(el.value);
+        var condOpt = document.querySelector("#acCondSel .nx-gs-opt.is-selected");
+        var condVal = condOpt ? (condOpt.getAttribute("data-value") || "AC") : "AC";
+        if (v >= 85) {
+          if (!sonKonforUyarisi) {
+            sonKonforUyarisi = true;
+            seslendir("Yüksek şiddet düzeyindesiniz. Danışan konforu ve güvenliği için uyaranı kısa aralıklarla vermenizi öneririm.");
+          }
+        } else {
+          if (v < 80) sonKonforUyarisi = false;
+          if (condVal === "AC" && v >= 40) {
+            if (!sonMaskeUyarisi) {
+              sonMaskeUyarisi = true;
+              seslendir("Kulaklar arası zayıflama sınırına gelindi. Çapraz duyumu önlemek için karşı kulağa maskeleme değerlendirmenizi öneririm.");
+            }
+          } else if (v < 35) {
+            sonMaskeUyarisi = false;
+          }
+        }
       }
     });
   }
@@ -1355,6 +1613,7 @@
     yardimAc: yardimAc,
     temaDegistir: temaDegistir,
     seslendir: seslendir,
+    metinDogallastir: ttsMetinDogallastir,
     ekranYorumla: ekranYorumla,
     oscStilOku: oscStilOku,
     oscStilAyarla: oscStilAyarla,
