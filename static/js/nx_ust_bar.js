@@ -6,6 +6,7 @@
   var ROL_ANAHTAR = "nx_maestro_rol";
   var OSC_STIL_ANAHTAR = "nx_osc_stil";
   var DIL_ANAHTAR = "nx_dil";
+  var OTO_TAM_EKRAN_ANAHTAR = "nx_oto_tam_ekran";
   var DIL_SOZLUK = {
     "Geri": "Back",
     "Ana": "Home",
@@ -1610,16 +1611,28 @@
     btn.title = aktif ? "Tam Ekrandan Çık" : "Tam Ekran Modunu Aç";
   }
 
+  function tamEkranAc() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    var docEl = document.documentElement;
+    try {
+      var res = null;
+      if (docEl.requestFullscreen) res = docEl.requestFullscreen();
+      else if (docEl.webkitRequestFullscreen) res = docEl.webkitRequestFullscreen();
+      if (res && typeof res.catch === "function") res.catch(function () {});
+    } catch (_) {}
+  }
+
   function tamEkranTetikle() {
     var docEl = document.documentElement;
     var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
     try {
       if (aktif) {
+        try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "0"); } catch (_) {}
         if (document.exitFullscreen) document.exitFullscreen();
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       } else {
-        if (docEl.requestFullscreen) docEl.requestFullscreen();
-        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+        try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "1"); } catch (_) {}
+        tamEkranAc();
       }
     } catch (_) {}
   }
@@ -1762,6 +1775,24 @@
       nav.appendChild(favBtn);
       favoriButonuGuncelle();
       global.addEventListener("nx-favoriler-degisti", favoriButonuGuncelle);
+    }
+
+    if (!global._nxOtoTamEkranDinleyici) {
+      global._nxOtoTamEkranDinleyici = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target && typeof ev.target.closest === "function" ? ev.target : null;
+        if (!t) return;
+        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del")) return;
+        var ikonMu = !!t.closest(".nx-ico-tile, .nx-a5-nav-link, .nx-proj-card, .nx-a5-row");
+        var kayitliAktif = false;
+        try { kayitliAktif = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1"; } catch (_) {}
+        if (ikonMu) {
+          try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "1"); } catch (_) {}
+          tamEkranAc();
+        } else if (kayitliAktif) {
+          tamEkranAc();
+        }
+      }, true);
     }
 
     var sohbetBtn = butonOlustur("nxBarSohbetBtn", "Sohbet", IKONLAR.sohbet, "Maestro AI Sohbet ve Komut Çubuğu", function () { sohbetAc(); });
