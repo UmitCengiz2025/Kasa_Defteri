@@ -886,17 +886,32 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
       </div>
     </div>
 
-    <div class="card" id="kasaTemaAyarKart">
-      <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Görünüm ve Tema (Ayarlar)</strong>
-      <div class="nx-glass-select" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
-        <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
-          <span class="nx-gs-label">Aydınlık (Varsayılan)</span>
-          <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="nx-gs-menu" role="listbox">
-          <button type="button" class="nx-gs-opt is-selected" role="option" data-value="light" data-selected="1">Aydınlık (Varsayılan)</button>
-          <button type="button" class="nx-gs-opt" role="option" data-value="dark">Karanlık</button>
-          <button type="button" class="nx-gs-opt" role="option" data-value="renkli">Renkli</button>
+    <div class="card" id="kasaTemaAyarKart" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+      <div>
+        <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Görünüm ve Tema (Ayarlar)</strong>
+        <div class="nx-glass-select" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
+          <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="nx-gs-label">Aydınlık (Varsayılan)</span>
+            <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nx-gs-menu" role="listbox">
+            <button type="button" class="nx-gs-opt is-selected" role="option" data-value="light" data-selected="1">Aydınlık (Varsayılan)</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="dark">Karanlık</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="renkli">Renkli</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Konuşan Çizgi Görünümü</strong>
+        <div class="nx-glass-select" id="kasaOscSec" data-name="nx_osc_stil" data-value="cizgi" data-nx-osc-secici="1" style="width:100%">
+          <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="nx-gs-label">Osiloskop Çizgi (Varsayılan)</span>
+            <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nx-gs-menu" role="listbox">
+            <button type="button" class="nx-gs-opt is-selected" role="option" data-value="cizgi" data-selected="1">Osiloskop Çizgi (Varsayılan)</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="vumetre">VU-Metre Çubuk</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2746,7 +2761,7 @@ function copyHesCode() {
 })(window);
 
 </script>
-<script src="static/js/nx_simge_secici.js?v=20261209vu"></script>
+<script src="static/js/nx_simge_secici.js?v=20261209v2"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (window.NexTRSimgeSecici) {
@@ -2782,6 +2797,6 @@ function copyHesCode() {
     }
   });
 </script>
-<script src="static/js/nx_ust_bar.js?v=20261209vu" defer></script>
+<script src="static/js/nx_ust_bar.js?v=20261209v2" defer></script>
 </body>
 </html>

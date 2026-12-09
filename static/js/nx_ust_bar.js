@@ -4,6 +4,7 @@
 
   var TTS_ANAHTAR = "nx_ai_tts";
   var ROL_ANAHTAR = "nx_maestro_rol";
+  var OSC_STIL_ANAHTAR = "nx_osc_stil";
   var ROLLER = [
     { id: "odyolog", ad: "Odyolog", ipucu: "Klinik ölçüm, rehabilitasyon, maskeleme ve vaka kaydı hazır." },
     { id: "akademisyen", ad: "Akademisyen", ipucu: "Bilimsel protokol doğrulama, ISO standart ve latans analizi." },
@@ -19,12 +20,16 @@
   var mikStream = null;
   var oscFloatBuf = new Float32Array(256);
   var oscFreqBuf = new Uint8Array(256);
-  var VU_SUTUN = 96;
+  var VU_SUTUN = 64;
   var vuDegerler = new Float32Array(VU_SUTUN);
+  var vuHedefler = new Float32Array(VU_SUTUN);
   var vuTepeler = new Float32Array(VU_SUTUN);
   var rafId = null;
   var ttsKonusuyor = false;
   var ttsEnerji = 0;
+  var ttsYumusakEnerji = 0;
+  var ttsOscFaz = 0;
+  var ttsVuKare = 0;
   var ttsMetin = "";
   var ttsCharIdx = 0;
   var ttsSaat = 0;
@@ -110,6 +115,112 @@
     return null;
   }
 
+  function oscStilOku() {
+    try {
+      return global.localStorage.getItem(OSC_STIL_ANAHTAR) === "vumetre" ? "vumetre" : "cizgi";
+    } catch (_) {
+      return "cizgi";
+    }
+  }
+
+  function oscSecicileriSenkronla(aktifStil) {
+    var seciciler = document.querySelectorAll("[data-nx-osc-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      var el = seciciler[i];
+      el.setAttribute("data-value", aktifStil);
+      var lbl = el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
+      var hidden = el.querySelector(':scope > input[type="hidden"]');
+      var opts = el.querySelectorAll(".nx-gs-opt");
+      var seciliMetin = "";
+      for (var j = 0; j < opts.length; j++) {
+        var esit = opts[j].getAttribute("data-value") === aktifStil;
+        opts[j].classList.toggle("is-selected", esit);
+        if (esit) {
+          opts[j].setAttribute("data-selected", "1");
+          opts[j].setAttribute("aria-selected", "true");
+          seciliMetin = opts[j].textContent;
+        } else {
+          opts[j].removeAttribute("data-selected");
+          opts[j].setAttribute("aria-selected", "false");
+        }
+      }
+      if (lbl && seciliMetin) lbl.textContent = seciliMetin;
+      if (hidden) hidden.value = aktifStil;
+      try { if (el.value !== aktifStil) el.value = aktifStil; } catch (_) {}
+    }
+  }
+
+  function oscStilAyarla(stil) {
+    var hedef = stil === "vumetre" ? "vumetre" : "cizgi";
+    try { global.localStorage.setItem(OSC_STIL_ANAHTAR, hedef); } catch (_) {}
+    for (var i = 0; i < VU_SUTUN; i++) {
+      vuDegerler[i] = 0;
+      vuHedefler[i] = 0;
+      vuTepeler[i] = 0;
+    }
+    ttsVuKare = 0;
+    oscSecicileriSenkronla(hedef);
+    try {
+      global.dispatchEvent(new CustomEvent("nx-osc-stil-degisti", { detail: { stil: hedef } }));
+    } catch (_) {}
+    return hedef;
+  }
+
+  function oscMenuleriKapat(haric) {
+    var seciciler = document.querySelectorAll("[data-nx-osc-secici].is-open");
+    for (var i = 0; i < seciciler.length; i++) {
+      var s = seciciler[i];
+      if (s !== haric) {
+        s.classList.remove("is-open");
+        var t = s.querySelector(":scope > .nx-gs-trigger");
+        if (t) t.setAttribute("aria-expanded", "false");
+      }
+    }
+  }
+
+  function oscSecicileriBagla() {
+    var aktif = oscStilOku();
+    var seciciler = document.querySelectorAll("[data-nx-osc-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      (function (el) {
+        if (el.getAttribute("data-nx-osc-bagli") === "1") return;
+        el.setAttribute("data-nx-osc-bagli", "1");
+        var trig = el.querySelector(":scope > .nx-gs-trigger");
+        var menu = el.querySelector(":scope > .nx-gs-menu");
+        if (trig) {
+          trig.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var acik = el.classList.contains("is-open");
+            oscMenuleriKapat(acik ? null : el);
+            el.classList.toggle("is-open", !acik);
+            trig.setAttribute("aria-expanded", !acik ? "true" : "false");
+          });
+        }
+        if (menu) {
+          menu.addEventListener("click", function (ev) {
+            var opt = ev.target && ev.target.closest ? ev.target.closest(".nx-gs-opt") : null;
+            if (!opt) return;
+            ev.stopPropagation();
+            el.classList.remove("is-open");
+            if (trig) trig.setAttribute("aria-expanded", "false");
+            oscStilAyarla(opt.getAttribute("data-value") || "cizgi");
+          });
+        }
+        el.addEventListener("change", function () {
+          var opt = el.querySelector(".nx-gs-opt.is-selected");
+          var v = (opt && opt.getAttribute("data-value")) || el.value || el.getAttribute("data-value") || "cizgi";
+          oscStilAyarla(v);
+        });
+      })(seciciler[i]);
+    }
+    if (!global.__nxOscDisTikHazir && seciciler.length > 0) {
+      global.__nxOscDisTikHazir = true;
+      document.addEventListener("click", function () { oscMenuleriKapat(null); });
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") oscMenuleriKapat(null); });
+    }
+    oscSecicileriSenkronla(aktif);
+  }
+
   function osiloskopDongusu() {
     var c = document.getElementById("nxOscCanvas");
     if (c) {
@@ -127,116 +238,168 @@
         eksenRenk = (cs.getPropertyValue("--nx-border") || cs.getPropertyValue("--border") || "#cbd5e1").trim() || "#cbd5e1";
       } catch (_) {}
 
-      var barW = 3;
-      var gap = 2;
-      var adim = barW + gap;
-      var x0 = Math.floor((w - (VU_SUTUN * adim - gap)) / 2);
-
+      var stil = oscStilOku();
       var an = aktifAnalyserBul();
       var sesAktif = false;
+      var tepeSapma = 0;
+
       if (an && typeof an.getFloatTimeDomainData === "function") {
         if (oscFloatBuf.length !== an.fftSize) oscFloatBuf = new Float32Array(an.fftSize);
         an.getFloatTimeDomainData(oscFloatBuf);
-        var tepeSapma = 0;
         for (var k = 0; k < oscFloatBuf.length; k++) {
           var d = Math.abs(oscFloatBuf[k]);
           if (d > tepeSapma) tepeSapma = d;
         }
+      }
+
+      var ttsAktif = !!(ttsKonusuyor && global.speechSynthesis && global.speechSynthesis.speaking);
+      var fonemKatsayi = 0.72;
+      if (ttsAktif) {
+        ttsSaat += 1;
+        ttsEnerji = Math.max(0.42, ttsEnerji * 0.96);
+        var aktifKarakter = "";
+        if (ttsMetin && ttsMetin.length) {
+          var cIdx = Math.max(0, Math.min(ttsMetin.length - 1, ttsCharIdx));
+          aktifKarakter = ttsMetin.charAt(cIdx).toLowerCase();
+        }
+        if (/[aeıioöuü]/.test(aktifKarakter)) fonemKatsayi = 1.0;
+        else if (/[ptkçşszfbdg]/.test(aktifKarakter)) fonemKatsayi = 0.78;
+        else if (/[\s.,;:!?]/.test(aktifKarakter)) fonemKatsayi = 0.18;
+      }
+
+      if (stil !== "vumetre") {
+        /* VARSAYILAN: Gerçek Osiloskop Çizgisi */
+        ctx2d.strokeStyle = renk;
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath();
+
         if (tepeSapma >= 0.0005) {
           sesAktif = true;
-          var olcek = Math.min(28, 0.88 / Math.max(0.015, tepeSapma));
+          var olcek = Math.min(28, 0.82 / Math.max(0.015, tepeSapma));
+          var xAdim = w / oscFloatBuf.length;
+          for (var i = 0; i < oscFloatBuf.length; i++) {
+            var v = Math.max(-1, Math.min(1, oscFloatBuf[i] * olcek));
+            var y = h / 2 + v * (h * 0.44);
+            if (i === 0) ctx2d.moveTo(0, y);
+            else ctx2d.lineTo(i * xAdim, y);
+          }
+        } else if (ttsAktif) {
+          sesAktif = true;
+          var hedefE = Math.min(1.0, fonemKatsayi * ttsEnerji);
+          ttsYumusakEnerji += (hedefE - ttsYumusakEnerji) * 0.25;
+          ttsOscFaz += 0.34;
+          var noktaSay = 180;
+          var xTtsAdim = w / noktaSay;
+          for (var nc = 0; nc <= noktaSay; nc++) {
+            var t = nc / noktaSay;
+            var pencere = Math.pow(Math.sin(t * Math.PI), 0.7);
+            var harm = Math.sin(t * 68 + ttsOscFaz) * 0.50
+                     + Math.sin(t * 142 - ttsOscFaz * 1.3) * 0.30
+                     + Math.sin(t * 235 + ttsOscFaz * 0.7) * 0.20;
+            var ty = h / 2 + harm * pencere * ttsYumusakEnerji * (h * 0.44);
+            if (nc === 0) ctx2d.moveTo(0, ty);
+            else ctx2d.lineTo(nc * xTtsAdim, ty);
+          }
+        } else {
+          ttsYumusakEnerji = 0;
+          ctx2d.lineWidth = 1;
+          ctx2d.moveTo(0, mid + 0.5);
+          ctx2d.lineTo(w, mid + 0.5);
+        }
+        ctx2d.stroke();
+      } else {
+        /* SEÇİMLİ: Yumuşak Balistikli 64 Sütunlu VU-Metre */
+        var barW = 4;
+        var gap = 3;
+        var adim = barW + gap;
+        var x0 = Math.floor((w - (VU_SUTUN * adim - gap)) / 2);
+
+        if (tepeSapma >= 0.0005) {
+          sesAktif = true;
+          var olcekVu = Math.min(28, 0.88 / Math.max(0.015, tepeSapma));
           var fftOk = false;
-          if (typeof an.getByteFrequencyData === "function" && an.frequencyBinCount > 0) {
+          if (an && typeof an.getByteFrequencyData === "function" && an.frequencyBinCount > 0) {
             if (oscFreqBuf.length !== an.frequencyBinCount) oscFreqBuf = new Uint8Array(an.frequencyBinCount);
             an.getByteFrequencyData(oscFreqBuf);
             fftOk = true;
           }
           var ornekDilim = Math.max(1, Math.floor(oscFloatBuf.length / VU_SUTUN));
           var yari = VU_SUTUN / 2;
-          for (var i = 0; i < VU_SUTUN; i++) {
-            var bas = i * ornekDilim;
+          for (var b = 0; b < VU_SUTUN; b++) {
+            var bas = b * ornekDilim;
             var son = Math.min(oscFloatBuf.length, bas + ornekDilim);
             var ornekTepe = 0;
             for (var m = bas; m < son; m++) {
               var av = Math.abs(oscFloatBuf[m]);
               if (av > ornekTepe) ornekTepe = av;
             }
-            var zamanGenlik = Math.min(1, ornekTepe * olcek);
+            var zamanGenlik = Math.min(1, ornekTepe * olcekVu);
             var fftGenlik = 0;
             if (fftOk) {
-              var merkezMesafe = Math.abs(i - (yari - 0.5)) / yari;
+              var merkezMesafe = Math.abs(b - (yari - 0.5)) / yari;
               var binIdx = Math.min(oscFreqBuf.length - 1, Math.floor(merkezMesafe * Math.min(oscFreqBuf.length * 0.6, 96)));
               fftGenlik = oscFreqBuf[binIdx] / 255;
             }
-            var hedef = Math.min(1, 0.72 * zamanGenlik + 0.28 * fftGenlik);
-            vuDegerler[i] = hedef >= vuDegerler[i]
-              ? vuDegerler[i] + (hedef - vuDegerler[i]) * 0.75
-              : vuDegerler[i] * 0.78;
+            vuHedefler[b] = Math.min(1, 0.72 * zamanGenlik + 0.28 * fftGenlik);
+            vuDegerler[b] += (vuHedefler[b] - vuDegerler[b]) * 0.35;
+          }
+        } else if (ttsAktif) {
+          sesAktif = true;
+          if (ttsVuKare % 6 === 0) {
+            var f1 = 0.28 + 0.14 * Math.sin(ttsSaat * 0.27);
+            var f2 = 0.50 + 0.18 * Math.cos(ttsSaat * 0.19);
+            var f3 = 0.72 + 0.14 * Math.sin(ttsSaat * 0.31 + 1.2);
+            for (var j = 0; j < VU_SUTUN; j++) {
+              var p = (j + 0.5) / VU_SUTUN;
+              var zarf = Math.pow(Math.sin(p * Math.PI), 0.75);
+              var tepe1 = Math.exp(-Math.pow((p - f1) / 0.11, 2));
+              var tepe2 = Math.exp(-Math.pow((p - f2) / 0.12, 2));
+              var tepe3 = Math.exp(-Math.pow((p - f3) / 0.10, 2));
+              var seviye = (0.18 + 0.82 * Math.max(tepe1, tepe2 * 0.9, tepe3 * 0.85)) * zarf * fonemKatsayi * ttsEnerji;
+              vuHedefler[j] = Math.min(1.0, seviye);
+            }
+          }
+          ttsVuKare += 1;
+          for (var vu = 0; vu < VU_SUTUN; vu++) {
+            vuDegerler[vu] = vuHedefler[vu] >= vuDegerler[vu]
+              ? vuDegerler[vu] + (vuHedefler[vu] - vuDegerler[vu]) * 0.30
+              : vuDegerler[vu] * 0.86;
+          }
+        } else {
+          for (var q = 0; q < VU_SUTUN; q++) {
+            vuHedefler[q] = 0;
+            vuDegerler[q] *= 0.35;
+            if (vuDegerler[q] < 0.05) vuDegerler[q] = 0;
+            vuTepeler[q] = Math.max(0, vuTepeler[q] - 0.24);
           }
         }
-      }
 
-      if (!sesAktif && ttsKonusuyor && global.speechSynthesis && global.speechSynthesis.speaking) {
-        sesAktif = true;
-        ttsSaat += 1;
-        ttsEnerji = Math.max(0.58, ttsEnerji * 0.96);
-        var heceNabiz = 0.65 + 0.35 * Math.abs(Math.sin(ttsSaat * 0.42));
-        var aktifKarakter = "";
-        if (ttsMetin && ttsMetin.length) {
-          var cIdx = Math.max(0, Math.min(ttsMetin.length - 1, ttsCharIdx));
-          aktifKarakter = ttsMetin.charAt(cIdx).toLowerCase();
-        }
-        var fonemKatsayi = 0.85;
-        if (/[aeıioöuü]/.test(aktifKarakter)) fonemKatsayi = 1.05;
-        else if (/[ptkçşszfbdg]/.test(aktifKarakter)) fonemKatsayi = 0.92;
-        else if (/[\s.,;:!?]/.test(aktifKarakter)) fonemKatsayi = 0.35;
+        ctx2d.fillStyle = sesAktif ? eksenRenk : renk;
+        ctx2d.fillRect(x0, mid, VU_SUTUN * adim - gap, 1);
 
-        for (var j = 0; j < VU_SUTUN; j++) {
-          var u = Math.abs((j + 0.5) / VU_SUTUN - 0.5) * 2;
-          var zarf = Math.max(0.18, 1.0 - Math.pow(u, 1.35));
-          var bant = Math.floor(j / 2);
-          var rast = Math.abs(Math.sin(bant * 37.13 + Math.floor(ttsSaat / 2) * 4.71 + ttsCharIdx * 1.37));
-          var ince = Math.abs(Math.sin(j * 91.7 + ttsSaat * 2.3));
-          var hedefVu = Math.min(1.0, zarf * fonemKatsayi * ttsEnerji * heceNabiz * (0.30 + 0.95 * rast * (0.65 + 0.35 * ince)));
-          vuDegerler[j] = hedefVu >= vuDegerler[j]
-            ? vuDegerler[j] + (hedefVu - vuDegerler[j]) * 0.78
-            : vuDegerler[j] * 0.72;
-        }
-      }
-
-      if (!sesAktif) {
-        for (var q = 0; q < VU_SUTUN; q++) {
-          vuDegerler[q] *= 0.38;
-          if (vuDegerler[q] < 0.05) vuDegerler[q] = 0;
-          vuTepeler[q] = Math.max(0, vuTepeler[q] - 0.22);
-        }
-      }
-
-      ctx2d.fillStyle = sesAktif ? eksenRenk : renk;
-      ctx2d.fillRect(x0, mid, VU_SUTUN * adim - gap, 1);
-
-      for (var s = 0; s < VU_SUTUN; s++) {
-        if (vuDegerler[s] >= vuTepeler[s]) {
-          vuTepeler[s] = vuDegerler[s];
-        } else if (sesAktif) {
-          vuTepeler[s] = Math.max(vuDegerler[s], vuTepeler[s] - 0.035);
-        }
-        var sx = x0 + s * adim;
-        var barH = Math.round(Math.min(1, vuDegerler[s]) * 10);
-        if (barH >= 1) {
-          ctx2d.fillStyle = renk;
-          ctx2d.fillRect(sx, Math.max(0, mid - barH), barW, barH);
-          ctx2d.fillRect(sx, mid + 1, barW, Math.min(h - mid - 1, barH));
-        }
-        var peakH = Math.round(Math.min(1, vuTepeler[s]) * 10);
-        if (peakH >= 2) {
-          ctx2d.fillStyle = renk;
-          ctx2d.globalAlpha = 0.65;
-          var pyUst = Math.max(0, mid - peakH - 1);
-          var pyAlt = Math.min(h - 1, mid + peakH + 1);
-          ctx2d.fillRect(sx, pyUst, barW, 1);
-          ctx2d.fillRect(sx, pyAlt, barW, 1);
-          ctx2d.globalAlpha = 1;
+        for (var s = 0; s < VU_SUTUN; s++) {
+          if (vuDegerler[s] >= vuTepeler[s]) {
+            vuTepeler[s] = vuDegerler[s];
+          } else if (sesAktif) {
+            vuTepeler[s] = Math.max(vuDegerler[s], vuTepeler[s] - 0.022);
+          }
+          var sx = x0 + s * adim;
+          var barH = Math.round(Math.min(1, vuDegerler[s]) * 10);
+          if (barH >= 1) {
+            ctx2d.fillStyle = renk;
+            ctx2d.fillRect(sx, Math.max(0, mid - barH), barW, barH);
+            ctx2d.fillRect(sx, mid + 1, barW, Math.min(h - mid - 1, barH));
+          }
+          var peakH = Math.round(Math.min(1, vuTepeler[s]) * 10);
+          if (peakH >= 2) {
+            ctx2d.fillStyle = renk;
+            ctx2d.globalAlpha = 0.65;
+            var pyUst = Math.max(0, mid - peakH - 1);
+            var pyAlt = Math.min(h - 1, mid + peakH + 1);
+            ctx2d.fillRect(sx, pyUst, barW, 1);
+            ctx2d.fillRect(sx, pyAlt, barW, 1);
+            ctx2d.globalAlpha = 1;
+          }
         }
       }
     }
@@ -275,11 +438,13 @@
         ttsKonusuyor = true;
         ttsEnerji = 0.95;
         ttsSaat = 0;
+        ttsVuKare = 0;
       };
       u.onboundary = function (ev) {
         ttsCharIdx = (ev && typeof ev.charIndex === "number") ? ev.charIndex : (ttsCharIdx + 4);
         ttsKonusuyor = true;
         ttsEnerji = 1.0;
+        ttsVuKare = 0;
       };
       u.onend = function () {
         ttsKonusuyor = false;
@@ -829,6 +994,7 @@
 
     sabitKonusanCizgiKur();
     temaButonunuGuncelle();
+    oscSecicileriBagla();
     etkilesimYorumOlaylariniBagla();
     global.addEventListener("nx-tema-degisti", temaButonunuGuncelle);
     if (global.speechSynthesis && typeof global.speechSynthesis.getVoices === "function") {
@@ -854,7 +1020,10 @@
     yardimAc: yardimAc,
     temaDegistir: temaDegistir,
     seslendir: seslendir,
-    ekranYorumla: ekranYorumla
+    ekranYorumla: ekranYorumla,
+    oscStilOku: oscStilOku,
+    oscStilAyarla: oscStilAyarla,
+    oscSecicileriBagla: oscSecicileriBagla
   };
 
   global.NexTRKonusanCizgi = {
@@ -863,6 +1032,9 @@
     setMesaj: function () {},
     rolOku: rolOku,
     rolAyarla: rolAyarla,
-    seslendir: seslendir
+    seslendir: seslendir,
+    oscStilOku: oscStilOku,
+    oscStilAyarla: oscStilAyarla,
+    oscSecicileriBagla: oscSecicileriBagla
   };
 })(window);
