@@ -10,6 +10,9 @@
     "Geri": "Back",
     "Ana": "Home",
     "Ana Sayfa": "Home",
+    "Tam Ekran": "Fullscreen",
+    "Küçült": "Exit Full",
+    "İndir": "Install",
     "Favori": "Fav",
     "Favoriler": "Favorites",
     "Sohbet": "Chat",
@@ -73,8 +76,16 @@
   var bekleyenYorum = "";
   var baslatZamanlayici = null;
   var klikZamanlayici = null;
+  var bekleyenPwaPrompt = null;
+  global.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    bekleyenPwaPrompt = ev;
+  });
 
   var IKONLAR = {
+    tamEkran: '<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>',
+    kucult: '<path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/>',
+    indir: '<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/>',
     yildiz: '<polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/>',
     sohbet: '<path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M7 9h10"/><path d="M7 13h7"/>',
     ses: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
@@ -1579,6 +1590,87 @@
     return yol !== "/" && !/^\/index\.html$/i.test(yol);
   }
 
+  function anaSayfaMi(nav) {
+    var yol = String((global.location && global.location.pathname) || "/");
+    return !altSayfaMi(nav) || yol === "/" || /^\/index\.html$/i.test(yol);
+  }
+
+  function tamEkranButonGuncelle() {
+    var btn = document.getElementById("nxBarTamEkranBtn");
+    if (!btn) return;
+    var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var svg = btn.querySelector("svg");
+    var lbl = btn.querySelector("span");
+    if (svg) svg.innerHTML = aktif ? IKONLAR.kucult : IKONLAR.tamEkran;
+    if (lbl) {
+      var trEtiket = aktif ? "Küçült" : "Tam Ekran";
+      lbl.textContent = (dilOku() === "en" && DIL_SOZLUK[trEtiket]) ? DIL_SOZLUK[trEtiket] : trEtiket;
+    }
+    btn.classList.toggle("is-active", aktif);
+    btn.title = aktif ? "Tam Ekrandan Çık" : "Tam Ekran Modunu Aç";
+  }
+
+  function tamEkranTetikle() {
+    var docEl = document.documentElement;
+    var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (aktif) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        if (docEl.requestFullscreen) docEl.requestFullscreen();
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  function indirTetikle() {
+    if (bekleyenPwaPrompt && typeof bekleyenPwaPrompt.prompt === "function") {
+      try {
+        bekleyenPwaPrompt.prompt();
+        bekleyenPwaPrompt = null;
+        return;
+      } catch (_) {}
+    }
+    var drw = cekmeceSagla();
+    if (!drw) return;
+    if (!drw.hidden && drw.getAttribute("data-mod") === "indir") { cekmeceKapat(); return; }
+    cekmeceKapat();
+    drw.setAttribute("data-mod", "indir");
+    drw.hidden = false;
+    var b = document.getElementById("nxBarIndirBtn");
+    if (b) b.classList.add("is-active");
+    drw.innerHTML =
+      '<div class="nx-tool-drawer-head">' +
+        '<strong>Uygulama Kurulumu &amp; Ayar Yedeği İndir</strong>' +
+        '<button type="button" class="nx-a5-btn" id="nxDrawerCloseBtn" style="height:26px;font-size:11.5px;">Kapat</button>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;">' +
+        '<span>Masaüstüne uygulama olarak kurmak için tarayıcı adres çubuğundaki <strong>Yükle / Ana Ekrana Ekle</strong> seçeneğini kullanabilir veya favori ve ikon sıralama ayarlarınızı tek tıkla JSON olarak indirebilirsiniz.</span>' +
+        '<button type="button" class="nx-a5-btn" id="nxJsonYedekIndirBtn">Favori &amp; Sıra Yedeği İndir (JSON)</button>' +
+      '</div>';
+    document.getElementById("nxDrawerCloseBtn").addEventListener("click", cekmeceKapat);
+    document.getElementById("nxJsonYedekIndirBtn").addEventListener("click", function () {
+      var veri = { tarih: new Date().toISOString(), kaynak: global.location.origin, favoriler: [], siralar: {} };
+      try { veri.favoriler = JSON.parse(global.localStorage.getItem("nx_favoriler") || "[]"); } catch (_) {}
+      try {
+        for (var i = 0; i < global.localStorage.length; i++) {
+          var k = global.localStorage.key(i);
+          if (k && k.indexOf("nx_ikon_sira:") === 0) veri.siralar[k] = JSON.parse(global.localStorage.getItem(k) || "[]");
+        }
+      } catch (_) {}
+      var blob = new Blob([JSON.stringify(veri, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "nextr_arayuz_yedek.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+  }
+
   function favoriYedekDepoOku() {
     try {
       var h = global.localStorage.getItem("nx_favoriler");
@@ -1649,6 +1741,21 @@
     nav.setAttribute("data-nx-bar-hazir", "1");
 
     mevcutLinkleriNormalizeEt(nav);
+
+    if (anaSayfaMi(nav)) {
+      var tamEkranBtn = butonOlustur("nxBarTamEkranBtn", "Tam Ekran", IKONLAR.tamEkran, "Tam Ekran Aç / Kapat", tamEkranTetikle);
+      var indirBtn = butonOlustur("nxBarIndirBtn", "İndir", IKONLAR.indir, "Uygulamayı Kur / Ayarları İndir", indirTetikle);
+      if (nav.firstChild) {
+        nav.insertBefore(indirBtn, nav.firstChild);
+        nav.insertBefore(tamEkranBtn, indirBtn);
+      } else {
+        nav.appendChild(tamEkranBtn);
+        nav.appendChild(indirBtn);
+      }
+      document.addEventListener("fullscreenchange", tamEkranButonGuncelle);
+      document.addEventListener("webkitfullscreenchange", tamEkranButonGuncelle);
+      tamEkranButonGuncelle();
+    }
 
     if (altSayfaMi(nav)) {
       var favBtn = butonOlustur("nxBarFavBtn", "Favori", IKONLAR.yildiz, "Favorilere Ekle (☆)", favoriTikla);
