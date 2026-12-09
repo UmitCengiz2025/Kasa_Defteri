@@ -1047,20 +1047,29 @@
       ekranYorumla(ev && ev.detail ? ev.detail : null);
     });
 
+    var SIMGE_ANLATIM = {
+      odyoloji: "İşitme testleri, klinik cihazlar ve doğal ses rehabilitasyonu araçları burada; başlamak istediğiniz bölümü açabilirsiniz.",
+      kasa: "Çoklu dövizli gelir gider takibi, dönem analizleri ve şifreli yedekleme araçları hazır.",
+      formuller: "Fourier analizleri ve bin sekiz yüz on dokuz bilimsel formül kataloğu tek ekranda incelenebilir.",
+      satis: "Lisans paketlerini, sipariş defterini ve mesafeli satış koşullarını buradan yönetebilirsiniz.",
+      sistem: "Üye rolleri, sözleşmeler, lisans aktivasyonu ve genel ayarlar bu grupta toplanmıştır.",
+      mt5: "Pisagor işlem köprüsü, on üç parite durumu ve risk koruma araçları incelenmeye hazır.",
+      kripto: "Kripto piyasa rejimi, hacim takibi ve alarm defteri ekranına buradan geçebilirsiniz.",
+      iddaa: "Olasılık kalibrasyonu ve sayfalı kupon defterini incelemek için modülü açabilirsiniz.",
+      tjk: "Hipodrom, pist ve yarış analiz skorlama araçları burada.",
+      esp: "Kapalı ağdaki donanım düğümlerini ve sensör ölçümlerini bu ekrandan izleyebilirsiniz.",
+      yolar: "Çift kamera sürüş desteği ve sesli yol kopilotu ekranı hazır.",
+      "whatsapp-ai": "WhatsApp köprü durumu, kurallar ve onaylı yanıt kuyruğunu buradan kontrol edebilirsiniz.",
+      whatsapp: "WhatsApp köprü durumu, kurallar ve onaylı yanıt kuyruğunu buradan kontrol edebilirsiniz."
+    };
+
     global.addEventListener("nx-simge-secildi", function (ev) {
       if (!ttsAcikMi()) return;
       var oge = ev && ev.detail ? ev.detail.oge : null;
       if (!oge) return;
-      var ad = metinTemizle(oge.ad);
-      var alt = metinTemizle(oge.alt);
-      var parcalar = [ad + " modülü seçildi."];
-      if (alt && alt !== ad) parcalar.push(alt + ".");
-      if (oge.altlar && oge.altlar.length) {
-        parcalar.push("Açılan alt simgelerden çalışmak istediğiniz ekranı seçebilirsiniz.");
-      } else {
-        parcalar.push("İlgili ekranı açmak için alt seçime dokunun.");
-      }
-      seslendir(parcalar.join(" "));
+      var kid = String(oge.id || "").toLowerCase();
+      var metin = SIMGE_ANLATIM[kid] || metinTemizle(oge.aciklama || oge.baslik || oge.alt || oge.kisa || "");
+      if (metin) seslendir(metin);
     });
 
     document.addEventListener("click", function (ev) {
