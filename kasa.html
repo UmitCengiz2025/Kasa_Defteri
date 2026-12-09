@@ -545,9 +545,36 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   width: 100%; padding: 7px 9px; font-size: 12.5px; color: var(--text);
   background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
 }
+.nx-konusan-cizgi-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 34px; margin-bottom: 8px; padding: 4px 10px;
+  border: 1px solid var(--border); border-radius: 7px; background: var(--surface2);
+  color: var(--text); font-size: 12px;
+}
+.nx-wave-svg { width: 96px; height: 22px; flex-shrink: 0; }
+.nx-wave-path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nx-kc-text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); cursor: pointer; }
+.nx-kc-roles { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.nx-kc-rol-btn { padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 10.5px; cursor: pointer; }
+.nx-kc-rol-btn.is-active { border-color: var(--gold); background: var(--gold-soft); color: var(--text); font-weight: 600; }
+.nx-ico-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); margin-bottom: 8px; }
+.nx-ico-tile { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; padding: 3px 2px; background: transparent; border: none; cursor: pointer; color: var(--muted); font-size: 10.5px; font-weight: 500; text-align: center; }
+.nx-ico-box { width: 46px; height: 40px; padding: 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
+.nx-ico-box svg, .nx-focus-ico svg { width: 24px; height: 24px; stroke: var(--gold); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nx-ico-tile.is-selected { color: var(--text); font-weight: 600; }
+.nx-ico-tile.is-selected .nx-ico-box { border-color: var(--gold); background: var(--gold-soft); }
+.nx-focus-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); text-decoration: none; cursor: pointer; margin-bottom: 8px; }
+.nx-focus-card:hover { background: var(--surface2); border-color: var(--gold); }
+.nx-focus-card-sol { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
+.nx-focus-ico { width: 42px; height: 42px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nx-focus-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.nx-focus-sub { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.nx-focus-desc { font-size: 12px; color: var(--muted); }
+.nx-quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 @media (max-width: 720px) {
   .nx-a5-bar { flex-wrap: wrap; }
   .nx-a5-bar-sag { width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 4px; }
+  .nx-konusan-cizgi-bar { flex-wrap: wrap; }
 }
 .nx-a5-list {
   display: flex;
@@ -742,35 +769,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 
     <div id="homeRecentList" class="hidden"></div>
 
-    <div class="nx-a5-list" style="margin-top:8px;margin-bottom:8px;" aria-label="Kasa Bölümleri">
-      <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="switchScreen('tx')">
-        <div class="nx-a5-row-sol">
-          <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg>
-          <div>
-            <div class="nx-a5-row-title">Hesap Hareketleri</div>
-            <div class="nx-a5-row-sub">20 satırlık sayfalı gelir/gider listesi ve filtre</div>
-          </div>
-        </div>
-      </button>
-      <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="switchScreen('stat')">
-        <div class="nx-a5-row-sol">
-          <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
-          <div>
-            <div class="nx-a5-row-title">İstatistik ve Analiz</div>
-            <div class="nx-a5-row-sub">Dönem gelir/gider dağılımı ve net bakiye grafiği</div>
-          </div>
-        </div>
-      </button>
-      <button type="button" class="nx-a5-row" style="padding:9px 12px;" onclick="switchScreen('vault')">
-        <div class="nx-a5-row-sol">
-          <svg class="nx-a5-ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <div>
-            <div class="nx-a5-row-title">Ayarlar, Lisans &amp; Google Drive</div>
-            <div class="nx-a5-row-sub">Tema, HES kimliği, aktivasyon QR ve şifreli yedekleme</div>
-          </div>
-        </div>
-      </button>
-    </div>
+    <div id="kasaSimgeHost" aria-label="Kasa Bölümleri"></div>
   </main>
 
   <!-- EKRAN 2: HESAP HAREKETLERİ (20 SATIR SAYFALI) -->
@@ -2726,6 +2725,42 @@ function copyHesCode() {
   };
 })(window);
 
+</script>
+<script src="static/js/nx_simge_secici.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.NexTRSimgeSecici) {
+      window.NexTRSimgeSecici.bagla("kasaSimgeHost", [
+        {
+          id: "tx",
+          kisa: "Hareketler",
+          baslik: "Hesap Hareketleri",
+          alt: "20 Satır Sayfalı Liste & Filtre",
+          aciklama: "Tarih, para birimi (TL/USD/EUR) ve kasa konumu filtreli gelir/gider defteri.",
+          svg: '<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>',
+          onclickFn: function () { switchScreen("tx"); }
+        },
+        {
+          id: "stat",
+          kisa: "İstatistik",
+          baslik: "İstatistik ve Analiz",
+          alt: "Dönem Dağılımı & Net Bakiye",
+          aciklama: "Gelir/gider oranı, döviz breakdown ve banka/cüzdan net grafik analizi.",
+          svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>',
+          onclickFn: function () { switchScreen("stat"); }
+        },
+        {
+          id: "vault",
+          kisa: "Kilit & Drive",
+          baslik: "Ayarlar, Lisans & Google Drive",
+          alt: "HES Kimliği, QR & AES-256 Yedekleme",
+          aciklama: "Tema tercihi, cihaz HES mühürleme, QR lisans aktivasyonu ve kişisel Google Drive yedeği.",
+          svg: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+          onclickFn: function () { switchScreen("vault"); }
+        }
+      ]);
+    }
+  });
 </script>
 <script src="static/js/nx_ust_bar.js" defer></script>
 </body>
