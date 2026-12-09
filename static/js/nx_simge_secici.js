@@ -1,4 +1,4 @@
-/* NexTR Hiyerarşik Açık Menü Simge Seçici (Tek Tık Alt İkonlar / Yaprakta Anında Açılış / Kalıcı Durum) */
+/* NexTR Hiyerarşik Açık Menü Simge Seçici (Tek Tık Alt İkonlar / Grup İçi Sürükle-Bırak Sıralama / Favoriler / Kalıcı Durum) */
 (function (global) {
   "use strict";
 
@@ -35,7 +35,8 @@
     var ops = secenekler || {};
     var durumSakla = typeof ops.onSelect !== "function" && ops.durumSakla !== false;
     var temizYol = (location.pathname || "/").replace(/\/index\.html$/i, "/") || "/";
-    var durumAnahtari = "nx_menu_durum:" + temizYol + ":" + (typeof hostId === "string" ? hostId : "host");
+    var hostAdi = typeof hostId === "string" ? hostId : (host.id || "host");
+    var durumAnahtari = "nx_menu_durum:" + temizYol + ":" + hostAdi;
 
     function durumOku() {
       if (!durumSakla) return { yol: [], yaprak: "" };
@@ -64,15 +65,22 @@
 
     var kayitliDurum = durumOku();
 
-    function seviyeKur(kap, liste, derinlik, ustYol, geriYukle) {
+    function seviyeKur(kap, hamListe, derinlik, ustYol, geriYukle) {
+      var yonetici = global.NexTRIkonYonetici || global.NexTRFavoriler || null;
+      var grupAnahtari = temizYol + ":" + hostAdi + ":" + (ustYol.length ? ustYol.join("/") : "kok");
+      var liste = (yonetici && typeof yonetici.siraUygula === "function")
+        ? yonetici.siraUygula(grupAnahtari, hamListe, ogeKimligi)
+        : hamListe.slice();
+
       var serit = document.createElement("div");
       serit.className = "nx-ico-strip" + (derinlik > 0 ? " nx-ico-sub" : "");
       serit.setAttribute("role", "tablist");
       serit.setAttribute("aria-label", ops.etiket || "Modül Simgeleri");
+      serit.setAttribute("data-nx-grup", grupAnahtari);
 
       var sutunSayisi = (derinlik === 0 && ops.sutun)
         ? ops.sutun
-        : (liste.length <= 12 ? liste.length : Math.ceil(liste.length / 2));
+        : (liste.length <= 13 ? liste.length : Math.ceil(liste.length / 2));
       serit.style.gridTemplateColumns = "repeat(" + sutunSayisi + ", minmax(0, 1fr))";
 
       var altKap = document.createElement("div");
@@ -92,6 +100,8 @@
       }
       if (varsayilanIdx >= liste.length) varsayilanIdx = -1;
       var seciliIdx = varsayilanIdx;
+      var aktifOgeId = seciliIdx >= 0 ? ogeKimligi(liste[seciliIdx], seciliIdx) : "";
+      var favoriPanelAcik = false;
 
       function acYaprak(oge, idx) {
         if (typeof ops.onSelect === "function") return;
@@ -102,17 +112,41 @@
         }
       }
 
+      function favoriBolumuCiz(oge) {
+        altKap.innerHTML = "";
+        var ust = document.createElement("div");
+        ust.className = "nx-ico-sub-head";
+        ust.innerHTML = "<span>" + htmlKacis(oge.baslik || "Favori Ekranlarım") + "</span>";
+        altKap.appendChild(ust);
+
+        var listeKap = document.createElement("div");
+        listeKap.className = "nx-fav-host";
+        altKap.appendChild(listeKap);
+
+        var favApi = global.NexTRFavoriler || global.NexTRIkonYonetici;
+        if (favApi && typeof favApi.favoriListesiCiz === "function") {
+          favApi.favoriListesiCiz(listeKap);
+        } else {
+          listeKap.innerHTML = '<div class="nx-fav-empty">Favori modülü yüklenemedi.</div>';
+        }
+        favoriPanelAcik = true;
+      }
+
       function sec(idx, kullanici) {
         if (idx < 0 || idx >= liste.length) return;
         seciliIdx = idx;
+        var oge = liste[idx];
+        var ogeId = ogeKimligi(oge, idx);
+        aktifOgeId = ogeId;
+        favoriPanelAcik = false;
+
         var btns = serit.querySelectorAll(".nx-ico-tile");
         for (var i = 0; i < btns.length; i++) {
           var aktif = i === idx;
           btns[i].classList.toggle("is-selected", aktif);
           btns[i].setAttribute("aria-selected", aktif ? "true" : "false");
         }
-        var oge = liste[idx];
-        var ogeId = ogeKimligi(oge, idx);
+
         if (kullanici && global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
           global.NexTRTactile.tick(0, 0.8);
         }
@@ -123,6 +157,13 @@
         }
         if (typeof ops.onSelect === "function") {
           ops.onSelect(oge, idx, !!kullanici);
+        }
+
+        if (oge.tip === "favoriler" || ogeId === "favoriler") {
+          var favYol = ustYol.concat([ogeId]);
+          if (kullanici) durumYaz(favYol, "");
+          favoriBolumuCiz(oge);
+          return;
         }
 
         altKap.innerHTML = "";
@@ -155,12 +196,28 @@
           "<span>" + htmlKacis(oge.kisa || oge.baslik || "") + "</span>";
 
         btn.addEventListener("click", function () {
-          sec(idx, true);
+          var guncelIdx = Number(btn.getAttribute("data-idx"));
+          sec(isNaN(guncelIdx) ? idx : guncelIdx, true);
         });
         serit.appendChild(btn);
       });
 
+      if (yonetici && typeof yonetici.baglaSirala === "function") {
+        yonetici.baglaSirala(serit, grupAnahtari, function (yeniIdler) {
+          var yeniListe = [];
+          for (var j = 0; j < yeniIdler.length; j++) {
+            var es = eslesenIndeks(liste, yeniIdler[j]);
+            if (es >= 0) yeniListe.push(liste[es]);
+          }
+          if (yeniListe.length === liste.length) {
+            liste = yeniListe;
+            seciliIdx = aktifOgeId ? eslesenIndeks(liste, aktifOgeId) : -1;
+          }
+        });
+      }
+
       serit.addEventListener("keydown", function (ev) {
+        if (ev.altKey || ev.shiftKey) return;
         if (ev.key === "ArrowRight") {
           ev.preventDefault();
           var sonraki = seciliIdx < 0 ? 0 : (seciliIdx + 1) % liste.length;
@@ -175,11 +232,21 @@
         }
       });
 
+      global.addEventListener("nx-favoriler-degisti", function () {
+        if (favoriPanelAcik && seciliIdx >= 0 && liste[seciliIdx]) {
+          favoriBolumuCiz(liste[seciliIdx]);
+        }
+      });
+
       kap.appendChild(serit);
       kap.appendChild(altKap);
 
-      if (seciliIdx >= 0 && Array.isArray(liste[seciliIdx].altOgeler) && liste[seciliIdx].altOgeler.length > 0) {
-        sec(seciliIdx, false);
+      if (seciliIdx >= 0) {
+        var basSec = liste[seciliIdx];
+        if ((basSec.tip === "favoriler" || ogeKimligi(basSec, seciliIdx) === "favoriler") ||
+            (Array.isArray(basSec.altOgeler) && basSec.altOgeler.length > 0)) {
+          sec(seciliIdx, false);
+        }
       }
 
       return {

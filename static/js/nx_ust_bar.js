@@ -10,6 +10,8 @@
     "Geri": "Back",
     "Ana": "Home",
     "Ana Sayfa": "Home",
+    "Favori": "Fav",
+    "Favoriler": "Favorites",
     "Sohbet": "Chat",
     "Ses": "Voice",
     "Mik": "Mic",
@@ -73,6 +75,7 @@
   var klikZamanlayici = null;
 
   var IKONLAR = {
+    yildiz: '<polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/>',
     sohbet: '<path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M7 9h10"/><path d="M7 13h7"/>',
     ses: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
     mikrofon: '<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/>',
@@ -1570,12 +1573,89 @@
     if (!rafId) rafId = global.requestAnimationFrame(osiloskopDongusu);
   }
 
+  function altSayfaMi(nav) {
+    if (nav && nav.querySelector("a, button")) return true;
+    var yol = String((global.location && global.location.pathname) || "/");
+    return yol !== "/" && !/^\/index\.html$/i.test(yol);
+  }
+
+  function favoriYedekDepoOku() {
+    try {
+      var h = global.localStorage.getItem("nx_favoriler");
+      var d = h ? JSON.parse(h) : [];
+      return Array.isArray(d) ? d : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function favoriAktifMi() {
+    var api = global.NexTRFavoriler || global.NexTRIkonYonetici;
+    if (api && typeof api.favoriMi === "function") {
+      return api.favoriMi(global.location.href);
+    }
+    var suAn = String(global.location.href || "").split("#")[0].replace(/\/index\.html$/i, "/");
+    var liste = favoriYedekDepoOku();
+    for (var i = 0; i < liste.length; i++) {
+      var u = String((liste[i] && liste[i].url) || "").split("#")[0].replace(/\/index\.html$/i, "/");
+      if (u === suAn) return true;
+    }
+    return false;
+  }
+
+  function favoriButonuGuncelle() {
+    var btn = document.getElementById("nxBarFavBtn");
+    if (!btn) return;
+    var aktif = favoriAktifMi();
+    btn.classList.toggle("is-fav-active", aktif);
+    btn.classList.toggle("is-active", aktif);
+    btn.setAttribute("aria-pressed", aktif ? "true" : "false");
+    btn.title = aktif ? "Favorilerden Çıkar (★)" : "Favorilere Ekle (☆)";
+  }
+
+  function favoriTikla() {
+    var api = global.NexTRFavoriler || global.NexTRIkonYonetici;
+    if (api && typeof api.degistir === "function" && typeof api.sayfaBilgisiTopla === "function") {
+      api.degistir(api.sayfaBilgisiTopla());
+    } else {
+      var liste = favoriYedekDepoOku();
+      var suAn = String(global.location.href || "").split("#")[0].replace(/\/index\.html$/i, "/");
+      var yeni = liste.filter(function (x) {
+        return String((x && x.url) || "").split("#")[0].replace(/\/index\.html$/i, "/") !== suAn;
+      });
+      if (yeni.length === liste.length) {
+        var b = document.querySelector(".nx-a5-brand") || document.querySelector("h1");
+        yeni.unshift({
+          url: suAn,
+          baslik: b && b.textContent.trim() ? b.textContent.trim() : document.title,
+          alt: global.location.hostname,
+          svg: IKONLAR.yildiz,
+          viewBox: "0 0 24 24",
+          eklenme: Date.now()
+        });
+      }
+      try { global.localStorage.setItem("nx_favoriler", JSON.stringify(yeni.slice(0, 60))); } catch (_) {}
+      try { global.dispatchEvent(new CustomEvent("nx-favoriler-degisti", { detail: { liste: yeni } })); } catch (_) {}
+    }
+    if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+      try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+    }
+    favoriButonuGuncelle();
+  }
+
   function kur() {
     var nav = document.querySelector(".nx-a5-bar-sag");
     if (!nav || nav.getAttribute("data-nx-bar-hazir") === "1") return;
     nav.setAttribute("data-nx-bar-hazir", "1");
 
     mevcutLinkleriNormalizeEt(nav);
+
+    if (altSayfaMi(nav)) {
+      var favBtn = butonOlustur("nxBarFavBtn", "Favori", IKONLAR.yildiz, "Favorilere Ekle (☆)", favoriTikla);
+      nav.appendChild(favBtn);
+      favoriButonuGuncelle();
+      global.addEventListener("nx-favoriler-degisti", favoriButonuGuncelle);
+    }
 
     var sohbetBtn = butonOlustur("nxBarSohbetBtn", "Sohbet", IKONLAR.sohbet, "Maestro AI Sohbet ve Komut Çubuğu", function () { sohbetAc(); });
     var sesBtn = butonOlustur("nxBarSesBtn", "Ses", IKONLAR.ses, "AI Hoparlör (Sesli Okuma Aç/Kapat)", function () { ttsAyarla(!ttsAcikMi()); });
