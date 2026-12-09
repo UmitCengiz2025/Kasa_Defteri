@@ -19,6 +19,12 @@
   var mikStream = null;
   var oscFloatBuf = new Float32Array(256);
   var rafId = null;
+  var ttsKonusuyor = false;
+  var ttsEnerji = 0;
+  var ttsFaz = 0;
+  var bekleyenYorum = "";
+  var baslatZamanlayici = null;
+  var klikZamanlayici = null;
 
   var IKONLAR = {
     sohbet: '<path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M7 9h10"/><path d="M7 13h7"/>',
@@ -126,15 +132,33 @@
           var d = Math.abs(oscFloatBuf[k]);
           if (d > tepeSapma) tepeSapma = d;
         }
-        if (tepeSapma >= 0.002) {
+        if (tepeSapma >= 0.0005) {
           sesAktif = true;
+          var olcek = Math.min(28, 0.78 / Math.max(0.015, tepeSapma));
           var xAdim = w / oscFloatBuf.length;
           for (var i = 0; i < oscFloatBuf.length; i++) {
-            var v = Math.max(-1, Math.min(1, oscFloatBuf[i]));
+            var v = Math.max(-1, Math.min(1, oscFloatBuf[i] * olcek));
             var y = h / 2 + v * (h * 0.44);
             if (i === 0) ctx2d.moveTo(0, y);
             else ctx2d.lineTo(i * xAdim, y);
           }
+        }
+      }
+      if (!sesAktif && ttsKonusuyor && global.speechSynthesis && global.speechSynthesis.speaking) {
+        sesAktif = true;
+        ttsFaz += 0.28;
+        ttsEnerji = Math.max(0.32, ttsEnerji * 0.94);
+        var noktaSay = 128;
+        var xTtsAdim = w / noktaSay;
+        for (var j = 0; j <= noktaSay; j++) {
+          var t = j / noktaSay;
+          var zarf = Math.sin(t * Math.PI);
+          var dalga = Math.sin(t * 22 + ttsFaz) * 0.55
+                    + Math.sin(t * 47 - ttsFaz * 1.4) * 0.30
+                    + Math.cos(t * 73 + ttsFaz * 0.7) * 0.15;
+          var ty = h / 2 + dalga * zarf * ttsEnerji * (h * 0.42);
+          if (j === 0) ctx2d.moveTo(0, ty);
+          else ctx2d.lineTo(j * xTtsAdim, ty);
         }
       }
       if (!sesAktif) {
@@ -146,24 +170,199 @@
     rafId = global.requestAnimationFrame(osiloskopDongusu);
   }
 
+  function metinTemizle(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+
   function seslendir(metin, ops) {
     var o = ops || {};
     if (!o.zorla && !ttsAcikMi()) return false;
-    if (!global.speechSynthesis || !metin) return false;
+    var temiz = metinTemizle(metin);
+    if (!global.speechSynthesis || !temiz) return false;
     try {
+      if (baslatZamanlayici) { clearTimeout(baslatZamanlayici); baslatZamanlayici = null; }
       global.speechSynthesis.resume();
       global.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(metin));
+      ttsKonusuyor = false;
+      ttsEnerji = 0;
+      var u = new SpeechSynthesisUtterance(temiz);
       u.lang = "tr-TR";
       var trSes = turkceSesBul();
-      if (trSes) u.voice = trSes;
-      u.rate = o.hiz || 1.0;
+      if (trSes) {
+        try { u.voice = trSes; } catch (_) {}
+      }
+      u.rate = o.hiz || 1.02;
       u.pitch = 1.0;
+      var basladi = false;
+      u.onstart = function () {
+        basladi = true;
+        bekleyenYorum = "";
+        ttsKonusuyor = true;
+        ttsEnerji = 0.92;
+      };
+      u.onboundary = function () {
+        ttsKonusuyor = true;
+        ttsEnerji = 1.0;
+      };
+      u.onend = function () {
+        ttsKonusuyor = false;
+        ttsEnerji = 0;
+      };
+      u.onerror = function () {
+        ttsKonusuyor = false;
+        ttsEnerji = 0;
+      };
       global.speechSynthesis.speak(u);
+      if (o.otomatik) {
+        baslatZamanlayici = setTimeout(function () {
+          if (!basladi && ttsAcikMi()) bekleyenYorum = temiz;
+        }, 350);
+      }
       return true;
     } catch (_) {
+      ttsKonusuyor = false;
+      ttsEnerji = 0;
       return false;
     }
+  }
+
+  function sayfaOzetiTopla(detay) {
+    var d = detay || {};
+    var aktifSecBaslik = metinTemizle((document.querySelector(".kasa-sec.active h2, .nx-pane.is-active h2, .nx-a5-sec-head h1") || {}).textContent || "");
+    var baslik = metinTemizle(d.baslik || aktifSecBaslik || (document.querySelector(".nx-a5-brand") || {}).textContent || document.title);
+    var alt = metinTemizle(d.alt || (document.querySelector(".nx-a5-subtitle") || {}).textContent || "");
+    var icoBaslik = metinTemizle((document.getElementById("nxIcoBaslik") || {}).textContent || "");
+    var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
+    var sonuc = metinTemizle((document.getElementById("sonucMetin") || {}).textContent || "");
+    var b = rolBilgisi(rolOku());
+
+    var parcalar = [baslik + "."];
+    if (alt && alt !== baslik) parcalar.push(alt + ".");
+    if (icoBaslik && icoBaslik !== baslik) parcalar.push("Seçili modül: " + icoBaslik + ".");
+    if (lcd) parcalar.push("Güncel değer: " + lcd + ".");
+    if (sonuc) parcalar.push(sonuc + ".");
+    parcalar.push("Maestro " + b.ad + ": " + b.ipucu);
+    return parcalar.join(" ");
+  }
+
+  function ekranYorumla(detay, ops) {
+    var o = ops || {};
+    if (!o.zorla && !ttsAcikMi()) return false;
+    return seslendir(sayfaOzetiTopla(detay), o);
+  }
+
+  function etkilesimYorumOlaylariniBagla() {
+    if (global.__nxUstBarDinleyiciHazir) return;
+    global.__nxUstBarDinleyiciHazir = true;
+
+    global.addEventListener("nx-ekran-degisti", function (ev) {
+      if (!ttsAcikMi()) return;
+      ekranYorumla(ev && ev.detail ? ev.detail : null);
+    });
+
+    global.addEventListener("nx-simge-secildi", function (ev) {
+      if (!ttsAcikMi()) return;
+      var oge = ev && ev.detail ? ev.detail.oge : null;
+      if (!oge) return;
+      var rol = rolBilgisi(rolOku());
+      var parcalar = [metinTemizle(oge.ad) + " seçildi."];
+      if (oge.alt) parcalar.push(metinTemizle(oge.alt) + ".");
+      if (oge.aciklama) parcalar.push(metinTemizle(oge.aciklama));
+      if (rol.id === "ogrenci") parcalar.push("Açmak için orta karta dokunun.");
+      seslendir(parcalar.join(" "));
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!ttsAcikMi()) return;
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#nxBarSesBtn, #btnTon, #btnTetik, #btnRehCal, #btnRehDurdur")) return;
+      if (t.closest(".nx-ico-tile, .nx-ico-detay")) return;
+
+      var rolBtn = t.closest(".nx-kc-rol-btn");
+      if (rolBtn) {
+        if (klikZamanlayici) clearTimeout(klikZamanlayici);
+        klikZamanlayici = setTimeout(function () {
+          var b = rolBilgisi(rolOku());
+          seslendir("Maestro " + b.ad + " modu aktif. " + b.ipucu);
+        }, 90);
+        return;
+      }
+
+      if (t.closest("#nxBarTemaBtn")) {
+        if (klikZamanlayici) clearTimeout(klikZamanlayici);
+        klikZamanlayici = setTimeout(function () {
+          seslendir(aktifTemaOku() === "dark" ? "Karanlık tema etkinleştirildi." : "Aydınlık tema etkinleştirildi.");
+        }, 90);
+        return;
+      }
+
+      if (t.closest("#nxBarYardimBtn")) {
+        if (klikZamanlayici) clearTimeout(klikZamanlayici);
+        klikZamanlayici = setTimeout(function () {
+          ekranYorumla({ baslik: "Sayfa Yardımı" });
+        }, 90);
+        return;
+      }
+
+      if (t.closest("#nxBarSohbetBtn, #nxKonusanCizgiBar, #nxBarMikBtn, #nxBarCikisBtn")) {
+        if (bekleyenYorum) {
+          seslendir(bekleyenYorum);
+        } else if (t.closest("#nxKonusanCizgiBar, #nxBarSohbetBtn")) {
+          var drw = document.getElementById("nxBarDrawer");
+          if (drw && !drw.hidden) seslendir("Maestro " + rolBilgisi(rolOku()).ad + " sohbet paneli açıldı.");
+        }
+        return;
+      }
+
+      var opt = t.closest(".nx-gs-opt");
+      if (opt) {
+        var optMetin = metinTemizle(opt.textContent);
+        if (klikZamanlayici) clearTimeout(klikZamanlayici);
+        klikZamanlayici = setTimeout(function () {
+          var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
+          seslendir((optMetin || "Seçenek") + " seçildi." + (lcd ? " Güncel değer: " + lcd + "." : ""));
+        }, 90);
+        return;
+      }
+
+      var etkilesim = t.closest(".nx-a5-btn, .btn, .nx-step-btn, .seg-btn, .nx-tab-btn, .nx-kasa-satir, button");
+      if (etkilesim) {
+        if (klikZamanlayici) clearTimeout(klikZamanlayici);
+        var hamEtiket = metinTemizle(etkilesim.getAttribute("aria-label") || etkilesim.title || etkilesim.textContent);
+        klikZamanlayici = setTimeout(function () {
+          var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
+          var sonuc = metinTemizle((document.getElementById("sonucMetin") || {}).textContent || "");
+          var parcalar = [];
+          if (hamEtiket) parcalar.push(hamEtiket + ".");
+          if (lcd) parcalar.push("Değer: " + lcd + ".");
+          if (sonuc) parcalar.push(sonuc + ".");
+          if (parcalar.length) seslendir(parcalar.join(" "));
+        }, 90);
+        return;
+      }
+
+      if (bekleyenYorum) {
+        seslendir(bekleyenYorum);
+      }
+    });
+
+    document.addEventListener("change", function (ev) {
+      if (!ttsAcikMi()) return;
+      var el = ev.target;
+      if (!el) return;
+      if (el.type === "checkbox") {
+        var kap = el.closest("label");
+        var lbl = metinTemizle((kap ? kap.textContent : "") || el.getAttribute("aria-label") || el.id || "Seçenek");
+        seslendir(lbl + (el.checked ? " açıldı." : " kapatıldı."));
+      } else if (el.type === "range") {
+        if (klikZamanlayici) clearTimeout(klikZamanlayici);
+        klikZamanlayici = setTimeout(function () {
+          var lcd = metinTemizle((document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "");
+          seslendir(lcd ? "Yeni seviye: " + lcd + "." : "Seviye: " + el.value + ".");
+        }, 120);
+      }
+    });
   }
 
   function ttsAyarla(acik) {
@@ -171,15 +370,14 @@
     var btn = document.getElementById("nxBarSesBtn");
     if (btn) btn.classList.toggle("is-active", acik);
     if (!acik) {
+      bekleyenYorum = "";
+      ttsKonusuyor = false;
+      ttsEnerji = 0;
       if (global.speechSynthesis) {
         try { global.speechSynthesis.cancel(); } catch (_) {}
       }
     } else {
-      var b = rolBilgisi(rolOku());
-      var baslik = (document.querySelector(".nx-a5-brand") || {}).textContent || document.title;
-      var lcd = (document.getElementById("lcdDeger") || document.getElementById("rehLcdDeger") || {}).textContent || "";
-      var ozet = baslik + " hazır. " + (lcd ? "Güncel değer: " + lcd + ". " : "") + "Maestro " + b.ad + " modu aktif.";
-      seslendir(ozet, { zorla: true });
+      ekranYorumla(null, { zorla: true });
     }
   }
 
@@ -554,9 +752,13 @@
 
     sabitKonusanCizgiKur();
     temaButonunuGuncelle();
+    etkilesimYorumOlaylariniBagla();
     global.addEventListener("nx-tema-degisti", temaButonunuGuncelle);
     if (global.speechSynthesis && typeof global.speechSynthesis.getVoices === "function") {
       global.speechSynthesis.getVoices();
+    }
+    if (ttsAcikMi()) {
+      setTimeout(function () { ekranYorumla(null, { otomatik: true }); }, 120);
     }
   }
 
@@ -571,7 +773,8 @@
     sohbetAc: sohbetAc,
     yardimAc: yardimAc,
     temaDegistir: temaDegistir,
-    seslendir: seslendir
+    seslendir: seslendir,
+    ekranYorumla: ekranYorumla
   };
 
   global.NexTRKonusanCizgi = {

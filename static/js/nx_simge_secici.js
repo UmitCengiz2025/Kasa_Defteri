@@ -79,6 +79,11 @@
       if (kullanici && global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
         global.NexTRTactile.tick(0, 0.8);
       }
+      if (kullanici) {
+        try {
+          global.dispatchEvent(new CustomEvent("nx-simge-secildi", { detail: { oge: oge, idx: idx } }));
+        } catch (_) {}
+      }
       if (typeof ops.onSelect === "function") {
         ops.onSelect(oge, idx, !!kullanici);
       }

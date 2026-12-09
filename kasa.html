@@ -1841,6 +1841,11 @@ function switchScreen(name) {
   if (document.documentElement) document.documentElement.scrollTop = 0;
   if (document.body) document.body.scrollTop = 0;
   if (name === "stat") renderStats();
+  try {
+    window.dispatchEvent(new CustomEvent("nx-ekran-degisti", {
+      detail: { ekran: kasaAktifEkran, baslik: altBasliklar[name] || "Kasa Defteri" }
+    }));
+  } catch (_) {}
 }
 
 function kasaGeriGit() {
