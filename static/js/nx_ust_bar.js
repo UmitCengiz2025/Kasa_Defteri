@@ -57,8 +57,10 @@
   var barTtsAnalyser = null;
   var aktifTtsKaynak = null;
   var ttsIstekNo = 0;
-  var ttsSunucuKapaliZamani = 0;
-  var ttsSonBasarisizUrl = "";
+  var ttsSunucuDurumu = null;
+  var ttsKontrolZamani = 0;
+  var ttsKontrolUrl = "";
+  var ttsKontrolPromise = null;
   var oscFloatBuf = new Float32Array(512);
   var oscFreqBuf = new Uint8Array(256);
   var VU_SUTUN = 64;
@@ -316,6 +318,37 @@
     return "http://127.0.0.1:5055";
   }
 
+  function ttsSunucuHazirMi(ttsBase) {
+    if (typeof global.fetch !== "function") return Promise.resolve(false);
+    var simdi = Date.now();
+    if (ttsKontrolUrl === ttsBase && ttsSunucuDurumu !== null && (simdi - ttsKontrolZamani <= 45000)) {
+      return Promise.resolve(ttsSunucuDurumu);
+    }
+    if (ttsKontrolPromise && ttsKontrolUrl === ttsBase) {
+      return ttsKontrolPromise;
+    }
+    ttsKontrolUrl = ttsBase;
+    var ctrl = typeof global.AbortController === "function" ? new global.AbortController() : null;
+    var zamanAsimi = ctrl ? global.setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 900) : null;
+    ttsKontrolPromise = global.fetch(ttsBase + "/api/ai/tts/profiles", {
+      method: "GET",
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (zamanAsimi) global.clearTimeout(zamanAsimi);
+      ttsSunucuDurumu = Boolean(r && r.ok);
+      ttsKontrolZamani = Date.now();
+      ttsKontrolPromise = null;
+      return ttsSunucuDurumu;
+    }).catch(function () {
+      if (zamanAsimi) global.clearTimeout(zamanAsimi);
+      ttsSunucuDurumu = false;
+      ttsKontrolZamani = Date.now();
+      ttsKontrolPromise = null;
+      return false;
+    });
+    return ttsKontrolPromise;
+  }
+
   function aktifTtsDurdur() {
     ttsIstekNo += 1;
     if (aktifTtsKaynak) {
@@ -371,8 +404,11 @@
   }
 
   function yumusakOlcek(x) {
-    var s = x * 32.0;
-    return Math.tanh ? Math.tanh(s) : (Math.exp(2 * s) - 1) / (Math.exp(2 * s) + 1);
+    var a = Math.abs(x);
+    if (a === 0) return 0;
+    var s = Math.pow(a, 0.45) * 2.8;
+    var t = Math.tanh ? Math.tanh(s) : (Math.exp(2 * s) - 1) / (Math.exp(2 * s) + 1);
+    return x < 0 ? -t : t;
   }
 
   function aktifAnalyserBul() {
@@ -650,6 +686,23 @@
     }
   }
 
+  function fetchZamanAsimli(url, initOpts, ms) {
+    var ctrl = typeof global.AbortController === "function" ? new global.AbortController() : null;
+    var tid = ctrl ? global.setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, ms) : null;
+    var opts = {};
+    if (initOpts) {
+      Object.keys(initOpts).forEach(function (k) { opts[k] = initOpts[k]; });
+    }
+    if (ctrl) opts.signal = ctrl.signal;
+    return global.fetch(url, opts).then(function (r) {
+      if (tid) global.clearTimeout(tid);
+      return r;
+    }, function (err) {
+      if (tid) global.clearTimeout(tid);
+      throw err;
+    });
+  }
+
   function seslendir(metin, ops) {
     var o = ops || {};
     if (!o.zorla && !ttsAcikMi()) return false;
@@ -666,23 +719,23 @@
       : Math.max(0.1, Math.min(1.0, sesAyar.ttsVolum / 100));
 
     var ttsBase = ttsSunucuAdresi();
-    var sunucuKapali = (ttsSonBasarisizUrl === ttsBase) && (Date.now() - ttsSunucuKapaliZamani <= 45000);
-    if (!sunucuKapali && typeof global.fetch === "function") {
-      var an = barTtsAnalyserAl();
-      if (an && barAudioCtx) {
-        var ctrl = typeof global.AbortController === "function" ? new global.AbortController() : null;
-        var zamanAsimi = ctrl ? global.setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 1800) : null;
-        global.fetch(ttsBase + "/api/ai/tts/speak", {
+    var an = barTtsAnalyserAl();
+    if (an && barAudioCtx && typeof global.fetch === "function") {
+      ttsSunucuHazirMi(ttsBase).then(function (hazir) {
+        if (istekId !== ttsIstekNo) return null;
+        if (!hazir) {
+          tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
+          return null;
+        }
+        return fetchZamanAsimli(ttsBase + "/api/ai/tts/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text: temiz,
             voice_profile: aktifDil === "en" ? "emel_klinik" : "cocuk_abla",
             stage_id: "ust_bar"
-          }),
-          signal: ctrl ? ctrl.signal : undefined
-        }).then(function (resp) {
-          if (zamanAsimi) global.clearTimeout(zamanAsimi);
+          })
+        }, 9000).then(function (resp) {
           if (!resp || !resp.ok) throw new Error("tts_http");
           return resp.json();
         }).then(function (data) {
@@ -692,7 +745,7 @@
           if (audioUrl.indexOf("http") !== 0) {
             audioUrl = ttsBase + (audioUrl.charAt(0) === "/" ? "" : "/") + audioUrl;
           }
-          return global.fetch(audioUrl).then(function (r) {
+          return fetchZamanAsimli(audioUrl, null, 6000).then(function (r) {
             if (!r || !r.ok) throw new Error("tts_audio_http");
             return r.arrayBuffer();
           });
@@ -700,36 +753,45 @@
           if (!buf || istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
           return barAudioCtx.decodeAudioData(buf).then(function (audioBuf) {
             if (istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
-            if (barAudioCtx.state === "suspended") {
-              try { barAudioCtx.resume(); } catch (_) {}
-            }
-            var src = barAudioCtx.createBufferSource();
-            var gNode = barAudioCtx.createGain();
-            src.buffer = audioBuf;
-            try { src.playbackRate.value = Math.max(0.5, Math.min(2.0, rate)); } catch (_) {}
-            gNode.gain.setValueAtTime(vol, barAudioCtx.currentTime);
-            src.connect(gNode);
-            gNode.connect(barTtsAnalyser);
-            aktifTtsKaynak = src;
-            bekleyenYorum = "";
-            src.onended = function () {
-              if (aktifTtsKaynak === src) {
-                try { src.disconnect(); } catch (_) {}
-                try { gNode.disconnect(); } catch (_) {}
-                aktifTtsKaynak = null;
+            var oynat = function () {
+              if (istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
+              if (barAudioCtx.state === "suspended" && o.otomatik && ttsAcikMi()) {
+                bekleyenYorum = temiz;
+                return;
               }
+              var src = barAudioCtx.createBufferSource();
+              var gNode = barAudioCtx.createGain();
+              src.buffer = audioBuf;
+              try { src.playbackRate.value = Math.max(0.5, Math.min(2.0, rate)); } catch (_) {}
+              gNode.gain.setValueAtTime(vol, barAudioCtx.currentTime);
+              src.connect(gNode);
+              gNode.connect(barTtsAnalyser);
+              aktifTtsKaynak = src;
+              bekleyenYorum = "";
+              src.onended = function () {
+                if (aktifTtsKaynak === src) {
+                  try { src.disconnect(); } catch (_) {}
+                  try { gNode.disconnect(); } catch (_) {}
+                  aktifTtsKaynak = null;
+                }
+              };
+              src.start(0);
             };
-            src.start(0);
+            if (barAudioCtx.state === "suspended" && typeof barAudioCtx.resume === "function") {
+              barAudioCtx.resume().then(oynat, oynat);
+            } else {
+              oynat();
+            }
           });
         }).catch(function () {
-          if (zamanAsimi) global.clearTimeout(zamanAsimi);
           if (istekId !== ttsIstekNo) return;
-          ttsSunucuKapaliZamani = Date.now();
-          ttsSonBasarisizUrl = ttsBase;
+          ttsSunucuDurumu = false;
+          ttsKontrolZamani = Date.now();
+          ttsKontrolUrl = ttsBase;
           tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
         });
-        return true;
-      }
+      });
+      return true;
     }
 
     return tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
@@ -763,6 +825,14 @@
   function etkilesimYorumOlaylariniBagla() {
     if (global.__nxUstBarDinleyiciHazir) return;
     global.__nxUstBarDinleyiciHazir = true;
+
+    function ilkEtkilesimSesAc() {
+      if (barAudioCtx && barAudioCtx.state === "suspended" && typeof barAudioCtx.resume === "function") {
+        try { barAudioCtx.resume(); } catch (_) {}
+      }
+    }
+    document.addEventListener("pointerdown", ilkEtkilesimSesAc, { passive: true });
+    document.addEventListener("keydown", ilkEtkilesimSesAc, { passive: true });
 
     global.addEventListener("nx-ekran-degisti", function (ev) {
       if (!ttsAcikMi()) return;
