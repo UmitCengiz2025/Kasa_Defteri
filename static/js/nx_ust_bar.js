@@ -18,10 +18,16 @@
   var mikAnalyser = null;
   var mikStream = null;
   var oscFloatBuf = new Float32Array(256);
+  var oscFreqBuf = new Uint8Array(256);
+  var VU_SUTUN = 96;
+  var vuDegerler = new Float32Array(VU_SUTUN);
+  var vuTepeler = new Float32Array(VU_SUTUN);
   var rafId = null;
   var ttsKonusuyor = false;
   var ttsEnerji = 0;
-  var ttsFaz = 0;
+  var ttsMetin = "";
+  var ttsCharIdx = 0;
+  var ttsSaat = 0;
   var bekleyenYorum = "";
   var baslatZamanlayici = null;
   var klikZamanlayici = null;
@@ -110,17 +116,21 @@
       var ctx2d = c.getContext("2d");
       var w = c.width;
       var h = c.height;
+      var mid = Math.floor(h / 2);
       ctx2d.clearRect(0, 0, w, h);
 
       var renk = "#1d4ed8";
+      var eksenRenk = "#cbd5e1";
       try {
         var cs = getComputedStyle(document.documentElement);
         renk = (cs.getPropertyValue("--nx-accent") || cs.getPropertyValue("--gold") || "#1d4ed8").trim() || "#1d4ed8";
+        eksenRenk = (cs.getPropertyValue("--nx-border") || cs.getPropertyValue("--border") || "#cbd5e1").trim() || "#cbd5e1";
       } catch (_) {}
 
-      ctx2d.strokeStyle = renk;
-      ctx2d.lineWidth = 1.6;
-      ctx2d.beginPath();
+      var barW = 3;
+      var gap = 2;
+      var adim = barW + gap;
+      var x0 = Math.floor((w - (VU_SUTUN * adim - gap)) / 2);
 
       var an = aktifAnalyserBul();
       var sesAktif = false;
@@ -134,38 +144,101 @@
         }
         if (tepeSapma >= 0.0005) {
           sesAktif = true;
-          var olcek = Math.min(28, 0.78 / Math.max(0.015, tepeSapma));
-          var xAdim = w / oscFloatBuf.length;
-          for (var i = 0; i < oscFloatBuf.length; i++) {
-            var v = Math.max(-1, Math.min(1, oscFloatBuf[i] * olcek));
-            var y = h / 2 + v * (h * 0.44);
-            if (i === 0) ctx2d.moveTo(0, y);
-            else ctx2d.lineTo(i * xAdim, y);
+          var olcek = Math.min(28, 0.88 / Math.max(0.015, tepeSapma));
+          var fftOk = false;
+          if (typeof an.getByteFrequencyData === "function" && an.frequencyBinCount > 0) {
+            if (oscFreqBuf.length !== an.frequencyBinCount) oscFreqBuf = new Uint8Array(an.frequencyBinCount);
+            an.getByteFrequencyData(oscFreqBuf);
+            fftOk = true;
+          }
+          var ornekDilim = Math.max(1, Math.floor(oscFloatBuf.length / VU_SUTUN));
+          var yari = VU_SUTUN / 2;
+          for (var i = 0; i < VU_SUTUN; i++) {
+            var bas = i * ornekDilim;
+            var son = Math.min(oscFloatBuf.length, bas + ornekDilim);
+            var ornekTepe = 0;
+            for (var m = bas; m < son; m++) {
+              var av = Math.abs(oscFloatBuf[m]);
+              if (av > ornekTepe) ornekTepe = av;
+            }
+            var zamanGenlik = Math.min(1, ornekTepe * olcek);
+            var fftGenlik = 0;
+            if (fftOk) {
+              var merkezMesafe = Math.abs(i - (yari - 0.5)) / yari;
+              var binIdx = Math.min(oscFreqBuf.length - 1, Math.floor(merkezMesafe * Math.min(oscFreqBuf.length * 0.6, 96)));
+              fftGenlik = oscFreqBuf[binIdx] / 255;
+            }
+            var hedef = Math.min(1, 0.72 * zamanGenlik + 0.28 * fftGenlik);
+            vuDegerler[i] = hedef >= vuDegerler[i]
+              ? vuDegerler[i] + (hedef - vuDegerler[i]) * 0.75
+              : vuDegerler[i] * 0.78;
           }
         }
       }
+
       if (!sesAktif && ttsKonusuyor && global.speechSynthesis && global.speechSynthesis.speaking) {
         sesAktif = true;
-        ttsFaz += 0.28;
-        ttsEnerji = Math.max(0.32, ttsEnerji * 0.94);
-        var noktaSay = 128;
-        var xTtsAdim = w / noktaSay;
-        for (var j = 0; j <= noktaSay; j++) {
-          var t = j / noktaSay;
-          var zarf = Math.sin(t * Math.PI);
-          var dalga = Math.sin(t * 22 + ttsFaz) * 0.55
-                    + Math.sin(t * 47 - ttsFaz * 1.4) * 0.30
-                    + Math.cos(t * 73 + ttsFaz * 0.7) * 0.15;
-          var ty = h / 2 + dalga * zarf * ttsEnerji * (h * 0.42);
-          if (j === 0) ctx2d.moveTo(0, ty);
-          else ctx2d.lineTo(j * xTtsAdim, ty);
+        ttsSaat += 1;
+        ttsEnerji = Math.max(0.58, ttsEnerji * 0.96);
+        var heceNabiz = 0.65 + 0.35 * Math.abs(Math.sin(ttsSaat * 0.42));
+        var aktifKarakter = "";
+        if (ttsMetin && ttsMetin.length) {
+          var cIdx = Math.max(0, Math.min(ttsMetin.length - 1, ttsCharIdx));
+          aktifKarakter = ttsMetin.charAt(cIdx).toLowerCase();
+        }
+        var fonemKatsayi = 0.85;
+        if (/[aeıioöuü]/.test(aktifKarakter)) fonemKatsayi = 1.05;
+        else if (/[ptkçşszfbdg]/.test(aktifKarakter)) fonemKatsayi = 0.92;
+        else if (/[\s.,;:!?]/.test(aktifKarakter)) fonemKatsayi = 0.35;
+
+        for (var j = 0; j < VU_SUTUN; j++) {
+          var u = Math.abs((j + 0.5) / VU_SUTUN - 0.5) * 2;
+          var zarf = Math.max(0.18, 1.0 - Math.pow(u, 1.35));
+          var bant = Math.floor(j / 2);
+          var rast = Math.abs(Math.sin(bant * 37.13 + Math.floor(ttsSaat / 2) * 4.71 + ttsCharIdx * 1.37));
+          var ince = Math.abs(Math.sin(j * 91.7 + ttsSaat * 2.3));
+          var hedefVu = Math.min(1.0, zarf * fonemKatsayi * ttsEnerji * heceNabiz * (0.30 + 0.95 * rast * (0.65 + 0.35 * ince)));
+          vuDegerler[j] = hedefVu >= vuDegerler[j]
+            ? vuDegerler[j] + (hedefVu - vuDegerler[j]) * 0.78
+            : vuDegerler[j] * 0.72;
         }
       }
+
       if (!sesAktif) {
-        ctx2d.moveTo(0, h / 2);
-        ctx2d.lineTo(w, h / 2);
+        for (var q = 0; q < VU_SUTUN; q++) {
+          vuDegerler[q] *= 0.38;
+          if (vuDegerler[q] < 0.05) vuDegerler[q] = 0;
+          vuTepeler[q] = Math.max(0, vuTepeler[q] - 0.22);
+        }
       }
-      ctx2d.stroke();
+
+      ctx2d.fillStyle = sesAktif ? eksenRenk : renk;
+      ctx2d.fillRect(x0, mid, VU_SUTUN * adim - gap, 1);
+
+      for (var s = 0; s < VU_SUTUN; s++) {
+        if (vuDegerler[s] >= vuTepeler[s]) {
+          vuTepeler[s] = vuDegerler[s];
+        } else if (sesAktif) {
+          vuTepeler[s] = Math.max(vuDegerler[s], vuTepeler[s] - 0.035);
+        }
+        var sx = x0 + s * adim;
+        var barH = Math.round(Math.min(1, vuDegerler[s]) * 10);
+        if (barH >= 1) {
+          ctx2d.fillStyle = renk;
+          ctx2d.fillRect(sx, Math.max(0, mid - barH), barW, barH);
+          ctx2d.fillRect(sx, mid + 1, barW, Math.min(h - mid - 1, barH));
+        }
+        var peakH = Math.round(Math.min(1, vuTepeler[s]) * 10);
+        if (peakH >= 2) {
+          ctx2d.fillStyle = renk;
+          ctx2d.globalAlpha = 0.65;
+          var pyUst = Math.max(0, mid - peakH - 1);
+          var pyAlt = Math.min(h - 1, mid + peakH + 1);
+          ctx2d.fillRect(sx, pyUst, barW, 1);
+          ctx2d.fillRect(sx, pyAlt, barW, 1);
+          ctx2d.globalAlpha = 1;
+        }
+      }
     }
     rafId = global.requestAnimationFrame(osiloskopDongusu);
   }
@@ -185,6 +258,8 @@
       global.speechSynthesis.cancel();
       ttsKonusuyor = false;
       ttsEnerji = 0;
+      ttsMetin = temiz;
+      ttsCharIdx = 0;
       var u = new SpeechSynthesisUtterance(temiz);
       u.lang = "tr-TR";
       var trSes = turkceSesBul();
@@ -198,9 +273,11 @@
         basladi = true;
         bekleyenYorum = "";
         ttsKonusuyor = true;
-        ttsEnerji = 0.92;
+        ttsEnerji = 0.95;
+        ttsSaat = 0;
       };
-      u.onboundary = function () {
+      u.onboundary = function (ev) {
+        ttsCharIdx = (ev && typeof ev.charIndex === "number") ? ev.charIndex : (ttsCharIdx + 4);
         ttsKonusuyor = true;
         ttsEnerji = 1.0;
       };
