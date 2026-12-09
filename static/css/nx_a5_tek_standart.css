@@ -134,6 +134,8 @@ a:hover {
   align-items: flex-start;
   gap: 5px;
   flex-shrink: 0;
+  overflow: visible;
+  overscroll-behavior: none;
 }
 
 .nx-a5-nav-link {
@@ -775,10 +777,33 @@ a:hover {
     flex-wrap: wrap;
   }
   .nx-a5-bar-sag {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    align-items: start;
+    justify-items: center;
+    gap: 3px;
     width: 100%;
-    justify-content: space-between;
-    overflow-x: auto;
+    overflow: visible;
+    overscroll-behavior: none;
+    touch-action: manipulation;
     padding-top: 4px;
+  }
+  .nx-a5-bar-sag .nx-a5-nav-link {
+    min-width: 0;
+    width: 100%;
+  }
+  .nx-a5-bar-sag .nx-a5-nav-link .nx-a5-ico {
+    width: 100%;
+    max-width: 34px;
+    height: 28px;
+    padding: 4px;
+  }
+  .nx-a5-bar-sag .nx-a5-nav-link span {
+    display: block;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .nx-konusan-cizgi-bar {
     flex-wrap: wrap;
