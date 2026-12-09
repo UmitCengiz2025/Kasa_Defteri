@@ -5,6 +5,41 @@
   var TTS_ANAHTAR = "nx_ai_tts";
   var ROL_ANAHTAR = "nx_maestro_rol";
   var OSC_STIL_ANAHTAR = "nx_osc_stil";
+  var DIL_ANAHTAR = "nx_dil";
+  var DIL_SOZLUK = {
+    "Geri": "Back",
+    "Ana": "Home",
+    "Ana Sayfa": "Home",
+    "Sohbet": "Chat",
+    "Ses": "Voice",
+    "Mik": "Mic",
+    "Yardım": "Help",
+    "Ayarlar": "Settings",
+    "Karanlık": "Dark",
+    "Aydınlık": "Light",
+    "Çıkış": "Exit",
+    "Portal Ayarları, Lokal Adres & Google Drive": "Portal Settings, Local URL & Google Drive",
+    "Ayarlar, Tema & Dokunsal Kontrol": "Settings, Theme & Tactile Engine",
+    "Arayüz Teması (Varsayılan: Aydınlık)": "UI Theme (Default: Light)",
+    "Arayüz Teması (Tüm Sayfalar)": "UI Theme (All Pages)",
+    "Görünüm ve Tema (Ayarlar)": "Appearance & Theme (Settings)",
+    "Konuşan Çizgi Görünümü": "Voice Wave Style",
+    "Dil (TR / EN)": "Language (TR / EN)",
+    "Dil / Language": "Language (TR / EN)",
+    "Ayarları Kaydet": "Save Settings",
+    "Grafik Ekranı": "Chart View",
+    "Kontrol Ekranı": "Control Panel",
+    "Ölçümü Kaydet": "Save Measurement",
+    "Eşiği İşaretle": "Mark Threshold",
+    "Temizle": "Clear",
+    "Sözleşmeler & KVKK": "Agreements & Privacy",
+    "Satış & Lisanslama": "Sales & Licensing",
+    "Üye & Rol Sayfaları": "Member & Role Profiles",
+    "Kasa Defteri": "Cash Ledger",
+    "Hesap Hareketleri": "Ledger Entries",
+    "İstatistik ve Analiz": "Statistics & Analytics",
+    "Ayarlar, Lisans & Google Drive": "Settings, License & Drive"
+  };
   var ROLLER = [
     { id: "odyolog", ad: "Odyolog", ipucu: "Klinik ölçüm, rehabilitasyon, maskeleme ve vaka kaydı hazır." },
     { id: "akademisyen", ad: "Akademisyen", ipucu: "Bilimsel protokol doğrulama, ISO standart ve latans analizi." },
@@ -88,19 +123,161 @@
     try { return global.localStorage.getItem(TTS_ANAHTAR) === "1"; } catch (_) { return false; }
   }
 
-  function turkceSesBul() {
+  function turkceSesBul(hedefDil) {
     if (!global.speechSynthesis || typeof global.speechSynthesis.getVoices !== "function") return null;
     var sesler = global.speechSynthesis.getVoices() || [];
+    var pref = hedefDil === "en" ? "en" : "tr";
     var enIyi = null;
     for (var i = 0; i < sesler.length; i++) {
       var s = sesler[i];
       var lang = String(s.lang || "").toLowerCase();
-      if (lang.indexOf("tr") === 0) {
+      if (lang.indexOf(pref) === 0) {
         if (!enIyi) enIyi = s;
-        if (/emel|tolga|google|natural|online/i.test(s.name || "")) return s;
+        if (/emel|tolga|aria|guy|google|natural|online/i.test(s.name || "")) return s;
       }
     }
     return enIyi;
+  }
+
+  function sesAyarOku() {
+    var a = { masterVolum: 80, kalibOfsetDb: 0, splLimitDb: 95, ttsHiz: 1.0, ttsVolum: 100 };
+    try {
+      var ham = global.localStorage.getItem("nx_ses_ayarlar");
+      if (ham) {
+        var p = JSON.parse(ham);
+        if (p && typeof p === "object") {
+          if (p.ttsHiz !== undefined) a.ttsHiz = Math.max(0.7, Math.min(1.4, Number(p.ttsHiz)));
+          if (p.ttsVolum !== undefined) a.ttsVolum = Math.max(10, Math.min(100, Number(p.ttsVolum)));
+        }
+      }
+    } catch (_) {}
+    return a;
+  }
+
+  function dilOku() {
+    try {
+      return global.localStorage.getItem(DIL_ANAHTAR) === "en" ? "en" : "tr";
+    } catch (_) {
+      return "tr";
+    }
+  }
+
+  function dilSecicileriSenkronla(aktifDil) {
+    var seciciler = document.querySelectorAll("[data-nx-dil-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      var el = seciciler[i];
+      el.setAttribute("data-value", aktifDil);
+      var lbl = el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
+      var hidden = el.querySelector(':scope > input[type="hidden"]');
+      var opts = el.querySelectorAll(".nx-gs-opt");
+      var seciliMetin = "";
+      for (var j = 0; j < opts.length; j++) {
+        var esit = opts[j].getAttribute("data-value") === aktifDil;
+        opts[j].classList.toggle("is-selected", esit);
+        if (esit) {
+          opts[j].setAttribute("data-selected", "1");
+          opts[j].setAttribute("aria-selected", "true");
+          seciliMetin = opts[j].textContent;
+        } else {
+          opts[j].removeAttribute("data-selected");
+          opts[j].setAttribute("aria-selected", "false");
+        }
+      }
+      if (lbl && seciliMetin) lbl.textContent = seciliMetin;
+      if (hidden) hidden.value = aktifDil;
+      try { if (el.value !== aktifDil) el.value = aktifDil; } catch (_) {}
+    }
+  }
+
+  function dilCevirSayfayi(kod) {
+    var lang = kod === "en" ? "en" : "tr";
+    if (document.documentElement) document.documentElement.setAttribute("lang", lang);
+    var dugumler = document.querySelectorAll(
+      ".nx-a5-nav-link span, .nx-a5-brand, .nx-a5-sec-head h1, .nx-a5-sec-head h2, " +
+      ".nx-a5-label, .nx-a5-btn, .nx-ico-sub-head span, [data-i18n], [data-en]"
+    );
+    for (var i = 0; i < dugumler.length; i++) {
+      var el = dugumler[i];
+      if (el.children && el.children.length > 0 && !el.hasAttribute("data-en")) continue;
+      if (!el.hasAttribute("data-nx-tr")) {
+        el.setAttribute("data-nx-tr", el.textContent.trim());
+      }
+      var trMetin = el.getAttribute("data-nx-tr") || "";
+      if (lang === "en") {
+        var enMetin = el.getAttribute("data-en") || DIL_SOZLUK[trMetin];
+        if (enMetin) el.textContent = enMetin;
+      } else if (trMetin) {
+        el.textContent = trMetin;
+      }
+    }
+    temaButonunuGuncelle();
+  }
+
+  function dilMenuleriKapat(haric) {
+    var seciciler = document.querySelectorAll("[data-nx-dil-secici].is-open");
+    for (var i = 0; i < seciciler.length; i++) {
+      var s = seciciler[i];
+      if (s !== haric) {
+        s.classList.remove("is-open");
+        var t = s.querySelector(":scope > .nx-gs-trigger");
+        if (t) t.setAttribute("aria-expanded", "false");
+      }
+    }
+  }
+
+  function dilAyarla(kod) {
+    var hedef = kod === "en" ? "en" : "tr";
+    try { global.localStorage.setItem(DIL_ANAHTAR, hedef); } catch (_) {}
+    dilSecicileriSenkronla(hedef);
+    dilCevirSayfayi(hedef);
+    try {
+      global.dispatchEvent(new CustomEvent("nx-dil-degisti", { detail: { dil: hedef } }));
+    } catch (_) {}
+    return hedef;
+  }
+
+  function dilSecicileriBagla() {
+    var aktif = dilOku();
+    var seciciler = document.querySelectorAll("[data-nx-dil-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      (function (el) {
+        if (el.getAttribute("data-nx-dil-bagli") === "1") return;
+        el.setAttribute("data-nx-dil-bagli", "1");
+        var trig = el.querySelector(":scope > .nx-gs-trigger");
+        var menu = el.querySelector(":scope > .nx-gs-menu");
+        if (trig) {
+          trig.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var acik = el.classList.contains("is-open");
+            dilMenuleriKapat(acik ? null : el);
+            el.classList.toggle("is-open", !acik);
+            trig.setAttribute("aria-expanded", !acik ? "true" : "false");
+          });
+        }
+        if (menu) {
+          menu.addEventListener("click", function (ev) {
+            var opt = ev.target && ev.target.closest ? ev.target.closest(".nx-gs-opt") : null;
+            if (!opt) return;
+            ev.stopPropagation();
+            el.classList.remove("is-open");
+            if (trig) trig.setAttribute("aria-expanded", "false");
+            dilAyarla(opt.getAttribute("data-value") || "tr");
+          });
+        }
+        el.addEventListener("change", function () {
+          var opt = el.querySelector(".nx-gs-opt.is-selected");
+          var v = (opt && opt.getAttribute("data-value")) || el.value || el.getAttribute("data-value") || "tr";
+          dilAyarla(v);
+        });
+      })(seciciler[i]);
+    }
+    if (!global.__nxDilDisTikHazir && seciciler.length > 0) {
+      global.__nxDilDisTikHazir = true;
+      document.addEventListener("click", function () { dilMenuleriKapat(null); });
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") dilMenuleriKapat(null); });
+    }
+    dilSecicileriSenkronla(aktif);
+    dilCevirSayfayi(aktif);
   }
 
   /* Gerçek Ses Osiloskobu: Yalnızca aktif AudioContext / Mikrofon AnalyserNode verisini çizer; ses yoksa düz çizgi durur */
@@ -452,15 +629,19 @@
       ttsEnerji = 0;
       ttsMetin = temiz;
       ttsCharIdx = 0;
+      var aktifDil = dilOku();
+      var sesAyar = sesAyarOku();
       var u = new SpeechSynthesisUtterance(temiz);
-      u.lang = "tr-TR";
-      var trSes = turkceSesBul();
+      u.lang = aktifDil === "en" ? "en-US" : "tr-TR";
+      var trSes = turkceSesBul(aktifDil);
       if (trSes) {
         try { u.voice = trSes; } catch (_) {}
       }
-      u.rate = o.hiz || 1.02;
+      u.rate = o.hiz || sesAyar.ttsHiz || 1.02;
       u.pitch = 1.0;
-      u.volume = (typeof o.volum === "number") ? Math.max(0.1, Math.min(1.0, o.volum)) : 1.0;
+      u.volume = (typeof o.volum === "number")
+        ? Math.max(0.1, Math.min(1.0, o.volum))
+        : Math.max(0.1, Math.min(1.0, sesAyar.ttsVolum / 100));
       ttsVolum = u.volume;
       var basladi = false;
       u.onstart = function () {
@@ -680,8 +861,9 @@
     var karanlik = aktifTemaOku() === "dark";
     var svg = btn.querySelector("svg");
     var lbl = btn.querySelector("span");
+    var en = dilOku() === "en";
     if (svg) svg.innerHTML = karanlik ? IKONLAR.gunes : IKONLAR.ay;
-    if (lbl) lbl.textContent = karanlik ? "Aydınlık" : "Karanlık";
+    if (lbl) lbl.textContent = karanlik ? (en ? "Light" : "Aydınlık") : (en ? "Dark" : "Karanlık");
     btn.title = karanlik ? "Aydınlık Temaya Geç" : "Karanlık Temaya Geç";
     btn.classList.toggle("is-active", karanlik);
   }
@@ -922,7 +1104,7 @@
 
     try {
       aktifTanima = new KONUSMA_TANIMA();
-      aktifTanima.lang = "tr-TR";
+      aktifTanima.lang = dilOku() === "en" ? "en-US" : "tr-TR";
       aktifTanima.interimResults = false;
       aktifTanima.maxAlternatives = 1;
       dinliyorMu = true;
@@ -1026,6 +1208,7 @@
     sabitKonusanCizgiKur();
     temaButonunuGuncelle();
     oscSecicileriBagla();
+    dilSecicileriBagla();
     etkilesimYorumOlaylariniBagla();
     global.addEventListener("nx-tema-degisti", temaButonunuGuncelle);
     if (global.speechSynthesis && typeof global.speechSynthesis.getVoices === "function") {
@@ -1054,7 +1237,16 @@
     ekranYorumla: ekranYorumla,
     oscStilOku: oscStilOku,
     oscStilAyarla: oscStilAyarla,
-    oscSecicileriBagla: oscSecicileriBagla
+    oscSecicileriBagla: oscSecicileriBagla,
+    dilOku: dilOku,
+    dilAyarla: dilAyarla,
+    dilSecicileriBagla: dilSecicileriBagla
+  };
+
+  global.NexTRDil = {
+    oku: dilOku,
+    uygula: dilAyarla,
+    bagla: dilSecicileriBagla
   };
 
   global.NexTRKonusanCizgi = {

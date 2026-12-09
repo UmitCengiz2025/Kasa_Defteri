@@ -889,7 +889,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
       </div>
     </div>
 
-    <div class="card" id="kasaTemaAyarKart" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+    <div class="card" id="kasaTemaAyarKart" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;">
       <div>
         <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Görünüm ve Tema (Ayarlar)</strong>
         <div class="nx-glass-select" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
@@ -901,6 +901,19 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
             <button type="button" class="nx-gs-opt is-selected" role="option" data-value="light" data-selected="1">Aydınlık (Varsayılan)</button>
             <button type="button" class="nx-gs-opt" role="option" data-value="dark">Karanlık</button>
             <button type="button" class="nx-gs-opt" role="option" data-value="renkli">Renkli</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Dil (TR / EN)</strong>
+        <div class="nx-glass-select" id="kasaDilSec" data-name="nx_dil" data-value="tr" data-nx-dil-secici="1" style="width:100%">
+          <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="nx-gs-label">Türkçe (Varsayılan)</span>
+            <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nx-gs-menu" role="listbox">
+            <button type="button" class="nx-gs-opt is-selected" role="option" data-value="tr" data-selected="1">Türkçe (Varsayılan)</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="en">English (EN)</button>
           </div>
         </div>
       </div>
@@ -917,6 +930,14 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;">
+      <strong style="color:var(--gold);font-size:12px;">Master Ses Volümü</strong>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;margin:0;">
+        <input type="range" id="kasaMasterVol" min="0" max="100" step="1" value="80" style="width:150px;">
+        <strong id="kasaMasterVolLbl" style="min-width:36px;text-align:right;">80%</strong>
+      </label>
     </div>
 
     <div class="nx-a5-list" aria-label="Ayar ve Lisans Alt Bölümleri">
@@ -2764,7 +2785,7 @@ function copyHesCode() {
 })(window);
 
 </script>
-<script src="static/js/nx_simge_secici.js?v=20261209v4"></script>
+<script src="static/js/nx_simge_secici.js?v=20261209v5"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (window.NexTRSimgeSecici) {
@@ -2807,8 +2828,23 @@ function copyHesCode() {
     }
     kasaHashUygula();
     window.addEventListener("hashchange", kasaHashUygula);
+    var kVol = document.getElementById("kasaMasterVol");
+    var kVolLbl = document.getElementById("kasaMasterVolLbl");
+    if (kVol) {
+      var sa = { masterVolum: 80, kalibOfsetDb: 0, splLimitDb: 95, ttsHiz: 1.0, ttsVolum: 100 };
+      try { var p = JSON.parse(localStorage.getItem("nx_ses_ayarlar") || "{}"); if (p.masterVolum !== undefined) sa.masterVolum = Number(p.masterVolum); } catch (_) {}
+      kVol.value = String(sa.masterVolum);
+      if (kVolLbl) kVolLbl.textContent = sa.masterVolum + "%";
+      kVol.addEventListener("input", function () {
+        var c = sa;
+        try { var r = JSON.parse(localStorage.getItem("nx_ses_ayarlar") || "{}"); c = Object.assign(sa, r); } catch (_) {}
+        c.masterVolum = Number(kVol.value);
+        if (kVolLbl) kVolLbl.textContent = c.masterVolum + "%";
+        try { localStorage.setItem("nx_ses_ayarlar", JSON.stringify(c)); } catch (_) {}
+      });
+    }
   });
 </script>
-<script src="static/js/nx_ust_bar.js?v=20261209v4" defer></script>
+<script src="static/js/nx_ust_bar.js?v=20261209v5" defer></script>
 </body>
 </html>

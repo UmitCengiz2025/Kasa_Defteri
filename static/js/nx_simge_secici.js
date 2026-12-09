@@ -132,9 +132,7 @@
           if (kullanici) durumYaz(yeniYol, "");
           var ust = document.createElement("div");
           ust.className = "nx-ico-sub-head";
-          ust.innerHTML =
-            "<span>" + htmlKacis(oge.baslik || oge.kisa || "") + "</span>" +
-            "<span>" + altListe.length + " Alt Sayfa</span>";
+          ust.innerHTML = "<span>" + htmlKacis(oge.baslik || oge.kisa || "") + "</span>";
           altKap.appendChild(ust);
           seviyeKur(altKap, altListe, derinlik + 1, yeniYol, !kullanici && geriYukle);
         } else if (kullanici) {
