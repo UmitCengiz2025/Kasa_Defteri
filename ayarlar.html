@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ayarlar · Kasa Defteri</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="static/img/logo_aa.png">
+  <link rel="stylesheet" href="static/css/kasa_a5.css">
+  <script src="static/js/nx_tema_tekil.js"></script>
+  <script src="static/js/nx_dil.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="nx-a5-bar">
+    <div class="nx-a5-bar-sol">
+      <img class="nx-a5-logo" src="static/img/logo_aa.png" alt="Kasa Logo">
+      <div class="nx-a5-title-group">
+        <span class="nx-a5-brand">Kasa Ayarları</span>
+        <span class="nx-a5-subtitle" id="kasaBarAlt">Tema, Dil (TR/EN), Konuşan Çizgi ve Ses</span>
+      </div>
+    </div>
+    <nav class="nx-a5-bar-sag" aria-label="Gezinme">
+      <a class="nx-a5-nav-link" href="kasa.html">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>Geri</span>
+      </a>
+      <a class="nx-a5-nav-link" href="https://nextr.tr">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>Ana Sayfa</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="secAyarlar" class="screen active">
+    <div class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;">
+      <div>
+        <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Görünüm ve Tema (Ayarlar)</strong>
+        <div class="nx-glass-select" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
+          <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="nx-gs-label">Aydınlık (Varsayılan)</span>
+            <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nx-gs-menu" role="listbox">
+            <button type="button" class="nx-gs-opt is-selected" role="option" data-value="light" data-selected="1">Aydınlık (Varsayılan)</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="dark">Karanlık</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="renkli">Renkli</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Dil (TR / EN)</strong>
+        <div class="nx-glass-select" id="kasaDilSec" data-name="nx_dil" data-value="tr" data-nx-dil-secici="1" style="width:100%">
+          <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="nx-gs-label">Türkçe (Varsayılan)</span>
+            <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nx-gs-menu" role="listbox">
+            <button type="button" class="nx-gs-opt is-selected" role="option" data-value="tr" data-selected="1">Türkçe (Varsayılan)</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="en">English (EN)</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Konuşan Çizgi Görünümü</strong>
+        <div class="nx-glass-select" id="kasaOscSec" data-name="nx_osc_stil" data-value="cizgi" data-nx-osc-secici="1" style="width:100%">
+          <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="nx-gs-label">Osiloskop Çizgi (Varsayılan)</span>
+            <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nx-gs-menu" role="listbox">
+            <button type="button" class="nx-gs-opt is-selected" role="option" data-value="cizgi" data-selected="1">Osiloskop Çizgi (Varsayılan)</button>
+            <button type="button" class="nx-gs-opt" role="option" data-value="vumetre">VU-Metre Çubuk</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;">
+      <strong style="color:var(--gold);font-size:12.5px;">Master Ses Volümü</strong>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;margin:0;">
+        <input type="range" id="kasaMasterVol" min="0" max="100" step="1" value="80" style="width:170px;">
+        <strong id="kasaMasterVolLbl" style="min-width:36px;text-align:right;">80%</strong>
+      </label>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <span id="kasaAyarDurum" style="font-size:12px;color:var(--muted);">Değişiklikler anında tarayıcı belleğine yazılır.</span>
+      <button type="button" id="btnKasaAyarKaydet" class="btn btn-gold" onclick="kasaAyarKaydetBildir()">Ayarları Kaydet</button>
+    </div>
+  </main>
+
+  <footer class="nx-a5-footer">
+    <span>Kasa Defteri · Tema, Dil &amp; Ses Ayarları</span>
+    <span>
+      <a href="kasa.html">Kasa Özeti</a> ·
+      <a href="lisans.html">Lisans &amp; HES</a> ·
+      <a href="yedek.html">Yedekleme</a>
+    </span>
+  </footer>
+</div>
+<script src="static/js/kasa_core.js?v=20261209v11"></script>
+<script src="static/js/nx_ust_bar.js?v=20261209v11" defer></script>
+</body>
+</html>

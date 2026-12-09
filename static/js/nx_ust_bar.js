@@ -1006,8 +1006,17 @@
       }
     }
 
-    if (host.indexOf("kasa.") !== -1 || yol.indexOf("kasa.html") !== -1) {
-      return "Kasa defteri hazır. Yeni gelir veya gider kaydı ekleyebilir, sekmelerden hesap hareketlerini ve dönem özetlerini inceleyebilirsiniz.";
+    if (host.indexOf("kasa.") !== -1 || document.getElementById("kasaBarAlt")) {
+      if (yol.indexOf("lisans.html") !== -1) {
+        return "Cihaz donanım kimliği ve lisans aktivasyonu ekranındasınız. Gmail ve WhatsApp bilginizi kaydedip tek tık onay talebi oluşturabilir veya aktivasyon koduyla kilidi açabilirsiniz.";
+      }
+      if (yol.indexOf("yedek.html") !== -1) {
+        return "Şifreli yedekleme ekranındasınız. Kişisel Google Drive hesabınıza yedek alabilir veya cihazınıza şifreli dosya indirebilirsiniz.";
+      }
+      if (yol.indexOf("ayarlar.html") !== -1) {
+        return "Kasa ayarları ekranındasınız. Tema, dil, osiloskop görünümü ve ses seviyesini buradan düzenleyebilirsiniz.";
+      }
+      return "Kasa defteri hazır. Net bakiyeyi inceleyebilir, Yeni İşlem düğmesiyle kayıt ekleyebilir veya alt kartlardan lisans ve yedekleme ekranlarına geçebilirsiniz.";
     }
 
     if (yol.indexOf("/cihaz/") !== -1) {
@@ -1258,9 +1267,8 @@
 
   function ayarlarAdresiniBul() {
     if (global.NX_AYARLAR_URL) return global.NX_AYARLAR_URL;
-    if (typeof global.switchScreen === "function" && document.getElementById("secVault")) return "#secVault";
     var host = (location.hostname || "").toLowerCase();
-    if (host.indexOf("kasa.") !== -1) return "kasa.html#ayarlar";
+    if (host.indexOf("kasa.") !== -1 || document.getElementById("kasaBarAlt")) return "ayarlar.html";
     return "/ayarlar/index.html";
   }
 

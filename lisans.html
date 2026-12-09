@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lisans &amp; Cihaz HES · Kasa Defteri</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="static/img/logo_aa.png">
+  <link rel="stylesheet" href="static/css/kasa_a5.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="static/js/nx_tema_tekil.js"></script>
+  <script src="static/js/nx_dil.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="nx-a5-bar">
+    <div class="nx-a5-bar-sol">
+      <img class="nx-a5-logo" src="static/img/logo_aa.png" alt="Kasa Logo">
+      <div class="nx-a5-title-group">
+        <span class="nx-a5-brand">Lisans &amp; Cihaz HES</span>
+        <span class="nx-a5-subtitle" id="kasaBarAlt">Donanım HES Kimliği ve Lisans Aktivasyonu</span>
+      </div>
+    </div>
+    <nav class="nx-a5-bar-sag" aria-label="Gezinme">
+      <a class="nx-a5-nav-link" href="kasa.html">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>Geri</span>
+      </a>
+      <a class="nx-a5-nav-link" href="https://nextr.tr">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>Ana Sayfa</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="secLisans" class="screen active">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:700;font-size:13.5px" id="vaultStatusTitle">Lisans Doğrulanmadı (Salt Okunur)</div>
+        <div style="font-size:11.5px;color:var(--muted)" id="vaultStatusSub">Aktivasyon yapıldığında yazma kilidi açılır.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <strong class="mono" style="font-size:12.5px;color:var(--gold)" id="vaultHesText">Üretiliyor...</strong>
+        <button type="button" class="btn btn-sm" onclick="copyHesCode()">HES Kopyala</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-2" style="margin-bottom:8px">
+        <div>
+          <label for="userGmailInput">Kilitli Gmail Hesabınız *</label>
+          <input type="email" id="userGmailInput" placeholder="ornek@gmail.com" onchange="saveUserProfile()">
+        </div>
+        <div>
+          <label for="userPhoneInput">WhatsApp Numaranız *</label>
+          <input type="tel" id="userPhoneInput" placeholder="905XXXXXXXXX" onchange="saveUserProfile()">
+        </div>
+      </div>
+      <div>
+        <label for="userNameInput">Ad Soyad / Firma Ünvanı</label>
+        <input type="text" id="userNameInput" placeholder="Ad Soyad" onchange="saveUserProfile()">
+      </div>
+      <div id="gmailLockedHint" class="hidden" style="font-size:10.5px;color:var(--green);margin-top:6px">
+        ✓ Gmail adresi aktif lisans sertifikası ile bu cihaza mühürlenmiştir.
+      </div>
+    </div>
+
+    <div class="card">
+      <strong style="color:var(--gold);font-size:12.5px;display:block;margin-bottom:8px">Lisans Aktivasyon &amp; Süre Uzatma</strong>
+      <div class="seg-tabs">
+        <button type="button" class="seg-btn active" id="segBtnCloud" onclick="switchLicMode('cloud')">Tek Tık Onay &amp; Talep QR</button>
+        <button type="button" class="seg-btn" id="segBtnScan" onclick="switchLicMode('scan')">Aktivasyon QR Okut</button>
+      </div>
+      <div id="licPaneCloud">
+        <div class="grid-2" style="margin-bottom:8px">
+          <div>
+            <label>Lisans Paketi</label>
+            <div class="nx-glass-select" id="reqDaysSelect" data-value="30"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">1 Aylık (30 Gün)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="30" data-selected="1">1 Aylık (30 Gün)</button><button type="button" class="nx-gs-opt" role="option" data-value="90">3 Aylık (90 Gün)</button><button type="button" class="nx-gs-opt" role="option" data-value="180">6 Aylık (180 Gün)</button><button type="button" class="nx-gs-opt" role="option" data-value="365">1 Yıllık (365 Gün)</button></div></div>
+          </div>
+          <div>
+            <label for="reqReceiptInput">Ödeme / Dekont Notu</label>
+            <input type="text" id="reqReceiptInput" placeholder="Örn: Havale 14:20">
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" class="btn btn-gold" style="flex:1" onclick="submitHybridRequest()">Ödeme Bildir &amp; Talep QR Üret</button>
+          <button type="button" class="btn" onclick="checkCloudApproval(true)">Onayı Sorgula</button>
+        </div>
+        <div id="cloudStatusMsg" style="font-size:11px;color:var(--muted);margin-bottom:6px"></div>
+        <div id="reqQrWrap" class="hidden" style="text-align:center;padding-top:8px;border-top:1px solid var(--border)">
+          <div class="qr-frame" style="margin-bottom:8px">
+            <canvas id="reqQrCanvas" width="280" height="335" style="max-width:100%;height:auto"></canvas>
+          </div>
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-green" onclick="shareRequestViaWhatsApp()">WhatsApp ile Dekont &amp; QR Gönder</button>
+            <button type="button" class="btn btn-sm" onclick="downloadCanvas('reqQrCanvas', 'Lisans_Talep_QR.png')">QR İndir</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="licPaneScan" class="hidden">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:9px">Admin tarafından gönderilen tek kullanımlık <b>Dijital Kasa Sertifikası (QR)</b> resmini seçin veya kodu yapıştırın.</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px">
+          <label class="btn btn-gold" style="flex:1;margin:0;cursor:pointer">Galeriden QR Seç<input type="file" accept="image/*" class="hidden" onchange="scanActQrFromFile(event)"></label>
+          <button type="button" class="btn" onclick="toggleActCamera()">Kamera Aç</button>
+        </div>
+        <div id="actCamWrap" class="hidden" style="text-align:center;margin-bottom:9px">
+          <video id="actCamVideo" playsinline></video>
+          <div style="margin-top:5px"><button type="button" class="btn btn-sm btn-red" onclick="stopActCamera()">Kamerayı Kapat</button></div>
+        </div>
+        <div>
+          <label for="manualActInput">Aktivasyon Kodunu Yapıştırın (KACT2|...)</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="manualActInput" placeholder="KACT2|..." class="mono">
+            <button type="button" class="btn btn-gold" onclick="applyManualToken()">Aktif Et</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="myCertCard" class="card hidden" style="text-align:center">
+      <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Aktif Dijital Kasa Sertifikanız</strong>
+      <div class="qr-frame" style="margin-bottom:6px">
+        <canvas id="myCertCanvas" width="260" height="315" style="max-width:210px;height:auto"></canvas>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted)">Bu sertifika kriptografik olarak yalnızca bu cihaza ve Gmail hesabınıza aittir.</div>
+    </div>
+  </main>
+
+  <footer class="nx-a5-footer">
+    <span>Kasa Defteri · Cihaz HES &amp; Lisans</span>
+    <a href="kasa.html">Kasa Özeti</a>
+  </footer>
+</div>
+<script src="static/js/kasa_core.js?v=20261209v11"></script>
+<script src="static/js/nx_ust_bar.js?v=20261209v11" defer></script>
+</body>
+</html>

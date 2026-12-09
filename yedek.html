@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Şifreli Yedekleme &amp; Google Drive · Kasa Defteri</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="static/img/logo_aa.png">
+  <link rel="stylesheet" href="static/css/kasa_a5.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="static/js/nx_tema_tekil.js"></script>
+  <script src="static/js/nx_dil.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="nx-a5-bar">
+    <div class="nx-a5-bar-sol">
+      <img class="nx-a5-logo" src="static/img/logo_aa.png" alt="Kasa Logo">
+      <div class="nx-a5-title-group">
+        <span class="nx-a5-brand">Yedekleme &amp; Google Drive</span>
+        <span class="nx-a5-subtitle" id="kasaBarAlt">AES-256 Şifreli .kasa Yedeği ve Kişisel Google Drive</span>
+      </div>
+    </div>
+    <nav class="nx-a5-bar-sag" aria-label="Gezinme">
+      <a class="nx-a5-nav-link" href="kasa.html">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>Geri</span>
+      </a>
+      <a class="nx-a5-nav-link" href="https://nextr.tr">
+        <svg class="nx-a5-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>Ana Sayfa</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="secYedek" class="screen active">
+    <div class="card">
+      <strong style="color:var(--gold);font-size:13px;display:block;margin-bottom:4px">Google Drive &amp; .kasa Şifreli Yedekleme</strong>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px">Yedekleriniz <b>Cihaz HES + Gmail</b> anahtarınızla AES-256-GCM şifrelenir.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <button type="button" class="btn btn-gold" style="flex:1" onclick="googleDriveSync('backup')">Google Drive'a Yedekle</button>
+        <button type="button" class="btn" style="flex:1" onclick="googleDriveSync('restore')">Drive'dan Geri Yükle</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" style="flex:1" onclick="exportEncryptedKasaFile()">Şifreli (.kasa) Dosya İndir</button>
+        <label class="btn btn-sm" style="flex:1;margin:0;cursor:pointer">Şifreli (.kasa) Yedek Aç<input type="file" accept=".kasa,.json" class="hidden" onchange="importEncryptedKasaFile(event)"></label>
+      </div>
+      <div id="driveStatusText" style="font-size:11.5px;color:var(--muted);margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <strong style="font-size:12px;color:var(--muted);display:block;margin-bottom:8px">Bulut Bağlantı &amp; OAuth Ayarları</strong>
+      <div id="connCfgBody" style="display:flex;flex-direction:column;gap:8px">
+        <div><label for="cfgApiUrl">Admin Apps Script Web Uygulaması URL</label><input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveConnCfg()"></div>
+        <div><label for="cfgAdminWa">Admin WhatsApp Numarası (905...)</label><input type="tel" id="cfgAdminWa" placeholder="905XXXXXXXXX" onchange="saveConnCfg()"></div>
+        <div><label for="cfgGoogleClientId">Google Drive OAuth Client ID</label><input type="text" id="cfgGoogleClientId" placeholder="xxxx.apps.googleusercontent.com" onchange="saveConnCfg()"></div>
+        <div><label for="cfgPubKey">Sunucu RSA Açık Anahtarı (SPKI Base64URL)</label><input type="text" id="cfgPubKey" class="mono" style="font-size:10px" onchange="saveConnCfg()"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="nx-a5-footer">
+    <span>Kasa Defteri · Şifreli Yedekleme</span>
+    <a href="kasa.html">Kasa Özeti</a>
+  </footer>
+</div>
+<script src="static/js/kasa_core.js?v=20261209v11"></script>
+<script src="static/js/nx_ust_bar.js?v=20261209v11" defer></script>
+</body>
+</html>
