@@ -9,11 +9,11 @@
   <title>Konuşan Maestro AI &amp; Ses Ayarları · Kasa Defteri</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="static/img/logo_aa.png">
-  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v23">
+  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v28">
   <style>.nx-a5-wrap{padding:10px 14px 16px;} .nx-a5-bar{margin-bottom:8px;padding:6px 0 8px;} .nx-a5-sec{padding:12px 14px;} .nx-a5-sec-head{padding-bottom:6px;margin-bottom:8px;} .nx-a5-footer{margin-top:8px;padding-top:6px;} .nx-api-row{display:flex;align-items:center;gap:6px;} .nx-api-eye{width:34px;height:34px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--nx-border-strong);border-radius:6px;background:var(--nx-surface);color:var(--nx-muted);cursor:pointer;} .nx-api-eye svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;} .nx-dev-act-btn.is-active .nx-dev-act-box{background:var(--nx-accent);border-color:var(--nx-accent);} .nx-dev-act-btn.is-active .nx-dev-act-box svg{stroke:#ffffff;} .nx-dev-act-btn.is-active{color:var(--nx-text);font-weight:600;}</style>
   <script src="static/js/nx_tema_tekil.js?v=20261210v24"></script>
   <script src="static/js/nx_ikon_yonetici.js?v=20261209v14"></script>
-  <script src="static/js/nx_ust_bar.js?v=20261210v27" defer></script>
+  <script src="static/js/nx_ust_bar.js?v=20261210v28" defer></script>
 </head>
 <body>
   <main class="nx-a5-wrap">
@@ -66,34 +66,21 @@
 
         <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
           <div class="nx-ac-ctrl-ust">
-            <span>AI Sesli Anlatım</span>
-            <strong id="lblMaestroTts">Kapalı</strong>
+            <span>Hızlı Aç / Kapa</span>
+            <strong id="lblMaestroHizli">Durum</strong>
           </div>
-          <div class="nx-opt-ico-grid" id="grpMaestroTts" role="group" aria-label="AI Sesli Anlatım">
-            <button type="button" class="nx-opt-ico-btn" data-val="1" data-label="Açık" aria-pressed="false" title="Hoparlör Açık">
+          <div class="nx-opt-ico-grid" role="group" aria-label="Hızlı Aç / Kapa">
+            <button type="button" class="nx-opt-ico-btn" id="btnMaestroTtsToggle" aria-pressed="false" title="AI Sesli Anlatım Aç / Kapat">
               <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></span>
-              <span>Açık</span>
+              <span>AI Ses</span>
             </button>
-            <button type="button" class="nx-opt-ico-btn is-active" data-val="0" data-label="Kapalı" aria-pressed="true" title="Hoparlör Kapalı">
-              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg></span>
-              <span>Kapalı</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
-          <div class="nx-ac-ctrl-ust">
-            <span>Otomatik Yorum</span>
-            <strong id="lblMaestroOto">Açık</strong>
-          </div>
-          <div class="nx-opt-ico-grid" id="grpMaestroOto" role="group" aria-label="Otomatik Ekran Yorumu">
-            <button type="button" class="nx-opt-ico-btn is-active" data-val="1" data-label="Açık" aria-pressed="true" title="Otomatik Yorum Açık">
+            <button type="button" class="nx-opt-ico-btn is-active" id="btnMaestroOtoToggle" aria-pressed="true" title="Otomatik Ekran Yorumu Aç / Kapat">
               <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8"/><path d="M8 13h5"/></svg></span>
-              <span>Açık</span>
+              <span>Oto Yorum</span>
             </button>
-            <button type="button" class="nx-opt-ico-btn" data-val="0" data-label="Kapalı" aria-pressed="false" title="Otomatik Yorum Kapalı">
-              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M9 9l6 6"/></svg></span>
-              <span>Kapalı</span>
+            <button type="button" class="nx-opt-ico-btn" id="btnMaestroSplVuToggle" data-nx-splvu-toggle="1" aria-pressed="false" title="Tüm Sayfalarda Ortam SPL VU-Metre Aç / Kapat">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></span>
+              <span>SPL VU</span>
             </button>
           </div>
         </div>
@@ -132,23 +119,6 @@
             <button type="button" class="nx-opt-ico-btn" data-value="vumetre" data-label="VU-Metre" aria-pressed="false" title="VU-Metre Çubuk">
               <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6"/><path d="M9.5 19v-10"/><path d="M14 19v-14"/><path d="M18.5 19v-8"/></svg></span>
               <span>VU-Metre</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
-          <div class="nx-ac-ctrl-ust">
-            <span>SPL VU-Metre</span>
-            <strong data-opt-lbl="1">Kapalı</strong>
-          </div>
-          <div class="nx-opt-ico-grid" id="grpMaestroSplVu" data-nx-splvu-secici="1" role="group" aria-label="Site Geneli SPL VU-Metre">
-            <button type="button" class="nx-opt-ico-btn is-active" data-value="0" data-label="Kapalı" aria-pressed="true" title="Ortam SPL Kapalı">
-              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M22 2L2 22"/></svg></span>
-              <span>Kapalı</span>
-            </button>
-            <button type="button" class="nx-opt-ico-btn" data-value="1" data-label="Açık" aria-pressed="false" title="Tüm Sayfalarda Ortam SPL VU-Metre Açık">
-              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></span>
-              <span>Açık</span>
             </button>
           </div>
         </div>
@@ -263,18 +233,18 @@
       </div>
 
       <div class="nx-ac-ctrl-kutu" style="margin-bottom:8px;">
-        <div class="nx-a5-form-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:0;">
-          <label class="nx-a5-field" style="gap:3px;">
-            <span class="nx-a5-label">AI Konuşma Hızı (<strong id="lblTtsHiz">1.00x</strong>)</span>
-            <input type="range" id="rngTtsHiz" min="0.7" max="1.4" step="0.05" value="1.0">
+        <div class="nx-slider-grid">
+          <label class="nx-slider-item">
+            <span class="nx-slider-head"><span>AI Konuşma Hızı</span><strong id="lblTtsHiz">1.00x</strong></span>
+            <input class="nx-slider-range" type="range" id="rngTtsHiz" min="0.7" max="1.4" step="0.05" value="1.0">
           </label>
-          <label class="nx-a5-field" style="gap:3px;">
-            <span class="nx-a5-label">AI Ses Volümü (<strong id="lblTtsVol">100%</strong>)</span>
-            <input type="range" id="rngTtsVol" min="10" max="100" step="5" value="100">
+          <label class="nx-slider-item">
+            <span class="nx-slider-head"><span>AI Ses Volümü</span><strong id="lblTtsVol">100%</strong></span>
+            <input class="nx-slider-range" type="range" id="rngTtsVol" min="10" max="100" step="5" value="100">
           </label>
-          <label class="nx-a5-field" style="gap:3px;">
-            <span class="nx-a5-label">Master Ses Volümü (<strong id="lblMasterVol">80%</strong>)</span>
-            <input type="range" id="rngMasterVol" min="0" max="100" step="5" value="80">
+          <label class="nx-slider-item">
+            <span class="nx-slider-head"><span>Master Ses Volümü</span><strong id="lblMasterVol">80%</strong></span>
+            <input class="nx-slider-range" type="range" id="rngMasterVol" min="0" max="100" step="5" value="80">
           </label>
         </div>
       </div>
@@ -434,18 +404,52 @@
       if (window.speechSynthesis) {
         try { window.speechSynthesis.addEventListener("voiceschanged", cihazSesleriniCiz); } catch (_) {}
       }
-      var ttsCiz = btnGrubuBagla("grpMaestroTts", "lblMaestroTts", curTts, function (nv) {
-        var acik = nv === "1";
-        if (typeof bar.ttsAyarla === "function") bar.ttsAyarla(acik);
-        else localStorage.setItem("nx_ai_tts", acik ? "1" : "0");
-        durumYaz("AI sesli anlatım: " + (acik ? "Açık" : "Kapalı"));
-      });
-      var otoCiz = btnGrubuBagla("grpMaestroOto", "lblMaestroOto", curOto, function (nv) {
-        var acik = nv === "1";
-        if (typeof bar.otoYorumAyarla === "function") bar.otoYorumAyarla(acik);
-        else localStorage.setItem("nx_ai_oto_yorum", acik ? "1" : "0");
-        durumYaz("Otomatik ekran yorumu: " + (acik ? "Açık" : "Kapalı"));
-      });
+      var btnTtsTgl = document.getElementById("btnMaestroTtsToggle");
+      var btnOtoTgl = document.getElementById("btnMaestroOtoToggle");
+      var lblHizli = document.getElementById("lblMaestroHizli");
+      function hizliOzetiCiz() {
+        if (!lblHizli) return;
+        var a = [];
+        if (btnTtsTgl && btnTtsTgl.classList.contains("is-active")) a.push("Ses");
+        if (btnOtoTgl && btnOtoTgl.classList.contains("is-active")) a.push("Oto");
+        lblHizli.textContent = a.length ? (a.join(" · ") + " Açık") : "Tümü Kapalı";
+      }
+      function ttsCiz(nv) {
+        var acik = String(nv) === "1";
+        if (btnTtsTgl) {
+          btnTtsTgl.classList.toggle("is-active", acik);
+          btnTtsTgl.setAttribute("aria-pressed", acik ? "true" : "false");
+        }
+        hizliOzetiCiz();
+      }
+      function otoCiz(nv) {
+        var acik = String(nv) === "1";
+        if (btnOtoTgl) {
+          btnOtoTgl.classList.toggle("is-active", acik);
+          btnOtoTgl.setAttribute("aria-pressed", acik ? "true" : "false");
+        }
+        hizliOzetiCiz();
+      }
+      ttsCiz(curTts);
+      otoCiz(curOto);
+      if (btnTtsTgl) {
+        btnTtsTgl.addEventListener("click", function () {
+          var acik = !(typeof bar.ttsAcikMi === "function" ? bar.ttsAcikMi() : (localStorage.getItem("nx_ai_tts") === "1"));
+          if (typeof bar.ttsAyarla === "function") bar.ttsAyarla(acik);
+          else localStorage.setItem("nx_ai_tts", acik ? "1" : "0");
+          ttsCiz(acik ? "1" : "0");
+          durumYaz("AI sesli anlatım: " + (acik ? "Açık" : "Kapalı"));
+        });
+      }
+      if (btnOtoTgl) {
+        btnOtoTgl.addEventListener("click", function () {
+          var acik = !(typeof bar.otoYorumAcikMi === "function" ? bar.otoYorumAcikMi() : (localStorage.getItem("nx_ai_oto_yorum") !== "0"));
+          if (typeof bar.otoYorumAyarla === "function") bar.otoYorumAyarla(acik);
+          else localStorage.setItem("nx_ai_oto_yorum", acik ? "1" : "0");
+          otoCiz(acik ? "1" : "0");
+          durumYaz("Otomatik ekran yorumu: " + (acik ? "Açık" : "Kapalı"));
+        });
+      }
       var uslupCiz = btnGrubuBagla("grpMaestroUslup", "lblMaestroUslup", curUslup, function (nv) {
         if (typeof bar.uslupAyarla === "function") bar.uslupAyarla(nv);
         else localStorage.setItem("nx_ai_uslup", nv);

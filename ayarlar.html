@@ -10,10 +10,10 @@
   <title>Ayarlar · Kasa Defteri</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="static/img/logo_aa.png">
-  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v23">
+  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v28">
   <link rel="stylesheet" href="static/css/kasa_a5.css?v=20261210v23">
   <script src="static/js/nx_tema_tekil.js?v=20261210v24"></script>
-  <script src="static/js/nx_tactile_cihaz.js?v=20261210v27"></script>
+  <script src="static/js/nx_tactile_cihaz.js?v=20261210v28"></script>
   <script src="static/js/nx_dil.js?v=20261210v23"></script>
 </head>
 <body>
@@ -36,34 +36,23 @@
 
   <main id="secAyarlar" class="screen active">
     <div id="kasaAyarSimgeHost" class="nx-ayar-simge-host" style="margin-bottom:10px;"></div>
-    <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:stretch;">
-      <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
-        <div class="nx-ac-ctrl-ust">
-          <span>Görünüm ve Tema</span>
-          <strong data-opt-lbl="1">Aydınlık</strong>
-        </div>
-        <div class="nx-opt-ico-grid" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" role="group" aria-label="Görünüm ve Tema">
-          <button type="button" class="nx-opt-ico-btn is-active" data-value="light" data-tema-deger="light" data-label="Aydınlık" data-selected="1" aria-pressed="true" title="Aydınlık">
+    <div class="nx-ac-ctrl-kutu" style="margin-bottom:8px;">
+      <div class="nx-opt-ico-grid" role="group" aria-label="Hızlı Ayar İkonları">
+        <span class="nx-opt-ico-inline" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1">
+          <button type="button" class="nx-opt-ico-btn is-active" data-value="light" data-tema-deger="light" data-label="Aydınlık" data-selected="1" aria-pressed="true" title="Aydınlık Tema">
             <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4"/></svg></span>
             <span>Aydınlık</span>
           </button>
-          <button type="button" class="nx-opt-ico-btn" data-value="dark" data-tema-deger="dark" data-label="Karanlık" aria-pressed="false" title="Karanlık">
+          <button type="button" class="nx-opt-ico-btn" data-value="dark" data-tema-deger="dark" data-label="Karanlık" aria-pressed="false" title="Karanlık Tema">
             <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
             <span>Karanlık</span>
           </button>
-          <button type="button" class="nx-opt-ico-btn" data-value="renkli" data-tema-deger="renkli" data-label="Renkli" aria-pressed="false" title="Renkli">
+          <button type="button" class="nx-opt-ico-btn" data-value="renkli" data-tema-deger="renkli" data-label="Renkli" aria-pressed="false" title="Renkli Tema">
             <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/><path d="M12 12l-6.4 6.4"/></svg></span>
             <span>Renkli</span>
           </button>
-        </div>
-      </div>
-
-      <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
-        <div class="nx-ac-ctrl-ust">
-          <span>Konuşan Çizgi</span>
-          <strong data-opt-lbl="1">Osiloskop</strong>
-        </div>
-        <div class="nx-opt-ico-grid" id="kasaOscSec" data-name="nx_osc_stil" data-value="cizgi" data-nx-osc-secici="1" role="group" aria-label="Konuşan Çizgi Görünümü">
+        </span>
+        <span class="nx-opt-ico-inline" id="kasaOscSec" data-name="nx_osc_stil" data-value="cizgi" data-nx-osc-secici="1">
           <button type="button" class="nx-opt-ico-btn is-active" data-value="cizgi" data-label="Osiloskop" data-selected="1" aria-pressed="true" title="Osiloskop Çizgi">
             <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-5 4 10 3-8 2 3h4"/></svg></span>
             <span>Osiloskop</span>
@@ -72,61 +61,33 @@
             <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6"/><path d="M9.5 19v-10"/><path d="M14 19v-14"/><path d="M18.5 19v-8"/></svg></span>
             <span>VU-Metre</span>
           </button>
-        </div>
-      </div>
-
-      <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
-        <div class="nx-ac-ctrl-ust">
-          <span>Tam Ekran Modu</span>
-          <strong data-opt-lbl="1">Kapalı</strong>
-        </div>
-        <div class="nx-opt-ico-grid" id="kasaTeSec" data-nx-tamekran-secici="1" role="group" aria-label="Tam Ekran Modu">
-          <button type="button" class="nx-opt-ico-btn is-active" data-value="0" data-label="Kapalı" aria-pressed="true" title="Kapalı (Bildirimsiz)">
-            <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></span>
-            <span>Kapalı</span>
-          </button>
-          <button type="button" class="nx-opt-ico-btn" data-value="1" data-label="Açık" aria-pressed="false" title="Açık (Manuel)">
-            <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></span>
-            <span>Açık</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
-        <div class="nx-ac-ctrl-ust">
-          <span>SPL VU-Metre</span>
-          <strong data-opt-lbl="1">Kapalı</strong>
-        </div>
-        <div class="nx-opt-ico-grid" id="kasaSplVuSec" data-nx-splvu-secici="1" role="group" aria-label="Site Geneli SPL VU-Metre">
-          <button type="button" class="nx-opt-ico-btn is-active" data-value="0" data-label="Kapalı" aria-pressed="true" title="Ortam SPL Kapalı">
-            <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M22 2L2 22"/></svg></span>
-            <span>Kapalı</span>
-          </button>
-          <button type="button" class="nx-opt-ico-btn" data-value="1" data-label="Açık" aria-pressed="false" title="Tüm Sayfalarda Ortam SPL VU-Metre Açık">
-            <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></span>
-            <span>Açık</span>
-          </button>
-        </div>
+        </span>
+        <button type="button" class="nx-opt-ico-btn" id="btnKasaTamEkranToggle" data-nx-tamekran-toggle="1" aria-pressed="false" title="Tam Ekran Aç / Kapat">
+          <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></span>
+          <span>Tam Ekran</span>
+        </button>
+        <button type="button" class="nx-opt-ico-btn" id="btnKasaSplVuToggle" data-nx-splvu-toggle="1" aria-pressed="false" title="Tüm Sayfalarda Ortam SPL VU-Metre Aç / Kapat">
+          <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></span>
+          <span>SPL VU</span>
+        </button>
+        <button type="button" class="nx-opt-ico-btn is-active" id="kasaTactileToggle" data-nx-tactile-toggle="1" aria-pressed="true" title="Dokunsal Tik Sesi &amp; Titreşim Aç / Kapat">
+          <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span>
+          <span>Tik Sesi</span>
+        </button>
+        <button type="button" class="nx-opt-ico-btn" id="btnKasaTactileTest" title="Tik Sesini Test Et">
+          <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 5 18 12 6 19 6 5"/></svg></span>
+          <span>Tik Test</span>
+        </button>
       </div>
     </div>
 
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;">
-      <strong style="color:var(--gold);font-size:12.5px;">Master Ses Volümü</strong>
-      <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;margin:0;">
-        <input type="range" id="kasaMasterVol" min="0" max="100" step="1" value="80" style="width:170px;">
-        <strong id="kasaMasterVolLbl" style="min-width:36px;text-align:right;">80%</strong>
-      </label>
-    </div>
-
-    <div class="nx-tick-row" style="margin-bottom:10px;">
-      <label class="nx-tick-label" for="kasaTactileChk">
-        <input type="checkbox" id="kasaTactileChk" checked>
-        <span><strong>Fiziksel Cihaz Dokunsal Geri Bildirimi (Tik Sesi &amp; Titreşim)</strong> — Düğme çevirirken ve sürgü kaydırırken tik-tik-tik sesi ve titreşim</span>
-      </label>
-      <button type="button" class="nx-dev-act-btn" id="btnKasaTactileTest" style="flex-shrink:0;" title="Tik Sesini Test Et">
-        <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 5 18 12 6 19 6 5"/></svg></span>
-        <span>Tik Test</span>
-      </button>
+    <div class="nx-ac-ctrl-kutu" style="margin-bottom:8px;">
+      <div class="nx-slider-grid">
+        <label class="nx-slider-item">
+          <span class="nx-slider-head"><span>Master Ses Volümü</span><strong id="kasaMasterVolLbl">80%</strong></span>
+          <input class="nx-slider-range" type="range" id="kasaMasterVol" min="0" max="100" step="1" value="80">
+        </label>
+      </div>
     </div>
 
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
@@ -146,10 +107,10 @@
 <script src="static/js/kasa_core.js?v=20261209v14"></script>
 <script src="static/js/nx_ikon_yonetici.js?v=20261209v14"></script>
 <script src="static/js/nx_simge_secici.js?v=20261210v26"></script>
-<script src="static/js/nx_ust_bar.js?v=20261210v27" defer></script>
+<script src="static/js/nx_ust_bar.js?v=20261210v28" defer></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    if (window.NexTRTactile) window.NexTRTactile.bindSettingsCheckbox("kasaTactileChk", "btnKasaTactileTest");
+    if (window.NexTRTactile && window.NexTRTactile.bindSettingsToggle) window.NexTRTactile.bindSettingsToggle("kasaTactileToggle", "btnKasaTactileTest");
     if (window.NexTRSimgeSecici) {
       window.NexTRSimgeSecici.bagla("kasaAyarSimgeHost", [{
         id: "maestro",

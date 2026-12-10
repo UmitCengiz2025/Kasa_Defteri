@@ -1392,3 +1392,44 @@ html[data-motion="reduced"] *::after {
   height: 25px;
   stroke-width: 1.6;
 }
+
+/* Kompakt Tek İkon Alanı ve Tam Genişlikli Ayar Sürgüleri */
+.nx-opt-ico-inline {
+  display: contents;
+}
+
+.nx-slider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 16px;
+}
+
+.nx-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nx-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--nx-text-2);
+}
+
+.nx-slider-head strong {
+  color: var(--nx-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-slider-range {
+  width: 100%;
+  margin: 0;
+  height: 22px;
+  accent-color: var(--nx-accent);
+  cursor: pointer;
+}

@@ -336,6 +336,36 @@
     }
   }
 
+  function bindSettingsToggle(toggleBtnId, testBtnId) {
+    var tBtn = document.getElementById(toggleBtnId);
+    var testBtn = testBtnId ? document.getElementById(testBtnId) : null;
+    function sync(aktif) {
+      if (!tBtn) return;
+      tBtn.classList.toggle("is-active", Boolean(aktif));
+      tBtn.setAttribute("aria-pressed", aktif ? "true" : "false");
+    }
+    if (tBtn) {
+      sync(okuAyar());
+      tBtn.addEventListener("click", function () {
+        var yeni = !okuAyar();
+        yazAyar(yeni);
+        sync(yeni);
+        if (yeni) tick(1, 1.3);
+      });
+    }
+    if (testBtn) {
+      testBtn.addEventListener("click", function () {
+        if (!okuAyar()) {
+          yazAyar(true);
+          sync(true);
+        }
+        tick(1, 1.2);
+        global.setTimeout(function () { tick(1, 1.2); }, 95);
+        global.setTimeout(function () { tick(-1, 1.2); }, 190);
+      });
+    }
+  }
+
   /* Frekans butonu tarzı ayar seçici ve toggle butonları */
   function initOptionGroups() {
     var groups = document.querySelectorAll("[data-nx-opt-group='1']");
@@ -628,6 +658,7 @@
     vibrate: titresimVer,
     mountKnobSlider: mountKnobSlider,
     bindSettingsCheckbox: bindSettingsCheckbox,
+    bindSettingsToggle: bindSettingsToggle,
     initOptionGroups: initOptionGroups,
     initOrtamSplBar: initOrtamSplBar
   };

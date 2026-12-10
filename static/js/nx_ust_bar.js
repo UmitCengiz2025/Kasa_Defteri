@@ -2827,6 +2827,12 @@
       }
       if (lbl && seciliTxt) lbl.textContent = seciliTxt;
     }
+    var tekler = document.querySelectorAll("[data-nx-tamekran-toggle]");
+    var aktifMi = seciliVal === "1";
+    for (var k = 0; k < tekler.length; k++) {
+      tekler[k].classList.toggle("is-active", aktifMi);
+      tekler[k].setAttribute("aria-pressed", aktifMi ? "true" : "false");
+    }
   }
 
   function tamEkranAyarSecicileriBagla() {
@@ -2852,6 +2858,26 @@
           })(btns[j]);
         }
       })(seciciler[i]);
+    }
+    var tekler = document.querySelectorAll("[data-nx-tamekran-toggle]");
+    for (var t = 0; t < tekler.length; t++) {
+      (function (btn) {
+        if (btn.getAttribute("data-nx-te-tbagli") === "1") return;
+        btn.setAttribute("data-nx-te-tbagli", "1");
+        btn.addEventListener("click", function () {
+          var suAn = "0";
+          try { suAn = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1" ? "1" : "0"; } catch (_) {}
+          var nv = suAn === "1" ? "0" : "1";
+          try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, nv); } catch (_) {}
+          if (nv === "1") tamEkranAc();
+          else tamEkranKapat();
+          tamEkranAyarSecicileriSenkronla();
+          tamEkranButonGuncelle();
+          if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+            try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+          }
+        });
+      })(tekler[t]);
     }
     tamEkranAyarSecicileriSenkronla();
   }
@@ -3142,6 +3168,11 @@
       }
       if (lbl && seciliTxt) lbl.textContent = seciliTxt;
     }
+    var tekler = document.querySelectorAll("[data-nx-splvu-toggle]");
+    for (var k = 0; k < tekler.length; k++) {
+      tekler[k].classList.toggle("is-active", Boolean(acik));
+      tekler[k].setAttribute("aria-pressed", acik ? "true" : "false");
+    }
   }
 
   function splVuAyarla(acik) {
@@ -3175,6 +3206,19 @@
           })(btns[j]);
         }
       })(seciciler[i]);
+    }
+    var tekler = document.querySelectorAll("[data-nx-splvu-toggle]");
+    for (var t = 0; t < tekler.length; t++) {
+      (function (btn) {
+        if (btn.getAttribute("data-nx-splvu-tbagli") === "1") return;
+        btn.setAttribute("data-nx-splvu-tbagli", "1");
+        btn.addEventListener("click", function () {
+          splVuAyarla(!splVuAcikMi());
+          if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+            try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+          }
+        });
+      })(tekler[t]);
     }
     splVuSecicileriSenkronla(splVuAcikMi());
   }
