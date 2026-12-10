@@ -10,10 +10,10 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="static/img/logo_aa.png">
   <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v23">
-  <style>.nx-a5-wrap{padding:10px 14px 16px;} .nx-a5-bar{margin-bottom:8px;padding:6px 0 8px;} .nx-a5-sec{padding:12px 14px;} .nx-a5-sec-head{padding-bottom:6px;margin-bottom:8px;} .nx-a5-footer{margin-top:8px;padding-top:6px;}</style>
+  <style>.nx-a5-wrap{padding:10px 14px 16px;} .nx-a5-bar{margin-bottom:8px;padding:6px 0 8px;} .nx-a5-sec{padding:12px 14px;} .nx-a5-sec-head{padding-bottom:6px;margin-bottom:8px;} .nx-a5-footer{margin-top:8px;padding-top:6px;} .nx-api-row{display:flex;align-items:center;gap:6px;} .nx-api-eye{width:34px;height:34px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--nx-border-strong);border-radius:6px;background:var(--nx-surface);color:var(--nx-muted);cursor:pointer;} .nx-api-eye svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;} .nx-dev-act-btn.is-active .nx-dev-act-box{background:var(--nx-accent);border-color:var(--nx-accent);} .nx-dev-act-btn.is-active .nx-dev-act-box svg{stroke:#ffffff;} .nx-dev-act-btn.is-active{color:var(--nx-text);font-weight:600;}</style>
   <script src="static/js/nx_tema_tekil.js?v=20261210v24"></script>
   <script src="static/js/nx_ikon_yonetici.js?v=20261209v14"></script>
-  <script src="static/js/nx_ust_bar.js?v=20261210v24" defer></script>
+  <script src="static/js/nx_ust_bar.js?v=20261210v25" defer></script>
 </head>
 <body>
   <main class="nx-a5-wrap">
@@ -138,19 +138,109 @@
 
         <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
           <div class="nx-ac-ctrl-ust">
+            <span>Kim Konuşuyor?</span>
+            <strong id="lblMaestroKim">Otomatik</strong>
+          </div>
+          <div class="nx-opt-ico-grid" id="grpMaestroKim" role="group" aria-label="Kim Konuşuyor">
+            <button type="button" class="nx-opt-ico-btn is-active" data-val="oto" data-label="Otomatik" aria-pressed="true" title="Otomatik Profil">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 1c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.6"/></svg></span>
+              <span>Otomatik</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="emel" data-label="Emel · Kadın" aria-pressed="false" title="Emel (Kadın Klinik Ses)">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M7 20v-1a5 5 0 0 1 10 0v1"/><path d="M15.5 6.5a4 4 0 0 1 1.5 5"/></svg></span>
+              <span>Emel</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="ahmet" data-label="Ahmet · Erkek" aria-pressed="false" title="Ahmet (Erkek Teknik Ses)">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M9 15l3 2 3-2"/></svg></span>
+              <span>Ahmet</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="abla" data-label="Abla · Rehber" aria-pressed="false" title="Abla (Sıcak Rehber)">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M6 20a6 6 0 0 1 12 0"/><path d="M18.5 5.5a2.5 2.5 0 0 1 0 3.5"/></svg></span>
+              <span>Abla</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="akademi" data-label="Akademi · Resmi" aria-pressed="false" title="Akademi (Resmi Ses)">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L3 8.5l9 4.5 9-4.5-9-4.5z"/><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11"/></svg></span>
+              <span>Akademi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
+          <div class="nx-ac-ctrl-ust">
             <span>Ses Motoru</span>
             <strong id="lblMaestroKaynak">Otomatik</strong>
           </div>
           <div class="nx-opt-ico-grid" id="grpMaestroKaynak" role="group" aria-label="Ses Motoru Kaynağı">
-            <button type="button" class="nx-opt-ico-btn is-active" data-val="oto" data-label="Otomatik" aria-pressed="true" title="Otomatik (Doğal)">
+            <button type="button" class="nx-opt-ico-btn is-active" data-val="oto" data-label="Otomatik" aria-pressed="true" title="Otomatik (Anahtar Varsa Bulut / Yerel)">
               <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><circle cx="19" cy="5" r="2"/></svg></span>
               <span>Otomatik</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="openai" data-label="OpenAI" aria-pressed="false" title="OpenAI TTS">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 10.5l3.5-2 3.5 2v4L12 16.5l-3.5-2z"/></svg></span>
+              <span>OpenAI</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="elevenlabs" data-label="ElevenLabs" aria-pressed="false" title="ElevenLabs TTS">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14"/><path d="M15 5v14"/></svg></span>
+              <span>ElevenLabs</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="gemini" data-label="Gemini" aria-pressed="false" title="Google Gemini TTS">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span>
+              <span>Gemini</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-val="azure" data-label="Azure" aria-pressed="false" title="Azure Speech">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.7 8.5 4.2 4.2 0 0 0 6.5 18z"/></svg></span>
+              <span>Azure</span>
             </button>
             <button type="button" class="nx-opt-ico-btn" data-val="yerel" data-label="Yerel" aria-pressed="false" title="Tarayıcı Yerel">
               <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg></span>
               <span>Yerel</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <div class="nx-ac-ctrl-kutu" style="margin-bottom:8px;">
+        <div class="nx-ac-ctrl-ust">
+          <span>Kullanıcı API Anahtarları (Yalnızca Bu Tarayıcıda)</span>
+          <strong id="lblApiDurum">0 anahtar</strong>
+        </div>
+        <div class="nx-a5-form-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:0;">
+          <label class="nx-a5-field" style="gap:3px;">
+            <span class="nx-a5-label">OpenAI API Anahtarı</span>
+            <span class="nx-api-row">
+              <input class="nx-a5-input" type="password" id="inpKeyOpenai" autocomplete="off" spellcheck="false" placeholder="OpenAI anahtarınız (yerel)">
+              <button type="button" class="nx-api-eye" data-hedef="inpKeyOpenai" title="Göster / Gizle" aria-label="Göster veya gizle"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+            </span>
+          </label>
+          <label class="nx-a5-field" style="gap:3px;">
+            <span class="nx-a5-label">ElevenLabs API Anahtarı</span>
+            <span class="nx-api-row">
+              <input class="nx-a5-input" type="password" id="inpKeyEleven" autocomplete="off" spellcheck="false" placeholder="ElevenLabs anahtarınız">
+              <button type="button" class="nx-api-eye" data-hedef="inpKeyEleven" title="Göster / Gizle" aria-label="Göster veya gizle"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+            </span>
+          </label>
+          <label class="nx-a5-field" style="gap:3px;">
+            <span class="nx-a5-label">ElevenLabs Ses ID (İsteğe Bağlı)</span>
+            <input class="nx-a5-input" type="text" id="inpElevenVoice" autocomplete="off" spellcheck="false" placeholder="Varsayılan profil sesi">
+          </label>
+          <label class="nx-a5-field" style="gap:3px;">
+            <span class="nx-a5-label">Google Gemini API Anahtarı</span>
+            <span class="nx-api-row">
+              <input class="nx-a5-input" type="password" id="inpKeyGemini" autocomplete="off" spellcheck="false" placeholder="Google Gemini anahtarınız">
+              <button type="button" class="nx-api-eye" data-hedef="inpKeyGemini" title="Göster / Gizle" aria-label="Göster veya gizle"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+            </span>
+          </label>
+          <label class="nx-a5-field" style="gap:3px;">
+            <span class="nx-a5-label">Azure Speech Anahtarı</span>
+            <span class="nx-api-row">
+              <input class="nx-a5-input" type="password" id="inpKeyAzure" autocomplete="off" spellcheck="false" placeholder="Azure Speech anahtarınız">
+              <button type="button" class="nx-api-eye" data-hedef="inpKeyAzure" title="Göster / Gizle" aria-label="Göster veya gizle"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+            </span>
+          </label>
+          <label class="nx-a5-field" style="gap:3px;">
+            <span class="nx-a5-label">Azure Bölge</span>
+            <input class="nx-a5-input" type="text" id="inpAzureRegion" autocomplete="off" spellcheck="false" placeholder="westeurope">
+          </label>
         </div>
       </div>
 
@@ -175,6 +265,14 @@
         <button type="button" class="nx-dev-act-btn is-primary" id="btnMaestroTest" title="Sesi Test Et">
           <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 5 18 12 6 19 6 5"/></svg></span>
           <span>Test</span>
+        </button>
+        <button type="button" class="nx-dev-act-btn" id="btnCikisDinle" title="PC Sekme / Sistem Sesi Çıkışını VU-Metreye Bağla">
+          <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="12" width="4" height="7" rx="1.5"/><rect x="17" y="12" width="4" height="7" rx="1.5"/></svg></span>
+          <span>Çıkış Dinle</span>
+        </button>
+        <button type="button" class="nx-dev-act-btn" id="btnApiTemizle" title="Kayıtlı API Anahtarlarını Sil">
+          <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
+          <span>Anahtar Sil</span>
         </button>
         <a class="nx-dev-act-btn" href="ayarlar.html" title="Genel Ayarlar">
           <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10 2.1-2.1"/></svg></span>
@@ -242,6 +340,7 @@
       }
 
       var curRol = (typeof bar.rolOku === "function") ? bar.rolOku() : (localStorage.getItem("nx_maestro_rol") || "odyolog");
+      var curKim = (typeof bar.kimOku === "function") ? bar.kimOku() : (localStorage.getItem("nx_ai_kim") || "oto");
       var curTts = (typeof bar.ttsAcikMi === "function") ? (bar.ttsAcikMi() ? "1" : "0") : (localStorage.getItem("nx_ai_tts") === "1" ? "1" : "0");
       var curOto = (typeof bar.otoYorumAcikMi === "function") ? (bar.otoYorumAcikMi() ? "1" : "0") : (localStorage.getItem("nx_ai_oto_yorum") === "0" ? "0" : "1");
       var curUslup = (typeof bar.uslupOku === "function") ? bar.uslupOku() : (localStorage.getItem("nx_ai_uslup") || "rehber");
@@ -251,6 +350,11 @@
         if (typeof bar.rolAyarla === "function") bar.rolAyarla(nv);
         else localStorage.setItem("nx_maestro_rol", nv);
         durumYaz("Maestro rolü güncellendi: " + nv);
+      });
+      var kimCiz = btnGrubuBagla("grpMaestroKim", "lblMaestroKim", curKim, function (nv) {
+        if (typeof bar.kimAyarla === "function") bar.kimAyarla(nv);
+        else localStorage.setItem("nx_ai_kim", nv);
+        durumYaz("Konuşmacı profili güncellendi: " + nv);
       });
       var ttsCiz = btnGrubuBagla("grpMaestroTts", "lblMaestroTts", curTts, function (nv) {
         var acik = nv === "1";
@@ -269,11 +373,138 @@
         else localStorage.setItem("nx_ai_uslup", nv);
         durumYaz("Anlatım üslubu kaydedildi: " + nv);
       });
+      var KAYNAK_AD = { oto: "Otomatik", openai: "OpenAI", elevenlabs: "ElevenLabs", gemini: "Gemini", azure: "Azure", yerel: "Tarayıcı Yerel" };
       var kaynakCiz = btnGrubuBagla("grpMaestroKaynak", "lblMaestroKaynak", curKaynak, function (nv) {
         if (typeof bar.sesKaynakAyarla === "function") bar.sesKaynakAyarla(nv);
         else localStorage.setItem("nx_ai_ses_kaynak", nv);
-        durumYaz("Ses motoru kaynağı: " + (nv === "yerel" ? "Tarayıcı Yerel" : "Otomatik (Doğal)"));
+        durumYaz("Ses motoru kaynağı: " + (KAYNAK_AD[nv] || nv));
       });
+
+      var inpOpenai = document.getElementById("inpKeyOpenai");
+      var inpEleven = document.getElementById("inpKeyEleven");
+      var inpElevenV = document.getElementById("inpElevenVoice");
+      var inpGemini = document.getElementById("inpKeyGemini");
+      var inpAzure = document.getElementById("inpKeyAzure");
+      var inpRegion = document.getElementById("inpAzureRegion");
+      var lblApiDurum = document.getElementById("lblApiDurum");
+
+      function apiKeysOkuYerel() {
+        if (typeof bar.apiAnahtarlariOku === "function") return bar.apiAnahtarlariOku();
+        var bos = { openaiKey: "", elevenlabsKey: "", elevenlabsVoiceId: "", geminiKey: "", azureKey: "", azureRegion: "westeurope" };
+        try {
+          var p = JSON.parse(localStorage.getItem("nx_ai_api_keys") || "{}");
+          if (p && typeof p === "object") {
+            bos.openaiKey = String(p.openaiKey || "").trim();
+            bos.elevenlabsKey = String(p.elevenlabsKey || "").trim();
+            bos.elevenlabsVoiceId = String(p.elevenlabsVoiceId || "").trim();
+            bos.geminiKey = String(p.geminiKey || "").trim();
+            bos.azureKey = String(p.azureKey || "").trim();
+            bos.azureRegion = String(p.azureRegion || "westeurope").trim() || "westeurope";
+          }
+        } catch (_) {}
+        return bos;
+      }
+
+      function apiDurumGuncelle(k) {
+        var say = 0;
+        if (k.openaiKey) say++;
+        if (k.elevenlabsKey) say++;
+        if (k.geminiKey) say++;
+        if (k.azureKey) say++;
+        if (lblApiDurum) lblApiDurum.textContent = say > 0 ? (say + " anahtar hazır · Yerel") : "0 anahtar";
+      }
+
+      function apiAlanlariCiz(k) {
+        if (inpOpenai) inpOpenai.value = k.openaiKey || "";
+        if (inpEleven) inpEleven.value = k.elevenlabsKey || "";
+        if (inpElevenV) inpElevenV.value = k.elevenlabsVoiceId || "";
+        if (inpGemini) inpGemini.value = k.geminiKey || "";
+        if (inpAzure) inpAzure.value = k.azureKey || "";
+        if (inpRegion) inpRegion.value = k.azureRegion || "westeurope";
+        apiDurumGuncelle(k);
+      }
+
+      function apiAlanlariKaydet() {
+        var parca = {
+          openaiKey: inpOpenai ? inpOpenai.value : "",
+          elevenlabsKey: inpEleven ? inpEleven.value : "",
+          elevenlabsVoiceId: inpElevenV ? inpElevenV.value : "",
+          geminiKey: inpGemini ? inpGemini.value : "",
+          azureKey: inpAzure ? inpAzure.value : "",
+          azureRegion: inpRegion ? (inpRegion.value || "westeurope") : "westeurope"
+        };
+        var kayit = (typeof bar.apiAnahtarlariKaydet === "function") ? bar.apiAnahtarlariKaydet(parca) : parca;
+        if (typeof bar.apiAnahtarlariKaydet !== "function") {
+          try { localStorage.setItem("nx_ai_api_keys", JSON.stringify(parca)); } catch (_) {}
+        }
+        apiDurumGuncelle(kayit);
+      }
+
+      apiAlanlariCiz(apiKeysOkuYerel());
+      [inpOpenai, inpEleven, inpElevenV, inpGemini, inpAzure, inpRegion].forEach(function (inp) {
+        if (inp) inp.addEventListener("input", apiAlanlariKaydet);
+      });
+
+      var eyeBtns = document.querySelectorAll(".nx-api-eye[data-hedef]");
+      for (var ei = 0; ei < eyeBtns.length; ei++) {
+        (function (eb) {
+          eb.addEventListener("click", function () {
+            var targetInp = document.getElementById(eb.getAttribute("data-hedef"));
+            if (!targetInp) return;
+            targetInp.type = targetInp.type === "password" ? "text" : "password";
+          });
+        })(eyeBtns[ei]);
+      }
+
+      var btnCikis = document.getElementById("btnCikisDinle");
+      function cikisBtnGuncelle() {
+        if (!btnCikis) return;
+        var acik = (typeof bar.cikisDinleDurum === "function") && bar.cikisDinleDurum();
+        btnCikis.classList.toggle("is-active", acik);
+        var lblSp = btnCikis.querySelector("span:last-child");
+        if (lblSp) lblSp.textContent = acik ? "Dinliyor" : "Çıkış Dinle";
+      }
+      if (btnCikis) {
+        cikisBtnGuncelle();
+        window.addEventListener("nx-cikis-dinle-degisti", cikisBtnGuncelle);
+        btnCikis.addEventListener("click", function () {
+          if (typeof bar.cikisDinleDurum === "function" && bar.cikisDinleDurum()) {
+            bar.cikisDinleDurdur();
+            durumYaz("PC çıkış sesi dinleme durduruldu.");
+            return;
+          }
+          if (typeof bar.cikisDinleBaslat !== "function") {
+            durumYaz("Çıkış sesi dinleme özelliği bulunamadı.");
+            return;
+          }
+          bar.cikisDinleBaslat().then(function (res) {
+            cikisBtnGuncelle();
+            if (res && res.ok) {
+              durumYaz("PC sekme/sistem ses çıkışı VU-metreye bağlandı.");
+            } else if (res && res.neden === "mobil_kisit") {
+              durumYaz("Mobil ve tablet tarayıcıları güvenlik gereği sistem ses çıkışını dinlemeye izin vermez; BYOK API veya dahili WebAudio sesleri VU-metreyi doğrudan sürer.");
+            } else if (res && res.neden === "ses_secilmedi") {
+              durumYaz("Sekme paylaşımında 'Ses paylaş' kutusu işaretlenmedi.");
+            } else {
+              durumYaz("Ses çıkışı paylaşım izni verilmedi.");
+            }
+          });
+        });
+      }
+
+      var btnTemizle = document.getElementById("btnApiTemizle");
+      if (btnTemizle) {
+        btnTemizle.addEventListener("click", function () {
+          var bos = (typeof bar.apiAnahtarlariTemizle === "function")
+            ? bar.apiAnahtarlariTemizle()
+            : { openaiKey: "", elevenlabsKey: "", elevenlabsVoiceId: "", geminiKey: "", azureKey: "", azureRegion: "westeurope" };
+          if (typeof bar.apiAnahtarlariTemizle !== "function") {
+            try { localStorage.removeItem("nx_ai_api_keys"); } catch (_) {}
+          }
+          apiAlanlariCiz(bos);
+          durumYaz("Tarayıcıdaki API anahtarları temizlendi.");
+        });
+      }
 
       var rngHiz = document.getElementById("rngTtsHiz");
       var rngTtsV = document.getElementById("rngTtsVol");
@@ -322,6 +553,7 @@
 
       document.getElementById("btnMaestroSifirla").addEventListener("click", function () {
         if (typeof bar.rolAyarla === "function") bar.rolAyarla("odyolog");
+        if (typeof bar.kimAyarla === "function") bar.kimAyarla("oto");
         if (typeof bar.ttsAyarla === "function") bar.ttsAyarla(false);
         if (typeof bar.otoYorumAyarla === "function") bar.otoYorumAyarla(true);
         if (typeof bar.uslupAyarla === "function") bar.uslupAyarla("rehber");
@@ -330,6 +562,7 @@
         var varsayilanSes = { masterVolum: 80, kalibOfsetDb: 0, splLimitDb: 95, ttsHiz: 1.0, ttsVolum: 100 };
         sesAyarKaydetYerel(varsayilanSes);
         rolCiz("odyolog");
+        kimCiz("oto");
         ttsCiz("0");
         otoCiz("1");
         uslupCiz("rehber");

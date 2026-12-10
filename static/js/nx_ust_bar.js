@@ -7,6 +7,8 @@
   var USLUP_ANAHTAR = "nx_ai_uslup";
   var SES_KAYNAK_ANAHTAR = "nx_ai_ses_kaynak";
   var ROL_ANAHTAR = "nx_maestro_rol";
+  var KIM_ANAHTAR = "nx_ai_kim";
+  var API_KEYS_ANAHTAR = "nx_ai_api_keys";
   var OSC_STIL_ANAHTAR = "nx_osc_stil";
   var DIL_ANAHTAR = "nx_dil";
   var SUD_DIL_ANAHTAR = "sudeloji_lang";
@@ -70,6 +72,15 @@
     "Çıkış": "Exit",
     "Sıfırla": "Reset",
     "Test": "Test",
+    "Kim Konuşuyor": "Who Speaks",
+    "Konuşmacı Profili": "Voice Profile",
+    "API Anahtarları": "API Keys",
+    "Kullanıcı API Anahtarları (Yalnızca Bu Tarayıcıda)": "User API Keys (Browser Only)",
+    "Anahtar Sil": "Clear Keys",
+    "Çıkış Dinle": "Listen Output",
+    "Dinliyor": "Listening",
+    "Otomatik": "Automatic",
+    "Yerel": "Local",
     "Tik Test": "Tick Test",
     "Portal Ayarları, Lokal Adres & Google Drive": "Portal Settings, Local URL & Google Drive",
     "Ayarlar, Tema & Dokunsal Kontrol": "Settings, Theme & Tactile Engine",
@@ -101,6 +112,14 @@
     { id: "ogrenci", ad: "Öğrenci", ipucu: "Adım adım eğitim, OSCE rehberi ve neden-sonuç anlatımı." },
     { id: "danisan", ad: "Danışan", ipucu: "Sade, anlaşılır bilgilendirme ve adım adım yönlendirme." }
   ];
+  var KIM_PROFILLER = [
+    { id: "oto", ad: "Otomatik", cinsiyet: "oto", yerel: "auto", openai: "nova", gemini: "Kore", elevenlabs: "21m00Tcm4TlvDq8ikWAM", azureEn: "en-US-JennyNeural", azureTr: "tr-TR-EmelNeural" },
+    { id: "emel", ad: "Emel · Kadın", cinsiyet: "kadin", yerel: "emel_klinik", openai: "nova", gemini: "Kore", elevenlabs: "EXAVITQu4vr4xnSDxMaL", azureEn: "en-US-JennyNeural", azureTr: "tr-TR-EmelNeural" },
+    { id: "ahmet", ad: "Ahmet · Erkek", cinsiyet: "erkek", yerel: "ahmet_teknik", openai: "onyx", gemini: "Charon", elevenlabs: "TxGEqnHWrfWFTfGW9XjX", azureEn: "en-US-GuyNeural", azureTr: "tr-TR-AhmetNeural" },
+    { id: "abla", ad: "Abla · Rehber", cinsiyet: "kadin", yerel: "cocuk_abla", openai: "shimmer", gemini: "Aoede", elevenlabs: "MF3mGyEYCl7XYWbV9V6O", azureEn: "en-US-AriaNeural", azureTr: "tr-TR-EmelNeural" },
+    { id: "akademi", ad: "Akademi · Resmi", cinsiyet: "erkek", yerel: "akademik_resmi", openai: "alloy", gemini: "Puck", elevenlabs: "ErXwobaYiN019PkySvjV", azureEn: "en-US-DavisNeural", azureTr: "tr-TR-AhmetNeural" }
+  ];
+  var GECERLI_KAYNAKLAR = ["oto", "openai", "elevenlabs", "gemini", "azure", "yerel"];
 
   var KONUSMA_TANIMA = global.SpeechRecognition || global.webkitSpeechRecognition || null;
   var aktifTanima = null;
@@ -108,6 +127,9 @@
   var hariciAnalyser = null;
   var mikAnalyser = null;
   var mikStream = null;
+  var cikisAnalyser = null;
+  var cikisStream = null;
+  var cikisSource = null;
   var barAudioCtx = null;
   var barTtsAnalyser = null;
   var aktifTtsKaynak = null;
@@ -262,16 +284,84 @@
 
   function sesKaynakOku() {
     try {
-      return global.localStorage.getItem(SES_KAYNAK_ANAHTAR) === "yerel" ? "yerel" : "oto";
+      var k = String(cerezOku(SES_KAYNAK_ANAHTAR) || global.localStorage.getItem(SES_KAYNAK_ANAHTAR) || "oto").toLowerCase();
+      return GECERLI_KAYNAKLAR.indexOf(k) !== -1 ? k : "oto";
     } catch (_) {
       return "oto";
     }
   }
 
   function sesKaynakAyarla(k) {
-    var val = k === "yerel" ? "yerel" : "oto";
+    var ham = String(k || "oto").toLowerCase();
+    var val = GECERLI_KAYNAKLAR.indexOf(ham) !== -1 ? ham : "oto";
     try { global.localStorage.setItem(SES_KAYNAK_ANAHTAR, val); } catch (_) {}
+    cerezYaz(SES_KAYNAK_ANAHTAR, val);
     return val;
+  }
+
+  function kimBilgisi(id) {
+    var aranan = String(id || "oto").toLowerCase();
+    for (var i = 0; i < KIM_PROFILLER.length; i++) {
+      if (KIM_PROFILLER[i].id === aranan) return KIM_PROFILLER[i];
+    }
+    return KIM_PROFILLER[0];
+  }
+
+  function kimOku() {
+    try {
+      var k = cerezOku(KIM_ANAHTAR) || global.localStorage.getItem(KIM_ANAHTAR);
+      if (k) return kimBilgisi(k).id;
+    } catch (_) {}
+    return "oto";
+  }
+
+  function kimAyarla(id) {
+    var kp = kimBilgisi(id);
+    try { global.localStorage.setItem(KIM_ANAHTAR, kp.id); } catch (_) {}
+    cerezYaz(KIM_ANAHTAR, kp.id);
+    return kp.id;
+  }
+
+  function apiAnahtarlariOku() {
+    var bos = { openaiKey: "", elevenlabsKey: "", elevenlabsVoiceId: "", geminiKey: "", azureKey: "", azureRegion: "westeurope" };
+    try {
+      var ham = global.localStorage.getItem(API_KEYS_ANAHTAR);
+      if (!ham) return bos;
+      var p = JSON.parse(ham);
+      if (!p || typeof p !== "object") return bos;
+      return {
+        openaiKey: String(p.openaiKey || "").trim(),
+        elevenlabsKey: String(p.elevenlabsKey || "").trim(),
+        elevenlabsVoiceId: String(p.elevenlabsVoiceId || "").trim(),
+        geminiKey: String(p.geminiKey || "").trim(),
+        azureKey: String(p.azureKey || "").trim(),
+        azureRegion: String(p.azureRegion || "westeurope").trim() || "westeurope"
+      };
+    } catch (_) {
+      return bos;
+    }
+  }
+
+  function apiAnahtarlariKaydet(parca) {
+    var mevcut = apiAnahtarlariOku();
+    if (parca && typeof parca === "object") {
+      if (parca.openaiKey !== undefined) mevcut.openaiKey = String(parca.openaiKey || "").trim();
+      if (parca.elevenlabsKey !== undefined) mevcut.elevenlabsKey = String(parca.elevenlabsKey || "").trim();
+      if (parca.elevenlabsVoiceId !== undefined) mevcut.elevenlabsVoiceId = String(parca.elevenlabsVoiceId || "").trim();
+      if (parca.geminiKey !== undefined) mevcut.geminiKey = String(parca.geminiKey || "").trim();
+      if (parca.azureKey !== undefined) mevcut.azureKey = String(parca.azureKey || "").trim();
+      if (parca.azureRegion !== undefined) mevcut.azureRegion = String(parca.azureRegion || "").trim() || "westeurope";
+    }
+    try {
+      /* Güvenlik: Kullanıcı API anahtarları yalnızca yerel tarayıcı localStorage içinde tutulur, asla çereze yazılmaz */
+      global.localStorage.setItem(API_KEYS_ANAHTAR, JSON.stringify(mevcut));
+    } catch (_) {}
+    return mevcut;
+  }
+
+  function apiAnahtarlariTemizle() {
+    try { global.localStorage.removeItem(API_KEYS_ANAHTAR); } catch (_) {}
+    return apiAnahtarlariOku();
   }
 
   function dilBcp47Bul(kod) {
@@ -285,21 +375,33 @@
     if (!sesler.length) return null;
     var bcp = String(dilBcp47Bul(hedefDil)).toLowerCase();
     var base = bcp.split("-")[0];
+    var kim = kimBilgisi(kimOku());
+    var kadinRe = /emel|yelda|filiz|aria|jenny|katja|denise|samantha|victoria|female|woman|kadin/i;
+    var erkekRe = /ahmet|tolga|cem|guy|daniel|alex|stefan|male|man|erkek/i;
+    var cinsRe = kim.cinsiyet === "erkek" ? erkekRe : (kim.cinsiyet === "kadin" ? kadinRe : null);
+    var tamCins = null;
     var tam = null;
+    var tabanCins = null;
     var taban = null;
     for (var i = 0; i < sesler.length; i++) {
       var s = sesler[i];
+      var ad = String(s.name || "");
       var l = String(s.lang || "").toLowerCase().replace("_", "-");
-      var dogal = /emel|tolga|aria|guy|katja|denise|jenny|google|natural|online|microsoft/i.test(s.name || "");
+      var dogal = /emel|ahmet|tolga|aria|guy|katja|denise|jenny|google|natural|online|microsoft/i.test(ad);
+      var cinsUygun = cinsRe ? cinsRe.test(ad) : false;
       if (l === bcp) {
-        if (dogal) return s;
+        if (cinsRe && cinsUygun && dogal) return s;
+        if (cinsRe && cinsUygun && !tamCins) tamCins = s;
+        if (dogal && !tam) tam = s;
         if (!tam) tam = s;
       } else if (l === base || l.indexOf(base + "-") === 0) {
+        if (cinsRe && cinsUygun && dogal && !tabanCins) tabanCins = s;
+        if (cinsRe && cinsUygun && !tabanCins) tabanCins = s;
         if (dogal && !taban) taban = s;
         if (!taban) taban = s;
       }
     }
-    return tam || taban || null;
+    return tamCins || tam || tabanCins || taban || null;
   }
 
   function turkceSesBul(hedefDil) {
@@ -885,7 +987,7 @@
       }
     }
 
-    var aiAdaylar = [barTtsAnalyser, mikAnalyser];
+    var aiAdaylar = [barTtsAnalyser, mikAnalyser, cikisAnalyser];
     var aiSecilen = null;
     var aiTepe = 0;
     var aiRms = 0;
@@ -1452,6 +1554,207 @@
     });
   }
 
+  function xmlKacis(metin) {
+    return String(metin || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+
+  function base64ToUint8(b64) {
+    var ham = global.atob(String(b64 || ""));
+    var out = new Uint8Array(ham.length);
+    for (var i = 0; i < ham.length; i++) out[i] = ham.charCodeAt(i);
+    return out;
+  }
+
+  function pcm16ToWavArrayBuffer(pcmBytes, sampleRate) {
+    var sr = Number(sampleRate) || 24000;
+    var dataLen = pcmBytes.byteLength;
+    var wav = new ArrayBuffer(44 + dataLen);
+    var dv = new DataView(wav);
+    function yaziYaz(off, txt) {
+      for (var i = 0; i < txt.length; i++) dv.setUint8(off + i, txt.charCodeAt(i));
+    }
+    yaziYaz(0, "RIFF");
+    dv.setUint32(4, 36 + dataLen, true);
+    yaziYaz(8, "WAVE");
+    yaziYaz(12, "fmt ");
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true);
+    dv.setUint32(28, sr * 2, true);
+    dv.setUint16(32, 2, true);
+    dv.setUint16(34, 16, true);
+    yaziYaz(36, "data");
+    dv.setUint32(40, dataLen, true);
+    new Uint8Array(wav, 44).set(pcmBytes);
+    return wav;
+  }
+
+  function azureTtsSesiSec(aktifDil, profil) {
+    var bcp = dilBcp47Bul(aktifDil);
+    if (bcp === "tr-TR") return profil.azureTr || "tr-TR-EmelNeural";
+    if (bcp === "en-US") return profil.azureEn || "en-US-JennyNeural";
+    var k = dilGecerliKod(aktifDil);
+    var kadin = profil.cinsiyet !== "erkek";
+    var harita = {
+      de: kadin ? "de-DE-KatjaNeural" : "de-DE-ConradNeural",
+      fr: kadin ? "fr-FR-DeniseNeural" : "fr-FR-HenriNeural",
+      es: kadin ? "es-ES-ElviraNeural" : "es-ES-AlvaroNeural",
+      ar: kadin ? "ar-SA-ZariyahNeural" : "ar-SA-HamedNeural",
+      ru: kadin ? "ru-RU-SvetlanaNeural" : "ru-RU-DmitryNeural",
+      "zh-CN": kadin ? "zh-CN-XiaoxiaoNeural" : "zh-CN-YunxiNeural",
+      ja: kadin ? "ja-JP-NanamiNeural" : "ja-JP-KeitaNeural",
+      ko: kadin ? "ko-KR-SunHiNeural" : "ko-KR-InJoonNeural",
+      it: kadin ? "it-IT-ElsaNeural" : "it-IT-DiegoNeural",
+      pt: kadin ? "pt-BR-FranciscaNeural" : "pt-BR-AntonioNeural",
+      nl: kadin ? "nl-NL-ColetteNeural" : "nl-NL-MaartenNeural",
+      pl: kadin ? "pl-PL-ZofiaNeural" : "pl-PL-MarekNeural",
+      az: kadin ? "az-AZ-BanuNeural" : "az-AZ-BabekNeural",
+      fa: kadin ? "fa-IR-DilaraNeural" : "fa-IR-FaridNeural",
+      uk: kadin ? "uk-UA-PolinaNeural" : "uk-UA-OstapNeural",
+      el: kadin ? "el-GR-AthinaNeural" : "el-GR-NestorasNeural",
+      sv: kadin ? "sv-SE-SofieNeural" : "sv-SE-MattiasNeural",
+      hi: kadin ? "hi-IN-SwaraNeural" : "hi-IN-MadhurNeural",
+      id: kadin ? "id-ID-GadisNeural" : "id-ID-ArdiNeural",
+      vi: kadin ? "vi-VN-HoaiMyNeural" : "vi-VN-NamMinhNeural",
+      ro: kadin ? "ro-RO-AlinaNeural" : "ro-RO-EmilNeural",
+      bg: kadin ? "bg-BG-KalinaNeural" : "bg-BG-BorislavNeural",
+      he: kadin ? "he-IL-HilaNeural" : "he-IL-AvriNeural"
+    };
+    return harita[k] || (kadin ? "en-US-JennyNeural" : "en-US-GuyNeural");
+  }
+
+  function bulutTtsCal(saglayici, temiz, o, aktifDil, rate, vol, istekId) {
+    if (typeof global.fetch !== "function" || istekId !== ttsIstekNo) {
+      return Promise.reject(new Error("no_fetch"));
+    }
+    var keys = apiAnahtarlariOku();
+    var profil = kimBilgisi(kimOku());
+
+    if (saglayici === "openai" && keys.openaiKey) {
+      return fetchZamanAsimli("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + keys.openaiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "tts-1",
+          input: temiz,
+          voice: profil.openai || "nova",
+          response_format: "mp3",
+          speed: Math.max(0.5, Math.min(2.0, Number(rate) || 1.0))
+        })
+      }, 12000).then(function (r) {
+        if (!r || !r.ok) throw new Error("openai_tts_http");
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return sesTamponuOynatVeBaraGonder(buf, 1.0, vol, istekId, temiz, o);
+      });
+    }
+
+    if (saglayici === "elevenlabs" && keys.elevenlabsKey) {
+      var voiceId = keys.elevenlabsVoiceId || profil.elevenlabs || "21m00Tcm4TlvDq8ikWAM";
+      return fetchZamanAsimli("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId), {
+        method: "POST",
+        headers: {
+          "xi-api-key": keys.elevenlabsKey,
+          "Accept": "audio/mpeg",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: temiz,
+          model_id: "eleven_multilingual_v2"
+        })
+      }, 12000).then(function (r) {
+        if (!r || !r.ok) throw new Error("elevenlabs_tts_http");
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return sesTamponuOynatVeBaraGonder(buf, rate, vol, istekId, temiz, o);
+      });
+    }
+
+    if (saglayici === "azure" && keys.azureKey) {
+      var region = keys.azureRegion || "westeurope";
+      var bcp = dilBcp47Bul(aktifDil);
+      var azSes = azureTtsSesiSec(aktifDil, profil);
+      var oranYuzde = Math.round(((Number(rate) || 1.0) - 1.0) * 100);
+      var prosodyRate = (oranYuzde >= 0 ? "+" : "") + oranYuzde + "%";
+      var ssml = '<speak version="1.0" xml:lang="' + bcp + '"><voice xml:lang="' + bcp + '" name="' + azSes + '"><prosody rate="' + prosodyRate + '">' + xmlKacis(temiz) + "</prosody></voice></speak>";
+      return fetchZamanAsimli("https://" + encodeURIComponent(region) + ".tts.speech.microsoft.com/cognitiveservices/v1", {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": keys.azureKey,
+          "Content-Type": "application/ssml+xml",
+          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3"
+        },
+        body: ssml
+      }, 12000).then(function (r) {
+        if (!r || !r.ok) throw new Error("azure_tts_http");
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return sesTamponuOynatVeBaraGonder(buf, 1.0, vol, istekId, temiz, o);
+      });
+    }
+
+    if (saglayici === "gemini" && keys.geminiKey) {
+      var gemUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + encodeURIComponent(keys.geminiKey);
+      return fetchZamanAsimli(gemUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: temiz }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: profil.gemini || "Kore"
+                }
+              }
+            }
+          }
+        })
+      }, 15000).then(function (r) {
+        if (!r || !r.ok) throw new Error("gemini_tts_http");
+        return r.json();
+      }).then(function (data) {
+        var parca = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+          ? data.candidates[0].content.parts[0]
+          : null;
+        var inl = parca && parca.inlineData ? parca.inlineData : null;
+        if (!inl || !inl.data) throw new Error("gemini_no_audio");
+        var bytes = base64ToUint8(inl.data);
+        var mime = String(inl.mimeType || "").toLowerCase();
+        var buf;
+        if (mime.indexOf("l16") !== -1 || mime.indexOf("pcm") !== -1) {
+          var srMatch = mime.match(/rate=(\d+)/);
+          var sr = srMatch ? Number(srMatch[1]) : 24000;
+          buf = pcm16ToWavArrayBuffer(bytes, sr);
+        } else {
+          buf = bytes.buffer;
+        }
+        return sesTamponuOynatVeBaraGonder(buf, rate, vol, istekId, temiz, o);
+      });
+    }
+
+    return Promise.reject(new Error("bulut_anahtar_yok"));
+  }
+
+  function tercihBulutSaglayiciBul(aktifKaynak, keys) {
+    if (aktifKaynak === "openai" && keys.openaiKey) return "openai";
+    if (aktifKaynak === "elevenlabs" && keys.elevenlabsKey) return "elevenlabs";
+    if (aktifKaynak === "azure" && keys.azureKey) return "azure";
+    if (aktifKaynak === "gemini" && keys.geminiKey) return "gemini";
+    if (aktifKaynak === "oto") {
+      if (keys.openaiKey) return "openai";
+      if (keys.elevenlabsKey) return "elevenlabs";
+      if (keys.azureKey) return "azure";
+      if (keys.geminiKey) return "gemini";
+    }
+    return "";
+  }
+
   function seslendirHazir(temiz, o, aktifDil, istekId, hamMetin) {
     if (!temiz || istekId !== ttsIstekNo) return false;
     var sesAyar = sesAyarOku();
@@ -1460,12 +1763,20 @@
       ? Math.max(0.1, Math.min(1.0, o.volum))
       : Math.max(0.1, Math.min(1.0, sesAyar.ttsVolum / 100));
 
-    var ttsBase = ttsSunucuAdresi();
-    var an = barTtsAnalyserAl();
-    if (sesKaynakOku() === "yerel") {
+    var aktifKaynak = sesKaynakOku();
+    if (aktifKaynak === "yerel") {
       return tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
     }
-    if (an && barAudioCtx && typeof global.fetch === "function") {
+
+    var ttsBase = ttsSunucuAdresi();
+    var an = barTtsAnalyserAl();
+    var profil = kimBilgisi(kimOku());
+    var yerelProfil = profil.yerel === "auto"
+      ? (aktifDil === "en" ? "emel_klinik" : "cocuk_abla")
+      : profil.yerel;
+
+    function yerelVeyaStatikCal() {
+      if (istekId !== ttsIstekNo) return;
       ttsSunucuHazirMi(ttsBase).then(function (hazir) {
         if (istekId !== ttsIstekNo) return null;
         if (!hazir) {
@@ -1476,7 +1787,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text: temiz,
-            voice_profile: aktifDil === "en" ? "emel_klinik" : "cocuk_abla",
+            voice_profile: yerelProfil,
             lang: aktifDil,
             voice_locale: dilBcp47Bul(aktifDil),
             stage_id: "ust_bar"
@@ -1505,6 +1816,17 @@
           statikPaketTtsCal(hamMetin, temiz, o, aktifDil, rate, vol, istekId, sesAyar);
         });
       });
+    }
+
+    if (an && barAudioCtx && typeof global.fetch === "function") {
+      var bulut = tercihBulutSaglayiciBul(aktifKaynak, apiAnahtarlariOku());
+      if (bulut) {
+        bulutTtsCal(bulut, temiz, o, aktifDil, rate, vol, istekId).catch(function () {
+          yerelVeyaStatikCal();
+        });
+        return true;
+      }
+      yerelVeyaStatikCal();
       return true;
     }
 
@@ -2054,6 +2376,77 @@
       try { mikStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
       mikStream = null;
     }
+  }
+
+  function ekranSesiDestekliMi() {
+    try {
+      var ua = String((global.navigator && global.navigator.userAgent) || "");
+      if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua)) return false;
+      if (global.navigator && global.navigator.maxTouchPoints > 1 && /Macintosh|Mac OS/i.test(ua)) return false;
+      return Boolean(global.navigator && global.navigator.mediaDevices && typeof global.navigator.mediaDevices.getDisplayMedia === "function");
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function cikisDinleDurum() {
+    return Boolean(cikisStream && cikisAnalyser);
+  }
+
+  function cikisDinleDurdur() {
+    if (cikisSource) {
+      try { cikisSource.disconnect(); } catch (_) {}
+      cikisSource = null;
+    }
+    if (cikisAnalyser) {
+      try { cikisAnalyser.disconnect(); } catch (_) {}
+      cikisAnalyser = null;
+    }
+    if (cikisStream) {
+      try { cikisStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+      cikisStream = null;
+    }
+    try { global.dispatchEvent(new CustomEvent("nx-cikis-dinle-degisti", { detail: { aktif: false } })); } catch (_) {}
+    return false;
+  }
+
+  function cikisDinleBaslat() {
+    if (!ekranSesiDestekliMi()) {
+      return Promise.resolve({ ok: false, neden: "mobil_kisit" });
+    }
+    cikisDinleDurdur();
+    return global.navigator.mediaDevices.getDisplayMedia({ audio: true, video: true }).then(function (stream) {
+      var videoIzleri = stream.getVideoTracks ? stream.getVideoTracks() : [];
+      for (var i = 0; i < videoIzleri.length; i++) {
+        try { videoIzleri[i].stop(); } catch (_) {}
+        try { stream.removeTrack(videoIzleri[i]); } catch (_) {}
+      }
+      var sesIzleri = stream.getAudioTracks ? stream.getAudioTracks() : [];
+      if (!sesIzleri.length) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+        return { ok: false, neden: "ses_secilmedi" };
+      }
+      barTtsAnalyserAl();
+      if (!barAudioCtx) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+        return { ok: false, neden: "ctx_yok" };
+      }
+      var sesAkis = new global.MediaStream(sesIzleri);
+      cikisStream = sesAkis;
+      cikisSource = barAudioCtx.createMediaStreamSource(sesAkis);
+      cikisAnalyser = barAudioCtx.createAnalyser();
+      cikisAnalyser.fftSize = 512;
+      cikisAnalyser.smoothingTimeConstant = 0.65;
+      cikisSource.connect(cikisAnalyser);
+      for (var j = 0; j < sesIzleri.length; j++) {
+        sesIzleri[j].onended = function () { cikisDinleDurdur(); };
+      }
+      try { global.dispatchEvent(new CustomEvent("nx-cikis-dinle-degisti", { detail: { aktif: true } })); } catch (_) {}
+      return { ok: true };
+    }).catch(function () {
+      cikisDinleDurdur();
+      return { ok: false, neden: "izin_reddedildi" };
+    });
   }
 
   function mikrofonTetikle() {
@@ -2625,7 +3018,16 @@
     uslupOku: uslupOku,
     uslupAyarla: uslupAyarla,
     sesKaynakOku: sesKaynakOku,
-    sesKaynakAyarla: sesKaynakAyarla
+    sesKaynakAyarla: sesKaynakAyarla,
+    kimOku: kimOku,
+    kimAyarla: kimAyarla,
+    apiAnahtarlariOku: apiAnahtarlariOku,
+    apiAnahtarlariKaydet: apiAnahtarlariKaydet,
+    apiAnahtarlariTemizle: apiAnahtarlariTemizle,
+    ekranSesiDestekliMi: ekranSesiDestekliMi,
+    cikisDinleBaslat: cikisDinleBaslat,
+    cikisDinleDurdur: cikisDinleDurdur,
+    cikisDinleDurum: cikisDinleDurum
   };
 
   global.NexTRDil = {
