@@ -1322,3 +1322,34 @@ a:hover {
   border: 2px solid var(--nx-accent);
   background: var(--nx-accent-soft);
 }
+
+/* Site Geneli Yüksek Kontrast ve Hareket Azaltma */
+html[data-contrast="high"] {
+  --nx-border: #64748b;
+  --nx-border-strong: #1e293b;
+  --nx-muted: #334155;
+}
+
+html[data-contrast="high"][data-theme="dark"] {
+  --nx-border: #64748b;
+  --nx-border-strong: #e2e8f0;
+  --nx-text: #ffffff;
+  --nx-muted: #cbd5e1;
+}
+
+html[data-contrast="high"] .nx-a5-sec,
+html[data-contrast="high"] .nx-ac-ctrl-kutu,
+html[data-contrast="high"] .nx-ico-tile-box,
+html[data-contrast="high"] .nx-opt-ico-box,
+html[data-contrast="high"] .nx-dev-act-box,
+html[data-contrast="high"] .nx-a5-input {
+  border-width: 1.5px;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

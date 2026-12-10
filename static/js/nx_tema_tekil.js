@@ -127,8 +127,66 @@
     secicileriSenkronla(aktif);
   }
 
+  function gorselOku() {
+    var fontOlcek = 100;
+    var yuksekKontrast = false;
+    var hareketNormal = true;
+    try {
+      var rf = global.localStorage.getItem("nx_gorsel_font_olcek");
+      if (rf == null || rf === "") rf = global.localStorage.getItem("sudeloji_font_scale_v1");
+      var nf = Number(rf);
+      if (isFinite(nf) && nf >= 90 && nf <= 115) fontOlcek = nf;
+
+      var rk = global.localStorage.getItem("nx_gorsel_kontrast");
+      if (rk == null || rk === "") rk = global.localStorage.getItem("sudeloji_high_contrast_v1");
+      yuksekKontrast = (rk === "1" || rk === "true");
+
+      var rh = global.localStorage.getItem("nx_gorsel_hareket");
+      if (rh == null || rh === "") rh = global.localStorage.getItem("sudeloji_card_motion_v1");
+      hareketNormal = !(rh === "0" || rh === "false");
+    } catch (_) {}
+    return { fontOlcek: fontOlcek, yuksekKontrast: yuksekKontrast, hareketNormal: hareketNormal };
+  }
+
+  function gorselUygula(ayar, kaydet) {
+    var mevcut = gorselOku();
+    var hedef = {
+      fontOlcek: mevcut.fontOlcek,
+      yuksekKontrast: mevcut.yuksekKontrast,
+      hareketNormal: mevcut.hareketNormal
+    };
+    if (ayar && typeof ayar === "object") {
+      if (ayar.fontOlcek !== undefined) {
+        var nf = Number(ayar.fontOlcek);
+        if (isFinite(nf)) hedef.fontOlcek = Math.max(90, Math.min(115, nf));
+      }
+      if (ayar.yuksekKontrast !== undefined) hedef.yuksekKontrast = Boolean(ayar.yuksekKontrast);
+      if (ayar.hareketNormal !== undefined) hedef.hareketNormal = Boolean(ayar.hareketNormal);
+      if (kaydet !== false) {
+        try {
+          global.localStorage.setItem("nx_gorsel_font_olcek", String(hedef.fontOlcek));
+          global.localStorage.setItem("sudeloji_font_scale_v1", String(hedef.fontOlcek));
+          global.localStorage.setItem("nx_gorsel_kontrast", hedef.yuksekKontrast ? "1" : "0");
+          global.localStorage.setItem("sudeloji_high_contrast_v1", hedef.yuksekKontrast ? "1" : "0");
+          global.localStorage.setItem("nx_gorsel_hareket", hedef.hareketNormal ? "1" : "0");
+          global.localStorage.setItem("sudeloji_card_motion_v1", hedef.hareketNormal ? "1" : "0");
+        } catch (_) {}
+      }
+    }
+    var root = document.documentElement;
+    if (root) {
+      root.style.fontSize = (hedef.fontOlcek === 100) ? "" : (hedef.fontOlcek + "%");
+      if (hedef.yuksekKontrast) root.setAttribute("data-contrast", "high");
+      else root.removeAttribute("data-contrast");
+      if (!hedef.hareketNormal) root.setAttribute("data-motion", "reduced");
+      else root.removeAttribute("data-motion");
+    }
+    return hedef;
+  }
+
   // Sayfa yüklenirken flaşsız ilk uygulama
   uygula(oku(), false);
+  gorselUygula(null, false);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bagla);
@@ -137,8 +195,12 @@
   }
 
   global.addEventListener("storage", function (ev) {
-    if (ev && ev.key === ANAHTAR && gecerliMi(ev.newValue)) {
+    if (!ev) return;
+    if (ev.key === ANAHTAR && gecerliMi(ev.newValue)) {
       uygula(ev.newValue, false);
+    }
+    if (ev.key === "nx_gorsel_font_olcek" || ev.key === "nx_gorsel_kontrast" || ev.key === "nx_gorsel_hareket") {
+      gorselUygula(null, false);
     }
   });
 
@@ -148,6 +210,8 @@
     etiketler: ETIKETLER,
     oku: oku,
     uygula: uygula,
-    bagla: bagla
+    bagla: bagla,
+    gorselOku: gorselOku,
+    gorselUygula: gorselUygula
   };
 })(window);

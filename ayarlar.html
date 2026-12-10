@@ -10,9 +10,10 @@
   <title>Ayarlar · Kasa Defteri</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="static/img/logo_aa.png">
-  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v21">
+  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v22">
   <link rel="stylesheet" href="static/css/kasa_a5.css?v=20261210v19">
-  <script src="static/js/nx_tema_tekil.js?v=20261210v21"></script>
+  <script src="static/js/nx_tema_tekil.js?v=20261210v22"></script>
+  <script src="static/js/nx_tactile_cihaz.js?v=20261210v22"></script>
   <script src="static/js/nx_dil.js?v=20261210v21"></script>
 </head>
 <body>
@@ -100,6 +101,17 @@
       </label>
     </div>
 
+    <div class="nx-tick-row" style="margin-bottom:10px;">
+      <label class="nx-tick-label" for="kasaTactileChk">
+        <input type="checkbox" id="kasaTactileChk" checked>
+        <span><strong>Fiziksel Cihaz Dokunsal Geri Bildirimi (Tik Sesi &amp; Titreşim)</strong> — Düğme çevirirken ve sürgü kaydırırken tik-tik-tik sesi ve titreşim</span>
+      </label>
+      <button type="button" class="nx-dev-act-btn" id="btnKasaTactileTest" style="flex-shrink:0;" title="Tik Sesini Test Et">
+        <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 5 18 12 6 19 6 5"/></svg></span>
+        <span>Tik Test</span>
+      </button>
+    </div>
+
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
       <div class="nx-dev-act-grid" style="margin-bottom:0;">
         <button type="button" id="btnKasaAyarKaydet" class="nx-dev-act-btn is-primary" onclick="kasaAyarKaydetBildir()" title="Ayarları Kaydet">
@@ -126,6 +138,7 @@
 <script src="static/js/nx_ust_bar.js?v=20261210v21" defer></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    if (window.NexTRTactile) window.NexTRTactile.bindSettingsCheckbox("kasaTactileChk", "btnKasaTactileTest");
     if (window.NexTRSimgeSecici) {
       window.NexTRSimgeSecici.bagla("kasaAyarSimgeHost", [{
         id: "maestro",
