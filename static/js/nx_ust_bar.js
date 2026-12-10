@@ -124,8 +124,6 @@
   var vuTepeler = new Float32Array(VU_SUTUN);
   var vuMerkezSeviye = 0;
   var vuMerkezTepe = 0;
-  var ttsKonusuyor = false;
-  var ttsDarbeZamani = 0;
   var dilPaketleri = {};
   var dilPaketIstekleri = {};
   var dilCeviriOnbellek = {};
@@ -163,6 +161,32 @@
     cikis: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
   };
 
+  function cerezAlanEki() {
+    try {
+      var h = String((global.location && global.location.hostname) || "").toLowerCase();
+      if (h === "nextr.tr" || h.slice(-9) === ".nextr.tr") return "; domain=.nextr.tr";
+    } catch (_) {}
+    return "";
+  }
+
+  function cerezOku(ad) {
+    try {
+      var parcalar = String(document.cookie || "").split(";");
+      var aranan = ad + "=";
+      for (var i = 0; i < parcalar.length; i++) {
+        var p = parcalar[i].replace(/^\s+/, "");
+        if (p.indexOf(aranan) === 0) return decodeURIComponent(p.slice(aranan.length));
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function cerezYaz(ad, deger) {
+    try {
+      document.cookie = ad + "=" + encodeURIComponent(String(deger)) + cerezAlanEki() + "; path=/; max-age=31536000; SameSite=Lax";
+    } catch (_) {}
+  }
+
   function htmlKacis(metin) {
     return String(metin || "").replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -178,7 +202,7 @@
 
   function rolOku() {
     try {
-      var r = global.localStorage.getItem(ROL_ANAHTAR);
+      var r = cerezOku(ROL_ANAHTAR) || global.localStorage.getItem(ROL_ANAHTAR);
       if (r) return rolBilgisi(r).id;
     } catch (_) {}
     return "odyolog";
@@ -187,6 +211,7 @@
   function rolAyarla(id) {
     var b = rolBilgisi(id);
     try { global.localStorage.setItem(ROL_ANAHTAR, b.id); } catch (_) {}
+    cerezYaz(ROL_ANAHTAR, b.id);
     var btns = document.querySelectorAll(".nx-kc-rol-btn");
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle("is-active", btns[i].getAttribute("data-rol") === b.id);
@@ -198,22 +223,31 @@
   }
 
   function ttsAcikMi() {
-    try { return global.localStorage.getItem(TTS_ANAHTAR) === "1"; } catch (_) { return false; }
+    try {
+      var ck = cerezOku(TTS_ANAHTAR);
+      if (ck === "1" || ck === "0") return ck === "1";
+      return global.localStorage.getItem(TTS_ANAHTAR) === "1";
+    } catch (_) { return false; }
   }
 
   function otoYorumAcikMi() {
-    try { return global.localStorage.getItem(OTO_YORUM_ANAHTAR) !== "0"; } catch (_) { return true; }
+    try {
+      var ck = cerezOku(OTO_YORUM_ANAHTAR);
+      if (ck === "1" || ck === "0") return ck !== "0";
+      return global.localStorage.getItem(OTO_YORUM_ANAHTAR) !== "0";
+    } catch (_) { return true; }
   }
 
   function otoYorumAyarla(acik) {
     var val = acik ? "1" : "0";
     try { global.localStorage.setItem(OTO_YORUM_ANAHTAR, val); } catch (_) {}
+    cerezYaz(OTO_YORUM_ANAHTAR, val);
     return val === "1";
   }
 
   function uslupOku() {
     try {
-      var u = global.localStorage.getItem(USLUP_ANAHTAR);
+      var u = cerezOku(USLUP_ANAHTAR) || global.localStorage.getItem(USLUP_ANAHTAR);
       if (u === "kisa" || u === "egitici" || u === "rehber") return u;
     } catch (_) {}
     return "rehber";
@@ -222,6 +256,7 @@
   function uslupAyarla(u) {
     var val = (u === "kisa" || u === "egitici") ? u : "rehber";
     try { global.localStorage.setItem(USLUP_ANAHTAR, val); } catch (_) {}
+    cerezYaz(USLUP_ANAHTAR, val);
     return val;
   }
 
@@ -306,6 +341,8 @@
 
   function dilOku() {
     try {
+      var ck = cerezOku(DIL_ANAHTAR);
+      if (ck) return dilGecerliKod(ck);
       var v = global.localStorage.getItem(DIL_ANAHTAR) || global.localStorage.getItem(SUD_DIL_ANAHTAR);
       return dilGecerliKod(v);
     } catch (_) {
@@ -358,7 +395,6 @@
 
   function dilPaketiYukle(kod) {
     var k = dilGecerliKod(kod);
-    if (k === "tr") return Promise.resolve({ code: "tr", strings: {}, rtl: false });
     if (dilPaketleri[k]) return Promise.resolve(dilPaketleri[k]);
     if (dilPaketIstekleri[k]) return dilPaketIstekleri[k];
 
@@ -664,6 +700,7 @@
       global.localStorage.setItem(DIL_ANAHTAR, hedef);
       global.localStorage.setItem(SUD_DIL_ANAHTAR, hedef);
     } catch (_) {}
+    cerezYaz(DIL_ANAHTAR, hedef);
     dilSecicileriSenkronla(hedef);
     try {
       global.dispatchEvent(new CustomEvent("nx-dil-yukleniyor", { detail: { dil: hedef, rtl: RTL_DILLER.indexOf(hedef) !== -1 } }));
@@ -803,7 +840,6 @@
 
   function aktifTtsDurdur() {
     ttsIstekNo += 1;
-    ttsKonusuyor = false;
     if (aktifTtsKaynak) {
       try { aktifTtsKaynak.onended = null; } catch (_) {}
       try { aktifTtsKaynak.stop(); } catch (_) {}
@@ -823,11 +859,13 @@
       : (an.__nxOscBuf = new Float32Array(hedefUz));
     an.getFloatTimeDomainData(buf);
     var tepe = 0;
+    var kareToplam = 0;
     for (var k = 0; k < buf.length; k++) {
       var d = Math.abs(buf[k]);
       if (d > tepe) tepe = d;
+      kareToplam += d * d;
     }
-    return { analyser: an, tepe: tepe, buf: buf };
+    return { analyser: an, tepe: tepe, rms: Math.sqrt(kareToplam / buf.length), buf: buf };
   }
 
   function enAktifSinyaliOku() {
@@ -850,17 +888,14 @@
     var aiAdaylar = [barTtsAnalyser, mikAnalyser];
     var aiSecilen = null;
     var aiTepe = 0;
+    var aiRms = 0;
     for (var j = 0; j < aiAdaylar.length; j++) {
       var ra = tekAnalyserTepeOku(aiAdaylar[j]);
       if (ra && ra.tepe > aiTepe) {
         aiTepe = ra.tepe;
+        aiRms = ra.rms;
         aiSecilen = ra;
       }
-    }
-
-    var konusmaAktif = ttsKonusuyor && global.speechSynthesis && (global.speechSynthesis.speaking || global.speechSynthesis.pending);
-    if (ttsKonusuyor && !konusmaAktif) {
-      ttsKonusuyor = false;
     }
 
     var tepeSapma = Math.max(cihazTepe, aiTepe);
@@ -873,9 +908,9 @@
       cihazAktif: cihazTepe >= 0.00025,
       cihazTepe: cihazTepe,
       cihazBuf: cihazSecilen ? cihazSecilen.buf : null,
-      aiAktif: (aiTepe >= 0.00025) || konusmaAktif,
+      aiAktif: aiTepe >= 0.00025,
       aiTepe: aiTepe,
-      konusmaAktif: konusmaAktif
+      aiRms: aiRms
     };
   }
 
@@ -1058,11 +1093,7 @@
       } else {
         var hedefSeviye = 0;
         if (sinyali.aiTepe >= 0.00025) {
-          hedefSeviye = Math.min(1, Math.abs(yumusakOlcek(sinyali.aiTepe)));
-        } else if (sinyali.konusmaAktif) {
-          var gecenMs = Date.now() - ttsDarbeZamani;
-          var nabiz = gecenMs < 240 ? (0.48 + 0.34 * (1 - gecenMs / 240)) : (0.28 + 0.14 * Math.abs(Math.sin(Date.now() * 0.015)));
-          hedefSeviye = Math.min(0.92, nabiz);
+          hedefSeviye = Math.min(1, Math.abs(yumusakOlcek(Math.max(sinyali.aiTepe, (sinyali.aiRms || 0) * 1.4))));
         }
 
         if (hedefSeviye > 0.01) {
@@ -1301,16 +1332,10 @@
       var basladi = false;
       u.onstart = function () {
         basladi = true;
-        ttsKonusuyor = true;
-        ttsDarbeZamani = Date.now();
         bekleyenYorum = "";
       };
-      u.onboundary = function () {
-        ttsKonusuyor = true;
-        ttsDarbeZamani = Date.now();
-      };
-      u.onend = function () { ttsKonusuyor = false; };
-      u.onerror = function () { ttsKonusuyor = false; };
+      u.onend = function () {};
+      u.onerror = function () {};
       global.speechSynthesis.speak(u);
       if (o.otomatik) {
         baslatZamanlayici = setTimeout(function () {
@@ -1319,7 +1344,6 @@
       }
       return true;
     } catch (_) {
-      ttsKonusuyor = false;
       return false;
     }
   }
@@ -1341,7 +1365,94 @@
     });
   }
 
-  function seslendirHazir(temiz, o, aktifDil, istekId) {
+  function sesTamponuOynatVeBaraGonder(buf, rate, vol, istekId, temiz, o) {
+    if (!buf || istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) {
+      return Promise.reject(new Error("no_ctx"));
+    }
+    return barAudioCtx.decodeAudioData(buf).then(function (audioBuf) {
+      if (istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return false;
+      var oynat = function () {
+        if (istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
+        if (barAudioCtx.state === "suspended" && o.otomatik && ttsAcikMi()) {
+          bekleyenYorum = temiz;
+          return;
+        }
+        var src = barAudioCtx.createBufferSource();
+        var gNode = barAudioCtx.createGain();
+        src.buffer = audioBuf;
+        try { src.playbackRate.value = Math.max(0.5, Math.min(2.0, rate)); } catch (_) {}
+        gNode.gain.setValueAtTime(vol, barAudioCtx.currentTime);
+        src.connect(gNode);
+        gNode.connect(barTtsAnalyser);
+        aktifTtsKaynak = src;
+        bekleyenYorum = "";
+        src.onended = function () {
+          if (aktifTtsKaynak === src) {
+            try { src.disconnect(); } catch (_) {}
+            try { gNode.disconnect(); } catch (_) {}
+            aktifTtsKaynak = null;
+          }
+        };
+        src.start(0);
+      };
+      if (barAudioCtx.state === "suspended" && typeof barAudioCtx.resume === "function") {
+        barAudioCtx.resume().then(oynat, oynat);
+      } else {
+        oynat();
+      }
+      return true;
+    });
+  }
+
+  function paketTtsAdresiBul(pk, hamMetin, temiz) {
+    if (!pk || !pk.tts) return "";
+    var tts = pk.tts;
+    var adayAnahtarlar = [hamMetin, temiz];
+    for (var i = 0; i < adayAnahtarlar.length; i++) {
+      var ak = adayAnahtarlar[i];
+      if (ak && tts[ak]) {
+        var kayit = tts[ak];
+        if (typeof kayit === "string") return kayit;
+        if (kayit && kayit.audio_url) return kayit.audio_url;
+      }
+    }
+    var nTemiz = String(temiz || "").replace(/\s+/g, " ").trim().toLowerCase();
+    var nHam = String(hamMetin || "").replace(/\s+/g, " ").trim().toLowerCase();
+    var keys = Object.keys(tts);
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      var kay = tts[k];
+      var nk = String(k || "").replace(/\s+/g, " ").trim().toLowerCase();
+      var nt = kay && kay.text ? String(kay.text).replace(/\s+/g, " ").trim().toLowerCase() : "";
+      if ((nHam && (nk === nHam || nt === nHam)) || (nTemiz && (nk === nTemiz || nt === nTemiz))) {
+        return (typeof kay === "string") ? kay : (kay && kay.audio_url ? kay.audio_url : "");
+      }
+    }
+    return "";
+  }
+
+  function statikPaketTtsCal(hamMetin, temiz, o, aktifDil, rate, vol, istekId, sesAyar) {
+    return dilPaketiYukle(aktifDil).then(function (pk) {
+      if (istekId !== ttsIstekNo) return false;
+      var audioUrl = paketTtsAdresiBul(pk, hamMetin, temiz);
+      if (!audioUrl) throw new Error("no_pack_audio");
+      var url = String(audioUrl);
+      if (url.charAt(0) === "/" && String(location.pathname || "").indexOf("/ayarlar/") !== -1) {
+        url = "../.." + url;
+      }
+      return fetchZamanAsimli(url, null, 5000).then(function (r) {
+        if (!r || !r.ok) throw new Error("pack_audio_http");
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return sesTamponuOynatVeBaraGonder(buf, rate, vol, istekId, temiz, o);
+      });
+    }).catch(function () {
+      if (istekId !== ttsIstekNo) return false;
+      return tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
+    });
+  }
+
+  function seslendirHazir(temiz, o, aktifDil, istekId, hamMetin) {
     if (!temiz || istekId !== ttsIstekNo) return false;
     var sesAyar = sesAyarOku();
     var rate = o.hiz || sesAyar.ttsHiz || 1.02;
@@ -1358,8 +1469,7 @@
       ttsSunucuHazirMi(ttsBase).then(function (hazir) {
         if (istekId !== ttsIstekNo) return null;
         if (!hazir) {
-          tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
-          return null;
+          return statikPaketTtsCal(hamMetin, temiz, o, aktifDil, rate, vol, istekId, sesAyar);
         }
         return fetchZamanAsimli(ttsBase + "/api/ai/tts/speak", {
           method: "POST",
@@ -1386,45 +1496,13 @@
             return r.arrayBuffer();
           });
         }).then(function (buf) {
-          if (!buf || istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
-          return barAudioCtx.decodeAudioData(buf).then(function (audioBuf) {
-            if (istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
-            var oynat = function () {
-              if (istekId !== ttsIstekNo || !barAudioCtx || !barTtsAnalyser) return;
-              if (barAudioCtx.state === "suspended" && o.otomatik && ttsAcikMi()) {
-                bekleyenYorum = temiz;
-                return;
-              }
-              var src = barAudioCtx.createBufferSource();
-              var gNode = barAudioCtx.createGain();
-              src.buffer = audioBuf;
-              try { src.playbackRate.value = Math.max(0.5, Math.min(2.0, rate)); } catch (_) {}
-              gNode.gain.setValueAtTime(vol, barAudioCtx.currentTime);
-              src.connect(gNode);
-              gNode.connect(barTtsAnalyser);
-              aktifTtsKaynak = src;
-              bekleyenYorum = "";
-              src.onended = function () {
-                if (aktifTtsKaynak === src) {
-                  try { src.disconnect(); } catch (_) {}
-                  try { gNode.disconnect(); } catch (_) {}
-                  aktifTtsKaynak = null;
-                }
-              };
-              src.start(0);
-            };
-            if (barAudioCtx.state === "suspended" && typeof barAudioCtx.resume === "function") {
-              barAudioCtx.resume().then(oynat, oynat);
-            } else {
-              oynat();
-            }
-          });
+          return sesTamponuOynatVeBaraGonder(buf, rate, vol, istekId, temiz, o);
         }).catch(function () {
           if (istekId !== ttsIstekNo) return;
           ttsSunucuDurumu = false;
           ttsKontrolZamani = Date.now();
           ttsKontrolUrl = ttsBase;
-          tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
+          statikPaketTtsCal(hamMetin, temiz, o, aktifDil, rate, vol, istekId, sesAyar);
         });
       });
       return true;
@@ -1443,12 +1521,12 @@
     aktifTtsDurdur();
     var istekId = ttsIstekNo;
     if (aktifDil === "tr") {
-      return seslendirHazir(ttsMetinDogallastir(ham, "tr"), o, "tr", istekId);
+      return seslendirHazir(ttsMetinDogallastir(ham, "tr"), o, "tr", istekId, ham);
     }
     metinCevir(ham, aktifDil).then(function (cevrilen) {
       if (istekId !== ttsIstekNo) return;
       var hazirMetin = (aktifDil === "en") ? ttsMetinDogallastir(cevrilen, "en") : metinTemizle(cevrilen);
-      seslendirHazir(hazirMetin, o, aktifDil, istekId);
+      seslendirHazir(hazirMetin, o, aktifDil, istekId, ham);
     });
     return true;
   }
@@ -1725,6 +1803,7 @@
 
   function ttsAyarla(acik) {
     try { global.localStorage.setItem(TTS_ANAHTAR, acik ? "1" : "0"); } catch (_) {}
+    cerezYaz(TTS_ANAHTAR, acik ? "1" : "0");
     var btn = document.getElementById("nxBarSesBtn");
     if (btn) btn.classList.toggle("is-active", acik);
     if (!acik) {

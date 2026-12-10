@@ -11,6 +11,36 @@
     renkli: "Renkli"
   };
 
+  function cerezAlanEki() {
+    try {
+      var h = String((global.location && global.location.hostname) || "").toLowerCase();
+      if (h === "nextr.tr" || h.slice(-9) === ".nextr.tr") {
+        return "; domain=.nextr.tr";
+      }
+    } catch (_) {}
+    return "";
+  }
+
+  function cerezOku(ad) {
+    try {
+      var parcalar = String(document.cookie || "").split(";");
+      var aranan = ad + "=";
+      for (var i = 0; i < parcalar.length; i++) {
+        var p = parcalar[i].replace(/^\s+/, "");
+        if (p.indexOf(aranan) === 0) {
+          return decodeURIComponent(p.slice(aranan.length));
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function cerezYaz(ad, deger) {
+    try {
+      document.cookie = ad + "=" + encodeURIComponent(String(deger)) + cerezAlanEki() + "; path=/; max-age=31536000; SameSite=Lax";
+    } catch (_) {}
+  }
+
   function gecerliMi(tema) {
     return GECERLI_TEMALAR.indexOf(tema) !== -1;
   }
@@ -18,13 +48,23 @@
   function oku() {
     var kayit = null;
     try {
-      kayit = global.localStorage.getItem(ANAHTAR);
-      if (!gecerliMi(kayit)) {
-        var eski = global.localStorage.getItem(ESKI_KASA_ANAHTARI);
-        if (gecerliMi(eski)) {
-          kayit = eski;
-          global.localStorage.setItem(ANAHTAR, kayit);
+      var ck = cerezOku(ANAHTAR);
+      if (gecerliMi(ck)) {
+        kayit = ck;
+        if (global.localStorage.getItem(ANAHTAR) !== ck) {
+          global.localStorage.setItem(ANAHTAR, ck);
+          global.localStorage.setItem(ESKI_KASA_ANAHTARI, ck);
         }
+      } else {
+        kayit = global.localStorage.getItem(ANAHTAR);
+        if (!gecerliMi(kayit)) {
+          var eski = global.localStorage.getItem(ESKI_KASA_ANAHTARI);
+          if (gecerliMi(eski)) {
+            kayit = eski;
+            global.localStorage.setItem(ANAHTAR, kayit);
+          }
+        }
+        if (gecerliMi(kayit)) cerezYaz(ANAHTAR, kayit);
       }
     } catch (_) {}
     if (!gecerliMi(kayit)) {
@@ -60,6 +100,7 @@
         global.localStorage.setItem(ANAHTAR, hedef);
         global.localStorage.setItem(ESKI_KASA_ANAHTARI, hedef);
       } catch (_) {}
+      cerezYaz(ANAHTAR, hedef);
     }
     secicileriSenkronla(hedef);
     try {
@@ -132,16 +173,19 @@
     var yuksekKontrast = false;
     var hareketNormal = true;
     try {
-      var rf = global.localStorage.getItem("nx_gorsel_font_olcek");
+      var rf = cerezOku("nx_gorsel_font_olcek");
+      if (rf == null || rf === "") rf = global.localStorage.getItem("nx_gorsel_font_olcek");
       if (rf == null || rf === "") rf = global.localStorage.getItem("sudeloji_font_scale_v1");
       var nf = Number(rf);
       if (isFinite(nf) && nf >= 90 && nf <= 115) fontOlcek = nf;
 
-      var rk = global.localStorage.getItem("nx_gorsel_kontrast");
+      var rk = cerezOku("nx_gorsel_kontrast");
+      if (rk == null || rk === "") rk = global.localStorage.getItem("nx_gorsel_kontrast");
       if (rk == null || rk === "") rk = global.localStorage.getItem("sudeloji_high_contrast_v1");
       yuksekKontrast = (rk === "1" || rk === "true");
 
-      var rh = global.localStorage.getItem("nx_gorsel_hareket");
+      var rh = cerezOku("nx_gorsel_hareket");
+      if (rh == null || rh === "") rh = global.localStorage.getItem("nx_gorsel_hareket");
       if (rh == null || rh === "") rh = global.localStorage.getItem("sudeloji_card_motion_v1");
       hareketNormal = !(rh === "0" || rh === "false");
     } catch (_) {}
@@ -171,6 +215,9 @@
           global.localStorage.setItem("nx_gorsel_hareket", hedef.hareketNormal ? "1" : "0");
           global.localStorage.setItem("sudeloji_card_motion_v1", hedef.hareketNormal ? "1" : "0");
         } catch (_) {}
+        cerezYaz("nx_gorsel_font_olcek", String(hedef.fontOlcek));
+        cerezYaz("nx_gorsel_kontrast", hedef.yuksekKontrast ? "1" : "0");
+        cerezYaz("nx_gorsel_hareket", hedef.hareketNormal ? "1" : "0");
       }
     }
     var root = document.documentElement;

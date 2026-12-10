@@ -8,8 +8,36 @@
   var tactileAnalyser = null;
   var sonTikMs = 0;
 
+  function cerezAlanEki() {
+    try {
+      var h = String((global.location && global.location.hostname) || "").toLowerCase();
+      if (h === "nextr.tr" || h.slice(-9) === ".nextr.tr") return "; domain=.nextr.tr";
+    } catch (_) {}
+    return "";
+  }
+
+  function cerezOku(ad) {
+    try {
+      var parcalar = String(document.cookie || "").split(";");
+      var aranan = ad + "=";
+      for (var i = 0; i < parcalar.length; i++) {
+        var p = parcalar[i].replace(/^\s+/, "");
+        if (p.indexOf(aranan) === 0) return decodeURIComponent(p.slice(aranan.length));
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function cerezYaz(ad, deger) {
+    try {
+      document.cookie = ad + "=" + encodeURIComponent(String(deger)) + cerezAlanEki() + "; path=/; max-age=31536000; SameSite=Lax";
+    } catch (_) {}
+  }
+
   function okuAyar() {
     try {
+      var ck = cerezOku(KEY_PRIMARY);
+      if (ck === "1" || ck === "0") return ck === "1";
       var raw = global.localStorage.getItem(KEY_PRIMARY);
       if (raw) {
         var obj = JSON.parse(raw);
@@ -28,6 +56,7 @@
     var val = Boolean(acik);
     try {
       global.localStorage.setItem(KEY_PRIMARY, JSON.stringify({ enabled: val }));
+      cerezYaz(KEY_PRIMARY, val ? "1" : "0");
       var leg = {};
       try {
         leg = JSON.parse(global.localStorage.getItem(KEY_LEGACY) || "{}") || {};
@@ -391,10 +420,125 @@
     }
   }
 
+  /* Tüm 20 Cihazda Canlı Dış Ortam Gürültüsü (Ortam SPL · dB SPL) Şeridi */
+  function initOrtamSplBar() {
+    var lcd = document.querySelector(".nx-lcd");
+    if (!lcd || document.getElementById("nxOrtamSplBar")) return;
+
+    var bar = document.createElement("div");
+    bar.id = "nxOrtamSplBar";
+    bar.className = "nx-spl-strip";
+    bar.innerHTML =
+      '<button type="button" class="nx-spl-btn" id="nxOrtamSplBtn" title="Canlı Dış Ortam Gürültüsü (dB SPL) Aç/Kapat" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>' +
+        '<span>Ortam SPL</span>' +
+      '</button>' +
+      '<div class="nx-spl-track" id="nxOrtamSplTrack" aria-hidden="true"><div class="nx-spl-fill" id="nxOrtamSplFill"></div></div>' +
+      '<span class="nx-spl-val" id="nxOrtamSplVal">Kapalı</span>';
+    lcd.appendChild(bar);
+
+    var btn = document.getElementById("nxOrtamSplBtn");
+    var fill = document.getElementById("nxOrtamSplFill");
+    var valEl = document.getElementById("nxOrtamSplVal");
+
+    var splStream = null;
+    var splCtx = null;
+    var splRaf = 0;
+
+    function kalibOfsetOku() {
+      try {
+        var r = JSON.parse(global.localStorage.getItem("nx_ses_ayarlar") || "{}");
+        var v = Number(r.kalibOfsetDb);
+        return isFinite(v) ? v : 0;
+      } catch (_) { return 0; }
+    }
+
+    function splDurdur(etiket) {
+      if (splRaf) { cancelAnimationFrame(splRaf); splRaf = 0; }
+      if (splStream) {
+        try { splStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+        splStream = null;
+      }
+      if (splCtx) {
+        try { splCtx.close(); } catch (_) {}
+        splCtx = null;
+      }
+      if (btn) {
+        btn.classList.remove("is-active");
+        btn.setAttribute("aria-pressed", "false");
+      }
+      if (fill) { fill.style.width = "0%"; fill.style.backgroundColor = ""; }
+      if (valEl) valEl.textContent = etiket || "Kapalı";
+    }
+
+    function splBaslat() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (valEl) valEl.textContent = "Mikrofon yok";
+        return;
+      }
+      if (valEl) valEl.textContent = "Açılıyor...";
+      navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      }).then(function (stream) {
+        splStream = stream;
+        var AC = global.AudioContext || global.webkitAudioContext;
+        if (!AC) { splDurdur("Audio API yok"); return; }
+        splCtx = new AC();
+        if (splCtx.state === "suspended") { try { splCtx.resume(); } catch (_) {} }
+        var src = splCtx.createMediaStreamSource(stream);
+        var an = splCtx.createAnalyser();
+        an.fftSize = 1024;
+        src.connect(an);
+        var buf = new Float32Array(an.fftSize);
+        if (btn) {
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-pressed", "true");
+        }
+        function olc() {
+          if (!splStream) return;
+          an.getFloatTimeDomainData(buf);
+          var sum = 0;
+          for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          var rms = Math.sqrt(sum / buf.length);
+          var dbRaw = rms > 1e-6 ? (20 * Math.log10(rms) + 94 + kalibOfsetOku()) : 20;
+          var dbSpl = Math.max(20, Math.min(95, dbRaw));
+          var pct = Math.max(0, Math.min(100, ((dbSpl - 20) / 75) * 100));
+          var durumTxt = "Uygun";
+          var renk = "#0d9488";
+          if (dbSpl > 45) {
+            durumTxt = "Gürültülü";
+            renk = "#dc2626";
+          } else if (dbSpl >= 35) {
+            durumTxt = "Dikkat";
+            renk = "#d97706";
+          }
+          if (fill) {
+            fill.style.width = pct.toFixed(1) + "%";
+            fill.style.backgroundColor = renk;
+          }
+          if (valEl) valEl.textContent = dbSpl.toFixed(1) + " dB SPL · " + durumTxt;
+          splRaf = requestAnimationFrame(olc);
+        }
+        olc();
+      }).catch(function () {
+        splDurdur("İzin yok");
+      });
+    }
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        if (splStream) splDurdur("Kapalı");
+        else splBaslat();
+      });
+    }
+    global.addEventListener("pagehide", function () { splDurdur("Kapalı"); });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initOptionGroups);
+    document.addEventListener("DOMContentLoaded", function () { initOptionGroups(); initOrtamSplBar(); });
   } else {
     initOptionGroups();
+    initOrtamSplBar();
   }
 
   /* Sayfa içi dokunsal düğmelere (chip, kademe, data-tick, aksiyon/ayar butonları) otomatik tik bağla */
@@ -418,6 +562,7 @@
     vibrate: titresimVer,
     mountKnobSlider: mountKnobSlider,
     bindSettingsCheckbox: bindSettingsCheckbox,
-    initOptionGroups: initOptionGroups
+    initOptionGroups: initOptionGroups,
+    initOrtamSplBar: initOrtamSplBar
   };
 })(window);
