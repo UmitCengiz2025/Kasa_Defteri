@@ -682,11 +682,23 @@ a:hover {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--nx-muted);
+  color: #2c3631;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.2;
   text-align: center;
+}
+
+:root[data-theme="dark"] .nx-ico-tile {
+  color: #c8d6ce;
+}
+
+:root[data-theme="renkli"] .nx-ico-tile {
+  color: #1e293b;
+}
+
+:root[data-theme="dokulu"] .nx-ico-tile {
+  color: #2b3127;
 }
 
 .nx-ico-tile span:not(.nx-ico-box) {
@@ -703,13 +715,25 @@ a:hover {
   width: 84px;
   height: 74px;
   padding: 11px;
-  border: 1px solid var(--nx-border);
+  border: 1px solid rgba(32, 39, 35, 0.22);
   border-radius: 10px;
-  background: var(--nx-surface);
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+:root[data-theme="dark"] .nx-ico-box {
+  border-color: rgba(219, 230, 223, 0.24);
+}
+
+:root[data-theme="renkli"] .nx-ico-box {
+  border-color: rgba(30, 58, 138, 0.22);
+}
+
+:root[data-theme="dokulu"] .nx-ico-box {
+  border-color: rgba(38, 36, 31, 0.22);
 }
 
 .nx-ico-box svg {
@@ -723,8 +747,13 @@ a:hover {
 }
 
 .nx-ico-tile:hover .nx-ico-box {
-  border-color: var(--nx-border-strong);
-  background: var(--nx-surface-alt);
+  border-color: rgba(32, 39, 35, 0.42);
+  background: rgba(32, 39, 35, 0.06);
+}
+
+:root[data-theme="dark"] .nx-ico-tile:hover .nx-ico-box {
+  border-color: rgba(219, 230, 223, 0.45);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .nx-ico-tile.is-selected {
@@ -734,7 +763,12 @@ a:hover {
 
 .nx-ico-tile.is-selected .nx-ico-box {
   border-color: var(--nx-accent);
-  background: var(--nx-accent-soft);
+  background: rgba(29, 78, 216, 0.11);
+}
+
+:root[data-theme="dark"] .nx-ico-tile.is-selected .nx-ico-box {
+  border-color: var(--nx-accent);
+  background: rgba(96, 165, 250, 0.16);
 }
 
 .nx-ico-geri-bar {
@@ -1426,13 +1460,18 @@ html[data-motion="reduced"] *::after {
   height: 46px;
   padding: 0;
   border-radius: 8px;
-  border-color: var(--nx-border-strong);
+  background: transparent;
+  border-color: rgba(32, 39, 35, 0.24);
+}
+
+:root[data-theme="dark"] .nx-ayar-simge-host .nx-ico-box {
+  border-color: rgba(219, 230, 223, 0.24);
 }
 
 .nx-ayar-simge-host .nx-ico-box svg {
   width: 25px;
   height: 25px;
-  stroke-width: 1.6;
+  stroke-width: 1.15;
 }
 
 /* Kompakt Tek İkon Alanı ve Tam Genişlikli Ayar Sürgüleri */
