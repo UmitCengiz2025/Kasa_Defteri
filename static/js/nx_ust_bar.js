@@ -3,6 +3,9 @@
   "use strict";
 
   var TTS_ANAHTAR = "nx_ai_tts";
+  var OTO_YORUM_ANAHTAR = "nx_ai_oto_yorum";
+  var USLUP_ANAHTAR = "nx_ai_uslup";
+  var SES_KAYNAK_ANAHTAR = "nx_ai_ses_kaynak";
   var ROL_ANAHTAR = "nx_maestro_rol";
   var OSC_STIL_ANAHTAR = "nx_osc_stil";
   var DIL_ANAHTAR = "nx_dil";
@@ -141,6 +144,44 @@
 
   function ttsAcikMi() {
     try { return global.localStorage.getItem(TTS_ANAHTAR) === "1"; } catch (_) { return false; }
+  }
+
+  function otoYorumAcikMi() {
+    try { return global.localStorage.getItem(OTO_YORUM_ANAHTAR) !== "0"; } catch (_) { return true; }
+  }
+
+  function otoYorumAyarla(acik) {
+    var val = acik ? "1" : "0";
+    try { global.localStorage.setItem(OTO_YORUM_ANAHTAR, val); } catch (_) {}
+    return val === "1";
+  }
+
+  function uslupOku() {
+    try {
+      var u = global.localStorage.getItem(USLUP_ANAHTAR);
+      if (u === "kisa" || u === "egitici" || u === "rehber") return u;
+    } catch (_) {}
+    return "rehber";
+  }
+
+  function uslupAyarla(u) {
+    var val = (u === "kisa" || u === "egitici") ? u : "rehber";
+    try { global.localStorage.setItem(USLUP_ANAHTAR, val); } catch (_) {}
+    return val;
+  }
+
+  function sesKaynakOku() {
+    try {
+      return global.localStorage.getItem(SES_KAYNAK_ANAHTAR) === "yerel" ? "yerel" : "oto";
+    } catch (_) {
+      return "oto";
+    }
+  }
+
+  function sesKaynakAyarla(k) {
+    var val = k === "yerel" ? "yerel" : "oto";
+    try { global.localStorage.setItem(SES_KAYNAK_ANAHTAR, val); } catch (_) {}
+    return val;
   }
 
   function turkceSesBul(hedefDil) {
@@ -933,6 +974,9 @@
 
     var ttsBase = ttsSunucuAdresi();
     var an = barTtsAnalyserAl();
+    if (sesKaynakOku() === "yerel") {
+      return tarayiciTtsYedekCal(temiz, o, aktifDil, sesAyar);
+    }
     if (an && barAudioCtx && typeof global.fetch === "function") {
       ttsSunucuHazirMi(ttsBase).then(function (hazir) {
         if (istekId !== ttsIstekNo) return null;
@@ -1076,6 +1120,13 @@
     }
 
     var baslik = metinTemizle(d.baslik || (document.querySelector(".nx-a5-brand") || {}).textContent || "Ekran");
+    var uslup = uslupOku();
+    if (uslup === "kisa") {
+      return baslik + " ekranı hazır (" + b.ad + ").";
+    }
+    if (uslup === "egitici") {
+      return baslik + " ekranı " + b.ad + " modunda hazır. " + b.ipucu + " Adım adım ilerlemek için ilgili kontrol butonunu seçin.";
+    }
     if (baslik.toLowerCase().indexOf("nextr.tr") !== -1) {
       return "Ana portal hazır. Çalışmak istediğiniz proje simgesini seçerek alt modülleri açabilir, ardından istediğiniz ekrana doğrudan geçebilirsiniz.";
     }
@@ -1085,6 +1136,7 @@
   function ekranYorumla(detay, ops) {
     var o = ops || {};
     if (!o.zorla && !ttsAcikMi()) return false;
+    if (!o.zorla && o.otomatik && !otoYorumAcikMi()) return false;
     return seslendir(sayfaOzetiTopla(detay), o);
   }
 
@@ -1104,8 +1156,8 @@
     document.addEventListener("keydown", ilkEtkilesimSesAc, { passive: true });
 
     global.addEventListener("nx-ekran-degisti", function (ev) {
-      if (!ttsAcikMi()) return;
-      ekranYorumla(ev && ev.detail ? ev.detail : null);
+      if (!ttsAcikMi() || !otoYorumAcikMi()) return;
+      ekranYorumla(ev && ev.detail ? ev.detail : null, { otomatik: true });
     });
 
     var SIMGE_ANLATIM = {
@@ -1125,7 +1177,7 @@
     };
 
     global.addEventListener("nx-simge-secildi", function (ev) {
-      if (!ttsAcikMi()) return;
+      if (!ttsAcikMi() || !otoYorumAcikMi()) return;
       var oge = ev && ev.detail ? ev.detail.oge : null;
       if (!oge) return;
       var kid = String(oge.id || "").toLowerCase();
@@ -2026,7 +2078,17 @@
     dilAyarla: dilAyarla,
     dilSecicileriBagla: dilSecicileriBagla,
     pwaStandaloneMi: pwaStandaloneMi,
-    tamEkranAyarSecicileriBagla: tamEkranAyarSecicileriBagla
+    tamEkranAyarSecicileriBagla: tamEkranAyarSecicileriBagla,
+    rolOku: rolOku,
+    rolAyarla: rolAyarla,
+    ttsAcikMi: ttsAcikMi,
+    ttsAyarla: ttsAyarla,
+    otoYorumAcikMi: otoYorumAcikMi,
+    otoYorumAyarla: otoYorumAyarla,
+    uslupOku: uslupOku,
+    uslupAyarla: uslupAyarla,
+    sesKaynakOku: sesKaynakOku,
+    sesKaynakAyarla: sesKaynakAyarla
   };
 
   global.NexTRDil = {
