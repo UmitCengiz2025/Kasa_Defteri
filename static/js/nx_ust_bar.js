@@ -127,6 +127,9 @@
   var hariciAnalyser = null;
   var mikAnalyser = null;
   var mikStream = null;
+  var splAnalyser = null;
+  var splDbCanli = null;
+  var splDbZaman = 0;
   var cikisAnalyser = null;
   var cikisStream = null;
   var cikisSource = null;
@@ -874,6 +877,20 @@
     hariciAnalyser = node || null;
   }
 
+  function setSplAnalyser(node) {
+    splAnalyser = node || null;
+  }
+
+  function setSplDb(dbVal) {
+    if (dbVal === null || dbVal === undefined || !isFinite(Number(dbVal))) {
+      splDbCanli = null;
+      splDbZaman = 0;
+    } else {
+      splDbCanli = Number(dbVal);
+      splDbZaman = Date.now();
+    }
+  }
+
   function barTtsAnalyserAl() {
     var AC = global.AudioContext || global.webkitAudioContext;
     if (!AC) return null;
@@ -987,7 +1004,7 @@
       }
     }
 
-    var aiAdaylar = [barTtsAnalyser, mikAnalyser, cikisAnalyser];
+    var aiAdaylar = [barTtsAnalyser, mikAnalyser, cikisAnalyser, splAnalyser];
     var aiSecilen = null;
     var aiTepe = 0;
     var aiRms = 0;
@@ -1196,6 +1213,10 @@
         var hedefSeviye = 0;
         if (sinyali.aiTepe >= 0.00025) {
           hedefSeviye = Math.min(1, Math.abs(yumusakOlcek(Math.max(sinyali.aiTepe, (sinyali.aiRms || 0) * 1.4))));
+        }
+        if (splDbCanli !== null && (Date.now() - splDbZaman < 500)) {
+          var splNorm = Math.max(0, Math.min(1, (splDbCanli - 24) / 56));
+          if (splNorm > hedefSeviye) hedefSeviye = splNorm;
         }
 
         if (hedefSeviye > 0.01) {
@@ -2860,6 +2881,51 @@
     favoriButonuGuncelle();
   }
 
+  function pwaBeyazListeOriginMi(ori) {
+    var o = String(ori || "").toLowerCase();
+    return o === "https://nextr.tr" || o === "https://odyoloji.nextr.tr" || o === "https://kasa.nextr.tr";
+  }
+
+  function pwaUrlCevir(hedefUrl) {
+    var ham = String(hedefUrl || "").trim();
+    if (!ham || ham.charAt(0) === "#" || ham.indexOf("javascript:") === 0) return ham;
+    var pwaAktif = pwaStandaloneMi() || global.__nxTestPwaKabuk === true;
+    if (!pwaAktif) return ham;
+    var kuruluHost = String((global.location && global.location.hostname) || "").toLowerCase();
+    if (kuruluHost !== "nextr.tr" && global.__nxTestPwaKabuk !== true) return ham;
+    try {
+      var u = new URL(ham, global.location.href);
+      if (u.origin !== global.location.origin && pwaBeyazListeOriginMi(u.origin)) {
+        if (u.hostname.toLowerCase() === "odyoloji.nextr.tr" || u.hostname.toLowerCase() === "kasa.nextr.tr") {
+          return "/app/index.html?u=" + encodeURIComponent(u.href);
+        }
+      }
+    } catch (_) {}
+    return ham;
+  }
+
+  function ustPencereyeGit(hedefUrl) {
+    var u = String(hedefUrl || "").trim() || anaPortalAdresiBul();
+    if (global.self !== global.top) {
+      try { global.top.postMessage({ tip: "nx-git", url: u }, "*"); } catch (_) {}
+      try {
+        if (global.top.location && global.top.location.origin === global.location.origin) {
+          global.top.location.href = u;
+        }
+      } catch (_) {}
+      return;
+    }
+    global.location.href = u;
+  }
+
+  function ustPencereyeTemaVeBaslikBildir() {
+    if (global.self === global.top) return;
+    try {
+      global.top.postMessage({ tip: "nx-tema", tema: aktifTemaOku() }, "*");
+      global.top.postMessage({ tip: "nx-baslik", baslik: document.title || "" }, "*");
+    } catch (_) {}
+  }
+
   function kur() {
     var nav = document.querySelector(".nx-a5-bar-sag");
     if (!nav || nav.getAttribute("data-nx-bar-hazir") === "1") return;
@@ -2923,7 +2989,7 @@
     var isAna = anaSayfaMi(nav);
     if (!isAna && !anaButonuVarMi(nav)) {
       var anaBtn = butonOlustur("nxBarAnaBtn", "Ana Sayfa", IKONLAR.ana, "Ana Sayfa (nextr.tr)", function () {
-        global.location.href = anaPortalAdresiBul();
+        ustPencereyeGit(anaPortalAdresiBul());
       });
       anaBtn.setAttribute("data-nx-ana", "1");
       if (nav.firstChild) nav.insertBefore(anaBtn, nav.firstChild);
@@ -2971,7 +3037,37 @@
     dilSecicileriBagla();
     tamEkranAyarSecicileriBagla();
     etkilesimYorumOlaylariniBagla();
-    global.addEventListener("nx-tema-degisti", temaButonunuGuncelle);
+    global.addEventListener("nx-tema-degisti", function () {
+      temaButonunuGuncelle();
+      ustPencereyeTemaVeBaslikBildir();
+    });
+    ustPencereyeTemaVeBaslikBildir();
+
+    if (!global.__nxPwaKabukLinkDinleyici) {
+      global.__nxPwaKabukLinkDinleyici = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target && typeof ev.target.closest === "function" ? ev.target : null;
+        if (!t) return;
+        var link = t.closest("a[href]");
+        if (link && link.getAttribute("href")) {
+          var hr = String(link.getAttribute("href") || "").trim();
+          var anaHedefMi = link.getAttribute("data-nx-ana") === "1" || /^https?:\/\/nextr\.tr\/?(?:index\.html)?$/i.test(hr);
+          if (global.self !== global.top && anaHedefMi) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ustPencereyeGit(anaPortalAdresiBul());
+            return;
+          }
+          var cev = pwaUrlCevir(link.href);
+          if (cev !== link.href) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            global.location.href = cev;
+            return;
+          }
+        }
+      }, true);
+    }
     if (global.speechSynthesis && typeof global.speechSynthesis.getVoices === "function") {
       global.speechSynthesis.getVoices();
     }
@@ -3027,7 +3123,11 @@
     ekranSesiDestekliMi: ekranSesiDestekliMi,
     cikisDinleBaslat: cikisDinleBaslat,
     cikisDinleDurdur: cikisDinleDurdur,
-    cikisDinleDurum: cikisDinleDurum
+    cikisDinleDurum: cikisDinleDurum,
+    setSplAnalyser: setSplAnalyser,
+    setSplDb: setSplDb,
+    pwaUrlCevir: pwaUrlCevir,
+    ustPencereyeGit: ustPencereyeGit
   };
 
   global.NexTRDil = {
@@ -3042,6 +3142,8 @@
 
   global.NexTRKonusanCizgi = {
     setAnalyser: setAnalyser,
+    setSplAnalyser: setSplAnalyser,
+    setSplDb: setSplDb,
     setDalga: function () {},
     setMesaj: function () {},
     rolOku: rolOku,

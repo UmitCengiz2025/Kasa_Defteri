@@ -453,7 +453,7 @@
       } catch (_) { return 0; }
     }
 
-    function splDurdur(etiket) {
+    function splDurdur(etiket, oturumuKoru) {
       if (splRaf) { cancelAnimationFrame(splRaf); splRaf = 0; }
       if (splStream) {
         try { splStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
@@ -462,6 +462,13 @@
       if (splCtx) {
         try { splCtx.close(); } catch (_) {}
         splCtx = null;
+      }
+      if (global.NexTRUstBar) {
+        if (typeof global.NexTRUstBar.setSplAnalyser === "function") global.NexTRUstBar.setSplAnalyser(null);
+        if (typeof global.NexTRUstBar.setSplDb === "function") global.NexTRUstBar.setSplDb(null);
+      }
+      if (!oturumuKoru) {
+        try { global.sessionStorage.removeItem("nx_spl_oturum_aktif"); } catch (_) {}
       }
       if (btn) {
         btn.classList.remove("is-active");
@@ -489,6 +496,15 @@
         var an = splCtx.createAnalyser();
         an.fftSize = 1024;
         src.connect(an);
+        var sessiz = splCtx.createGain();
+        sessiz.gain.value = 0;
+        an.connect(sessiz);
+        sessiz.connect(splCtx.destination);
+        try { global.sessionStorage.setItem("nx_spl_oturum_aktif", "1"); } catch (_) {}
+        if (global.NexTRUstBar && typeof global.NexTRUstBar.setSplAnalyser === "function") {
+          global.NexTRUstBar.setSplAnalyser(an);
+          an.__nxBagli = true;
+        }
         var buf = new Float32Array(an.fftSize);
         if (btn) {
           btn.classList.add("is-active");
@@ -517,6 +533,15 @@
             fill.style.backgroundColor = renk;
           }
           if (valEl) valEl.textContent = dbSpl.toFixed(1) + " dB SPL · " + durumTxt;
+          if (global.NexTRUstBar) {
+            if (!an.__nxBagli && typeof global.NexTRUstBar.setSplAnalyser === "function") {
+              global.NexTRUstBar.setSplAnalyser(an);
+              an.__nxBagli = true;
+            }
+            if (typeof global.NexTRUstBar.setSplDb === "function") {
+              global.NexTRUstBar.setSplDb(dbSpl);
+            }
+          }
           splRaf = requestAnimationFrame(olc);
         }
         olc();
@@ -527,11 +552,16 @@
 
     if (btn) {
       btn.addEventListener("click", function () {
-        if (splStream) splDurdur("Kapalı");
+        if (splStream) splDurdur("Kapalı", false);
         else splBaslat();
       });
     }
-    global.addEventListener("pagehide", function () { splDurdur("Kapalı"); });
+    try {
+      if (global.sessionStorage.getItem("nx_spl_oturum_aktif") === "1") {
+        splBaslat();
+      }
+    } catch (_) {}
+    global.addEventListener("pagehide", function () { splDurdur("Kapalı", true); });
   }
 
   if (document.readyState === "loading") {

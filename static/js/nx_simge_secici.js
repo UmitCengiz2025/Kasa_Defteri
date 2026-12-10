@@ -125,7 +125,11 @@
       if (typeof oge.onclickFn === "function") {
         oge.onclickFn(oge, idx);
       } else if (oge.href && oge.href !== "#") {
-        location.href = oge.href;
+        var hedef = oge.href;
+        if (global.NexTRUstBar && typeof global.NexTRUstBar.pwaUrlCevir === "function") {
+          hedef = global.NexTRUstBar.pwaUrlCevir(hedef);
+        }
+        location.href = hedef;
       }
     }
 
