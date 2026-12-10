@@ -1,6 +1,8 @@
-/* NexTR Hiyerarşik Açık Menü Simge Seçici (Tek Tık Alt İkonlar / Grup İçi Sürükle-Bırak Sıralama / Favoriler / Kalıcı Durum) */
+/* NexTR Tek-Alan Hiyerarşik Simge Seçici (Aynı Alanda Alt Grup Açılışı / Grup Altı Geri İkonu / Sürükle-Bırak / Favoriler) */
 (function (global) {
   "use strict";
+
+  var GERI_SVG = '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>';
 
   function htmlKacis(metin) {
     return String(metin == null ? "" : metin).replace(/[&<>"']/g, function (c) {
@@ -63,65 +65,111 @@
       } catch (_) {}
     }
 
+    // Başlangıç yol yığınını doğrula (geçersiz yol varsa köke düş)
     var kayitliDurum = durumOku();
-
-    function seviyeKur(kap, hamListe, derinlik, ustYol, geriYukle) {
-      var yonetici = global.NexTRIkonYonetici || global.NexTRFavoriler || null;
-      var grupAnahtari = temizYol + ":" + hostAdi + ":" + (ustYol.length ? ustYol.join("/") : "kok");
-      var liste = (yonetici && typeof yonetici.siraUygula === "function")
-        ? yonetici.siraUygula(grupAnahtari, hamListe, ogeKimligi)
-        : hamListe.slice();
-
-      var serit = document.createElement("div");
-      serit.className = "nx-ico-strip" + (derinlik > 0 ? " nx-ico-sub" : "");
-      serit.setAttribute("role", "tablist");
-      serit.setAttribute("aria-label", ops.etiket || "Modül Simgeleri");
-      serit.setAttribute("data-nx-grup", grupAnahtari);
-
-      var sutunSayisi = (derinlik === 0 && ops.sutun)
-        ? ops.sutun
-        : (liste.length <= 13 ? liste.length : Math.ceil(liste.length / 2));
-      serit.style.gridTemplateColumns = "repeat(" + sutunSayisi + ", minmax(0, 1fr))";
-
-      var altKap = document.createElement("div");
-      altKap.className = "nx-ico-alt-kap";
-
-      var varsayilanIdx = -1;
-      if (derinlik === 0 && typeof ops.onSelect === "function") {
-        varsayilanIdx = Number(ops.baslangicIdx || 0);
-      } else if (derinlik === 0 && ops.baslangicIdx != null) {
-        varsayilanIdx = Number(ops.baslangicIdx);
-      } else if (geriYukle && durumSakla) {
-        if (kayitliDurum.yol.length > derinlik) {
-          varsayilanIdx = eslesenIndeks(liste, kayitliDurum.yol[derinlik]);
-        } else if (kayitliDurum.yol.length === derinlik && kayitliDurum.yaprak) {
-          varsayilanIdx = eslesenIndeks(liste, kayitliDurum.yaprak);
+    var yolYigini = [];
+    if (durumSakla && Array.isArray(kayitliDurum.yol) && kayitliDurum.yol.length) {
+      var tarama = ogeler;
+      for (var yi = 0; yi < kayitliDurum.yol.length; yi++) {
+        var ix = eslesenIndeks(tarama, kayitliDurum.yol[yi]);
+        if (ix < 0) break;
+        var o = tarama[ix];
+        if (o && (o.tip === "favoriler" || ogeKimligi(o, ix) === "favoriler")) {
+          yolYigini.push(ogeKimligi(o, ix));
+          break;
+        }
+        if (o && Array.isArray(o.altOgeler) && o.altOgeler.length > 0) {
+          yolYigini.push(ogeKimligi(o, ix));
+          tarama = o.altOgeler;
+        } else {
+          break;
         }
       }
-      if (varsayilanIdx >= liste.length) varsayilanIdx = -1;
-      var seciliIdx = varsayilanIdx;
-      var aktifOgeId = seciliIdx >= 0 ? ogeKimligi(liste[seciliIdx], seciliIdx) : "";
-      var favoriPanelAcik = false;
+    }
 
-      function acYaprak(oge, idx) {
-        if (typeof ops.onSelect === "function") return;
-        if (typeof oge.onclickFn === "function") {
-          oge.onclickFn(oge, idx);
-        } else if (oge.href && oge.href !== "#") {
-          location.href = oge.href;
+    var seciliIdx = (typeof ops.onSelect === "function") ? Number(ops.baslangicIdx || 0) : -1;
+    var aktifListeRef = ogeler;
+
+    function aktifBaglamBul() {
+      var liste = ogeler;
+      var basliklar = [];
+      var favoriOge = null;
+      for (var i = 0; i < yolYigini.length; i++) {
+        var ix = eslesenIndeks(liste, yolYigini[i]);
+        if (ix < 0) {
+          yolYigini = yolYigini.slice(0, i);
+          break;
+        }
+        var o = liste[ix];
+        basliklar.push(o.baslik || o.kisa || "");
+        if (o.tip === "favoriler" || ogeKimligi(o, ix) === "favoriler") {
+          favoriOge = o;
+          break;
+        }
+        if (Array.isArray(o.altOgeler) && o.altOgeler.length > 0) {
+          liste = o.altOgeler;
+        } else {
+          yolYigini = yolYigini.slice(0, i);
+          break;
         }
       }
+      return {
+        hamListe: liste,
+        basliklar: basliklar,
+        favoriOge: favoriOge
+      };
+    }
 
-      function favoriBolumuCiz(oge) {
-        altKap.innerHTML = "";
+    function acYaprak(oge, idx) {
+      if (typeof ops.onSelect === "function") return;
+      if (typeof oge.onclickFn === "function") {
+        oge.onclickFn(oge, idx);
+      } else if (oge.href && oge.href !== "#") {
+        location.href = oge.href;
+      }
+    }
+
+    function geriButonuEkle(kap) {
+      var bar = document.createElement("div");
+      bar.className = "nx-ico-geri-bar";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nx-ico-geri-btn";
+      btn.title = "Bir Üst Gruba Dön";
+      btn.setAttribute("aria-label", "Bir Üst Gruba Dön");
+      btn.innerHTML =
+        '<span class="nx-ico-geri-box">' + svgCerceve(GERI_SVG, "0 0 24 24") + "</span>" +
+        "<span>Geri</span>";
+      btn.addEventListener("click", function () {
+        if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+          try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+        }
+        if (yolYigini.length > 0) {
+          yolYigini.pop();
+          durumYaz(yolYigini, "");
+          ciz();
+        }
+      });
+      bar.appendChild(btn);
+      kap.appendChild(bar);
+    }
+
+    function ciz() {
+      var baglam = aktifBaglamBul();
+      var derinlik = yolYigini.length;
+      host.innerHTML = "";
+
+      if (derinlik > 0) {
         var ust = document.createElement("div");
         ust.className = "nx-ico-sub-head";
-        ust.innerHTML = "<span>" + htmlKacis(oge.baslik || "Favori Ekranlarım") + "</span>";
-        altKap.appendChild(ust);
+        ust.innerHTML = "<span>" + htmlKacis(baglam.basliklar.join(" · ")) + "</span>";
+        host.appendChild(ust);
+      }
 
+      if (baglam.favoriOge) {
         var listeKap = document.createElement("div");
         listeKap.className = "nx-fav-host";
-        altKap.appendChild(listeKap);
+        host.appendChild(listeKap);
 
         var favApi = global.NexTRFavoriler || global.NexTRIkonYonetici;
         if (favApi && typeof favApi.favoriListesiCiz === "function") {
@@ -129,7 +177,33 @@
         } else {
           listeKap.innerHTML = '<div class="nx-fav-empty">Favori modülü yüklenemedi.</div>';
         }
-        favoriPanelAcik = true;
+        geriButonuEkle(host);
+        return;
+      }
+
+      var yonetici = global.NexTRIkonYonetici || global.NexTRFavoriler || null;
+      var grupAnahtari = temizYol + ":" + hostAdi + ":" + (yolYigini.length ? yolYigini.join("/") : "kok");
+      var liste = (yonetici && typeof yonetici.siraUygula === "function")
+        ? yonetici.siraUygula(grupAnahtari, baglam.hamListe, ogeKimligi)
+        : baglam.hamListe.slice();
+      aktifListeRef = liste;
+
+      var serit = document.createElement("div");
+      serit.className = "nx-ico-strip";
+      serit.setAttribute("role", "tablist");
+      serit.setAttribute("aria-label", ops.etiket || "Modül Simgeleri");
+      serit.setAttribute("data-nx-grup", grupAnahtari);
+
+      var aktifOgeId = "";
+      if (typeof ops.onSelect === "function") {
+        if (seciliIdx < 0 || seciliIdx >= liste.length) seciliIdx = 0;
+        aktifOgeId = ogeKimligi(liste[seciliIdx], seciliIdx);
+      } else {
+        seciliIdx = -1;
+        if (durumSakla && kayitliDurum.yaprak && kayitliDurum.yol.length === derinlik) {
+          seciliIdx = eslesenIndeks(liste, kayitliDurum.yaprak);
+          if (seciliIdx >= 0) aktifOgeId = ogeKimligi(liste[seciliIdx], seciliIdx);
+        }
       }
 
       function sec(idx, kullanici) {
@@ -138,7 +212,6 @@
         var oge = liste[idx];
         var ogeId = ogeKimligi(oge, idx);
         aktifOgeId = ogeId;
-        favoriPanelAcik = false;
 
         var btns = serit.querySelectorAll(".nx-ico-tile");
         for (var i = 0; i < btns.length; i++) {
@@ -148,7 +221,7 @@
         }
 
         if (kullanici && global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
-          global.NexTRTactile.tick(0, 0.8);
+          try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
         }
         if (kullanici) {
           try {
@@ -157,27 +230,25 @@
         }
         if (typeof ops.onSelect === "function") {
           ops.onSelect(oge, idx, !!kullanici);
-        }
-
-        if (oge.tip === "favoriler" || ogeId === "favoriler") {
-          var favYol = ustYol.concat([ogeId]);
-          if (kullanici) durumYaz(favYol, "");
-          favoriBolumuCiz(oge);
           return;
         }
 
-        altKap.innerHTML = "";
+        if (!kullanici) return;
+
+        if (oge.tip === "favoriler" || ogeId === "favoriler") {
+          yolYigini.push(ogeId);
+          durumYaz(yolYigini, "");
+          ciz();
+          return;
+        }
+
         var altListe = Array.isArray(oge.altOgeler) ? oge.altOgeler : [];
         if (altListe.length > 0) {
-          var yeniYol = ustYol.concat([ogeId]);
-          if (kullanici) durumYaz(yeniYol, "");
-          var ust = document.createElement("div");
-          ust.className = "nx-ico-sub-head";
-          ust.innerHTML = "<span>" + htmlKacis(oge.baslik || oge.kisa || "") + "</span>";
-          altKap.appendChild(ust);
-          seviyeKur(altKap, altListe, derinlik + 1, yeniYol, !kullanici && geriYukle);
-        } else if (kullanici) {
-          durumYaz(ustYol, ogeId);
+          yolYigini.push(ogeId);
+          durumYaz(yolYigini, "");
+          ciz();
+        } else {
+          durumYaz(yolYigini, ogeId);
           acYaprak(oge, idx);
         }
       }
@@ -211,6 +282,7 @@
           }
           if (yeniListe.length === liste.length) {
             liste = yeniListe;
+            aktifListeRef = liste;
             seciliIdx = aktifOgeId ? eslesenIndeks(liste, aktifOgeId) : -1;
           }
         });
@@ -229,34 +301,41 @@
         } else if (ev.key === "Enter" && seciliIdx >= 0) {
           var oge = liste[seciliIdx];
           if (oge) sec(seciliIdx, true);
+        } else if (ev.key === "Backspace" && yolYigini.length > 0 && typeof ops.onSelect !== "function") {
+          ev.preventDefault();
+          yolYigini.pop();
+          durumYaz(yolYigini, "");
+          ciz();
         }
       });
 
-      global.addEventListener("nx-favoriler-degisti", function () {
-        if (favoriPanelAcik && seciliIdx >= 0 && liste[seciliIdx]) {
-          favoriBolumuCiz(liste[seciliIdx]);
-        }
-      });
-
-      kap.appendChild(serit);
-      kap.appendChild(altKap);
-
-      if (seciliIdx >= 0) {
-        var basSec = liste[seciliIdx];
-        if ((basSec.tip === "favoriler" || ogeKimligi(basSec, seciliIdx) === "favoriler") ||
-            (Array.isArray(basSec.altOgeler) && basSec.altOgeler.length > 0)) {
-          sec(seciliIdx, false);
-        }
+      host.appendChild(serit);
+      if (derinlik > 0) {
+        geriButonuEkle(host);
       }
-
-      return {
-        sec: sec,
-        aktif: function () { return seciliIdx >= 0 ? liste[seciliIdx] : null; }
-      };
     }
 
-    host.innerHTML = "";
-    return seviyeKur(host, ogeler, 0, [], true);
+    if (!host._nxFavDinleyiciBagli) {
+      host._nxFavDinleyiciBagli = true;
+      global.addEventListener("nx-favoriler-degisti", function () {
+        var b = aktifBaglamBul();
+        if (b.favoriOge) ciz();
+      });
+    }
+
+    ciz();
+
+    return {
+      ciz: ciz,
+      geri: function () {
+        if (yolYigini.length > 0) {
+          yolYigini.pop();
+          durumYaz(yolYigini, "");
+          ciz();
+        }
+      },
+      aktif: function () { return seciliIdx >= 0 ? aktifListeRef[seciliIdx] : null; }
+    };
   }
 
   global.NexTRSimgeSecici = { bagla: bagla };
