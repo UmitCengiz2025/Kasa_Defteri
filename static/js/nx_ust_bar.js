@@ -9,6 +9,13 @@
   var ROL_ANAHTAR = "nx_maestro_rol";
   var OSC_STIL_ANAHTAR = "nx_osc_stil";
   var DIL_ANAHTAR = "nx_dil";
+  var SUD_DIL_ANAHTAR = "sudeloji_lang";
+  var GECERLI_DILLER = [
+    "tr", "en", "de", "fr", "es", "ar", "ru", "zh-CN", "ja", "ko",
+    "it", "pt", "nl", "pl", "az", "fa", "uk", "el", "sv", "hi",
+    "id", "vi", "ro", "bg", "he"
+  ];
+  var RTL_DILLER = ["ar", "fa", "he"];
   var OTO_TAM_EKRAN_ANAHTAR = "nx_oto_tam_ekran";
   var DIL_SOZLUK = {
     "Geri": "Back",
@@ -215,9 +222,28 @@
     return a;
   }
 
+  function dilGecerliKod(kod) {
+    var s = String(kod || "").trim();
+    if (!s) return "tr";
+    for (var i = 0; i < GECERLI_DILLER.length; i++) {
+      if (GECERLI_DILLER[i].toLowerCase() === s.toLowerCase()) return GECERLI_DILLER[i];
+    }
+    return "tr";
+  }
+
+  function seciliBtnEtiket(btn) {
+    if (!btn) return "";
+    var dl = btn.getAttribute("data-label");
+    if (dl) return dl;
+    var sp = btn.querySelector("span:last-child");
+    if (sp) return sp.textContent.trim();
+    return btn.textContent.trim();
+  }
+
   function dilOku() {
     try {
-      return global.localStorage.getItem(DIL_ANAHTAR) === "en" ? "en" : "tr";
+      var v = global.localStorage.getItem(DIL_ANAHTAR) || global.localStorage.getItem(SUD_DIL_ANAHTAR);
+      return dilGecerliKod(v);
     } catch (_) {
       return "tr";
     }
@@ -231,17 +257,17 @@
       var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
       var lbl = kutu ? kutu.querySelector("[data-opt-lbl]") : el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
       var hidden = el.querySelector(':scope > input[type="hidden"]');
-      var opts = el.querySelectorAll(".nx-gs-opt, .nx-ac-freq-btn[data-value]");
+      var opts = el.querySelectorAll(".nx-gs-opt, .nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value], .nx-flag-btn[data-value]");
       var seciliMetin = "";
       for (var j = 0; j < opts.length; j++) {
-        var esit = opts[j].getAttribute("data-value") === aktifDil;
+        var esit = String(opts[j].getAttribute("data-value") || "").toLowerCase() === String(aktifDil).toLowerCase();
         opts[j].classList.toggle("is-selected", esit);
         opts[j].classList.toggle("is-active", esit);
         if (esit) {
           opts[j].setAttribute("data-selected", "1");
           opts[j].setAttribute("aria-selected", "true");
           opts[j].setAttribute("aria-pressed", "true");
-          seciliMetin = opts[j].textContent.trim();
+          seciliMetin = seciliBtnEtiket(opts[j]);
         } else {
           opts[j].removeAttribute("data-selected");
           opts[j].setAttribute("aria-selected", "false");
@@ -255,8 +281,11 @@
   }
 
   function dilCevirSayfayi(kod) {
-    var lang = kod === "en" ? "en" : "tr";
-    if (document.documentElement) document.documentElement.setAttribute("lang", lang);
+    var lang = String(kod || "tr");
+    if (document.documentElement) {
+      document.documentElement.setAttribute("lang", lang);
+      document.documentElement.setAttribute("dir", RTL_DILLER.indexOf(lang) !== -1 ? "rtl" : "ltr");
+    }
     var dugumler = document.querySelectorAll(
       ".nx-a5-nav-link span, .nx-a5-brand, .nx-a5-sec-head h1, .nx-a5-sec-head h2, " +
       ".nx-a5-label, .nx-a5-btn, .nx-ico-sub-head span, [data-i18n], [data-en]"
@@ -271,7 +300,7 @@
       if (lang === "en") {
         var enMetin = el.getAttribute("data-en") || DIL_SOZLUK[trMetin];
         if (enMetin) el.textContent = enMetin;
-      } else if (trMetin) {
+      } else if (trMetin && lang === "tr") {
         el.textContent = trMetin;
       }
     }
@@ -291,12 +320,18 @@
   }
 
   function dilAyarla(kod) {
-    var hedef = kod === "en" ? "en" : "tr";
-    try { global.localStorage.setItem(DIL_ANAHTAR, hedef); } catch (_) {}
+    var hedef = dilGecerliKod(kod);
+    try {
+      global.localStorage.setItem(DIL_ANAHTAR, hedef);
+      global.localStorage.setItem(SUD_DIL_ANAHTAR, hedef);
+    } catch (_) {}
     dilSecicileriSenkronla(hedef);
     dilCevirSayfayi(hedef);
+    if (global.SudI18nOnline && typeof global.SudI18nOnline.setLang === "function") {
+      try { global.SudI18nOnline.setLang(hedef); } catch (_) {}
+    }
     try {
-      global.dispatchEvent(new CustomEvent("nx-dil-degisti", { detail: { dil: hedef } }));
+      global.dispatchEvent(new CustomEvent("nx-dil-degisti", { detail: { dil: hedef, rtl: RTL_DILLER.indexOf(hedef) !== -1 } }));
     } catch (_) {}
     return hedef;
   }
@@ -329,7 +364,7 @@
             dilAyarla(opt.getAttribute("data-value") || "tr");
           });
         }
-        var freqBtns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        var freqBtns = el.querySelectorAll(".nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value], .nx-flag-btn[data-value]");
         for (var fb = 0; fb < freqBtns.length; fb++) {
           (function (btn) {
             btn.addEventListener("click", function () {
@@ -341,7 +376,7 @@
           })(freqBtns[fb]);
         }
         el.addEventListener("change", function () {
-          var opt = el.querySelector(".nx-gs-opt.is-selected, .nx-ac-freq-btn.is-active");
+          var opt = el.querySelector(".nx-gs-opt.is-selected, .nx-ac-freq-btn.is-active, .nx-opt-ico-btn.is-active, .nx-flag-btn.is-active");
           var v = (opt && opt.getAttribute("data-value")) || el.value || el.getAttribute("data-value") || "tr";
           dilAyarla(v);
         });
@@ -510,7 +545,7 @@
       var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
       var lbl = kutu ? kutu.querySelector("[data-opt-lbl]") : el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
       var hidden = el.querySelector(':scope > input[type="hidden"]');
-      var opts = el.querySelectorAll(".nx-gs-opt, .nx-ac-freq-btn[data-value]");
+      var opts = el.querySelectorAll(".nx-gs-opt, .nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value]");
       var seciliMetin = "";
       for (var j = 0; j < opts.length; j++) {
         var esit = opts[j].getAttribute("data-value") === aktifStil;
@@ -520,7 +555,7 @@
           opts[j].setAttribute("data-selected", "1");
           opts[j].setAttribute("aria-selected", "true");
           opts[j].setAttribute("aria-pressed", "true");
-          seciliMetin = opts[j].textContent.trim();
+          seciliMetin = seciliBtnEtiket(opts[j]);
         } else {
           opts[j].removeAttribute("data-selected");
           opts[j].setAttribute("aria-selected", "false");
@@ -588,7 +623,7 @@
             oscStilAyarla(opt.getAttribute("data-value") || "cizgi");
           });
         }
-        var freqBtns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        var freqBtns = el.querySelectorAll(".nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value]");
         for (var fb = 0; fb < freqBtns.length; fb++) {
           (function (btn) {
             btn.addEventListener("click", function () {
@@ -600,7 +635,7 @@
           })(freqBtns[fb]);
         }
         el.addEventListener("change", function () {
-          var opt = el.querySelector(".nx-gs-opt.is-selected, .nx-ac-freq-btn.is-active");
+          var opt = el.querySelector(".nx-gs-opt.is-selected, .nx-ac-freq-btn.is-active, .nx-opt-ico-btn.is-active");
           var v = (opt && opt.getAttribute("data-value")) || el.value || el.getAttribute("data-value") || "cizgi";
           oscStilAyarla(v);
         });
@@ -1798,14 +1833,14 @@
       var el = seciciler[i];
       var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
       var lbl = kutu ? kutu.querySelector("[data-opt-lbl]") : null;
-      var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+      var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value]");
       var seciliTxt = "";
       for (var j = 0; j < btns.length; j++) {
         var esit = btns[j].getAttribute("data-value") === seciliVal;
         btns[j].classList.toggle("is-active", esit);
         btns[j].classList.toggle("is-selected", esit);
         btns[j].setAttribute("aria-pressed", esit ? "true" : "false");
-        if (esit) seciliTxt = btns[j].textContent.trim();
+        if (esit) seciliTxt = seciliBtnEtiket(btns[j]);
       }
       if (lbl && seciliTxt) lbl.textContent = seciliTxt;
     }
@@ -1817,7 +1852,7 @@
       (function (el) {
         if (el.getAttribute("data-nx-te-bagli") === "1") return;
         el.setAttribute("data-nx-te-bagli", "1");
-        var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value]");
         for (var j = 0; j < btns.length; j++) {
           (function (btn) {
             btn.addEventListener("click", function () {

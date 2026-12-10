@@ -77,7 +77,7 @@
       var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
       var lblEl = kutu ? kutu.querySelector("[data-opt-lbl]") : el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
       var seciliMetin = "";
-      var butonlar = el.querySelectorAll("[data-tema-deger], .nx-ac-freq-btn[data-value], .nx-gs-opt[data-value]");
+      var butonlar = el.querySelectorAll("[data-tema-deger], .nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value], .nx-gs-opt[data-value]");
       for (var j = 0; j < butonlar.length; j++) {
         var btn = butonlar[j];
         var val = btn.getAttribute("data-tema-deger") || btn.getAttribute("data-value");
@@ -88,7 +88,7 @@
         btn.classList.toggle("is-selected", secili);
         if (secili) {
           btn.setAttribute("data-selected", "1");
-          seciliMetin = btn.textContent.trim();
+          seciliMetin = btn.getAttribute("data-label") || (btn.querySelector("span:last-child") ? btn.querySelector("span:last-child").textContent.trim() : btn.textContent.trim());
         } else {
           btn.removeAttribute("data-selected");
         }
@@ -110,7 +110,7 @@
             uygula(deger, true);
           }
         });
-        var butonlar = el.querySelectorAll("[data-tema-deger], .nx-ac-freq-btn[data-value], .nx-gs-opt[data-value]");
+        var butonlar = el.querySelectorAll("[data-tema-deger], .nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value], .nx-gs-opt[data-value]");
         for (var j = 0; j < butonlar.length; j++) {
           butonlar[j].addEventListener("click", function () {
             var d = this.getAttribute("data-tema-deger") || this.getAttribute("data-value");
