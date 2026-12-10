@@ -188,6 +188,18 @@
   var dilGozlemZaman = null;
   var rafId = null;
   var bekleyenYorum = "";
+  var ustTamEkranAktif = false;
+
+  if (!global.__nxUstTamEkranMsgBagli && global.self !== global.top) {
+    global.__nxUstTamEkranMsgBagli = true;
+    global.addEventListener("message", function (ev) {
+      if (ev && ev.data && ev.data.tip === "nx-tamekran-durum") {
+        ustTamEkranAktif = Boolean(ev.data.aktif);
+        tamEkranButonGuncelle();
+      }
+    });
+    try { global.top.postMessage({ tip: "nx-tamekran-sorgu" }, "*"); } catch (_) {}
+  }
   var baslatZamanlayici = null;
   var klikZamanlayici = null;
   var bekleyenPwaPrompt = null;
@@ -3000,7 +3012,7 @@
 
   function pwaStandaloneMi() {
     try {
-      if (global.matchMedia && (global.matchMedia("(display-mode: standalone)").matches || global.matchMedia("(display-mode: fullscreen)").matches)) {
+      if (global.matchMedia && global.matchMedia("(display-mode: standalone)").matches) {
         return true;
       }
       if (global.navigator && global.navigator.standalone === true) return true;
@@ -3008,10 +3020,31 @@
     return false;
   }
 
-  function tamEkranButonGuncelle() {
+  function tamEkranTercihOku() {
+    try {
+      var ck = cerezOku(OTO_TAM_EKRAN_ANAHTAR);
+      if (ck === "1") return true;
+      if (ck === "0") return false;
+      return global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function tamEkranTercihYaz(nv) {
+    var val = nv === "1" ? "1" : "0";
+    try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, val); } catch (_) {}
+    cerezYaz(OTO_TAM_EKRAN_ANAHTAR, val);
+  }
+
+  function tamEkranAktifMi() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || ustTamEkranAktif);
+  }
+
+  function tamEkranButonGuncelle(zorlaAktif) {
     var btn = document.getElementById("nxBarTamEkranBtn");
     if (!btn) return;
-    var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var aktif = typeof zorlaAktif === "boolean" ? zorlaAktif : tamEkranAktifMi();
     var svg = btn.querySelector("svg");
     var lbl = btn.querySelector("span");
     if (svg) svg.innerHTML = aktif ? IKONLAR.kucult : IKONLAR.tamEkran;
@@ -3036,32 +3069,37 @@
   }
 
   function tamEkranKapat() {
-    var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    if (!aktif) return;
+    ustTamEkranAktif = false;
+    var cikti = false;
     try {
-      if (document.exitFullscreen) document.exitFullscreen();
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        cikti = true;
+        var r1 = document.exitFullscreen();
+        if (r1 && typeof r1.catch === "function") r1.catch(function () {});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        cikti = true;
+        document.webkitExitFullscreen();
+      }
     } catch (_) {}
+    if (!cikti && global.self !== global.top) {
+      try { global.top.postMessage({ tip: "nx-tamekran", aktif: false }, "*"); } catch (_) {}
+    }
   }
 
-  function tamEkranTetikle() {
+  function tamEkranTetikle(ev) {
+    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
     if (pwaStandaloneMi()) return;
-    var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    try {
-      if (aktif) {
-        try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "0"); } catch (_) {}
-        tamEkranKapat();
-      } else {
-        try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "1"); } catch (_) {}
-        tamEkranAc();
-      }
-      tamEkranAyarSecicileriSenkronla();
-    } catch (_) {}
+    var apiAktif = tamEkranAktifMi();
+    var hedef = !apiAktif;
+    tamEkranTercihYaz(hedef ? "1" : "0");
+    if (hedef) tamEkranAc();
+    else tamEkranKapat();
+    tamEkranButonGuncelle(hedef);
+    tamEkranAyarSecicileriSenkronla();
   }
 
   function tamEkranAyarSecicileriSenkronla() {
-    var seciliVal = "0";
-    try { seciliVal = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1" ? "1" : "0"; } catch (_) {}
+    var seciliVal = tamEkranTercihOku() ? "1" : "0";
     var seciciler = document.querySelectorAll("[data-nx-tamekran-secici]");
     for (var i = 0; i < seciciler.length; i++) {
       var el = seciciler[i];
@@ -3095,13 +3133,14 @@
         var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value]");
         for (var j = 0; j < btns.length; j++) {
           (function (btn) {
-            btn.addEventListener("click", function () {
+            btn.addEventListener("click", function (ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
               var nv = btn.getAttribute("data-value") === "1" ? "1" : "0";
-              try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, nv); } catch (_) {}
+              tamEkranTercihYaz(nv);
               if (nv === "1") tamEkranAc();
               else tamEkranKapat();
               tamEkranAyarSecicileriSenkronla();
-              tamEkranButonGuncelle();
+              tamEkranButonGuncelle(nv === "1");
               if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
                 try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
               }
@@ -3115,15 +3154,14 @@
       (function (btn) {
         if (btn.getAttribute("data-nx-te-tbagli") === "1") return;
         btn.setAttribute("data-nx-te-tbagli", "1");
-        btn.addEventListener("click", function () {
-          var suAn = "0";
-          try { suAn = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1" ? "1" : "0"; } catch (_) {}
-          var nv = suAn === "1" ? "0" : "1";
-          try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, nv); } catch (_) {}
+        btn.addEventListener("click", function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          var nv = tamEkranTercihOku() ? "0" : "1";
+          tamEkranTercihYaz(nv);
           if (nv === "1") tamEkranAc();
           else tamEkranKapat();
           tamEkranAyarSecicileriSenkronla();
-          tamEkranButonGuncelle();
+          tamEkranButonGuncelle(nv === "1");
           if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
             try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
           }
@@ -3517,11 +3555,29 @@
       }
     }
 
+    if (isAna && odyolojiHostMu() && !anaButonuVarMi(nav)) {
+      var portalAnaBtn = butonOlustur("nxBarAnaBtn", "Ana Sayfa", IKONLAR.ana, "nextr.tr Ana Portalına Dön", function () {
+        ustPencereyeGit("https://nextr.tr/");
+      });
+      portalAnaBtn.setAttribute("data-nx-ana", "1");
+      if (nav.firstChild) nav.insertBefore(portalAnaBtn, nav.firstChild);
+      else nav.appendChild(portalAnaBtn);
+    }
+
     if (!pwaMod) {
       var tamEkranBtn = butonOlustur("nxBarTamEkranBtn", "Tam Ekran", IKONLAR.tamEkran, "Tam Ekran Aç / Kapat", tamEkranTetikle);
       if (isAna) {
         var indirBtn = butonOlustur("nxBarIndirBtn", "İndir", IKONLAR.indir, "Uygulamayı Kur / Ayarları İndir", indirTetikle);
-        if (nav.firstChild) {
+        var odyAnaSonrasi = nav.querySelector("#nxBarAnaBtn, [data-nx-ana='1']");
+        if (odyAnaSonrasi) {
+          if (odyAnaSonrasi.nextSibling) {
+            nav.insertBefore(indirBtn, odyAnaSonrasi.nextSibling);
+            nav.insertBefore(tamEkranBtn, indirBtn);
+          } else {
+            nav.appendChild(tamEkranBtn);
+            nav.appendChild(indirBtn);
+          }
+        } else if (nav.firstChild) {
           nav.insertBefore(indirBtn, nav.firstChild);
           nav.insertBefore(tamEkranBtn, indirBtn);
         } else {
@@ -3533,8 +3589,8 @@
         if (anaSonrasi && anaSonrasi.nextSibling) nav.insertBefore(tamEkranBtn, anaSonrasi.nextSibling);
         else nav.appendChild(tamEkranBtn);
       }
-      document.addEventListener("fullscreenchange", tamEkranButonGuncelle);
-      document.addEventListener("webkitfullscreenchange", tamEkranButonGuncelle);
+      document.addEventListener("fullscreenchange", function () { tamEkranButonGuncelle(); });
+      document.addEventListener("webkitfullscreenchange", function () { tamEkranButonGuncelle(); });
       tamEkranButonGuncelle();
     }
 
@@ -3566,10 +3622,8 @@
         if (pwaStandaloneMi()) return;
         var t = ev.target && typeof ev.target.closest === "function" ? ev.target : null;
         if (!t) return;
-        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del, [data-nx-tamekran-secici]") || _gezinmeMuafMi(t) || _sayfaGecisiMi(t)) return;
-        var kayitliAktif = false;
-        try { kayitliAktif = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1"; } catch (_) {}
-        if (kayitliAktif) {
+        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del, [data-nx-tamekran-secici], [data-nx-tamekran-toggle]") || _gezinmeMuafMi(t) || _sayfaGecisiMi(t)) return;
+        if (tamEkranTercihOku()) {
           tamEkranAc();
         }
       };
