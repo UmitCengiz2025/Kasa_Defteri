@@ -983,14 +983,22 @@
 
   function ttsSunucuAdresi() {
     try {
-      var ozel = String(global.localStorage.getItem("nx_tts_sunucu_url") || "").trim();
+      var ozel = String(global.localStorage.getItem("nx_tts_sunucu_url") || global.localStorage.getItem("nx_odyoloji_api_url") || "").trim();
       if (ozel) return ozel.replace(/\/+$/, "");
     } catch (_) {}
     try {
-      var host = String(global.location.hostname || "");
+      if (global.SUDELOJI_API_BASE) {
+        return String(global.SUDELOJI_API_BASE).trim().replace(/\/+$/, "");
+      }
+    } catch (_) {}
+    try {
+      var host = String(global.location.hostname || "").toLowerCase();
       var port = String(global.location.port || "");
       if ((host === "127.0.0.1" || host === "localhost") && port === "5055") {
         return global.location.origin;
+      }
+      if (host === "odyoloji.nextr.tr" || host === "sudeloji.nextr.tr") {
+        return "https://odyoloji-api.nextr.tr";
       }
     } catch (_) {}
     return "http://127.0.0.1:5055";
@@ -2317,9 +2325,13 @@
       document.getElementById("btnOlcumKaydet").click();
       return "Aktif ölçüm sonucu vaka arşivine kaydedildi.";
     }
+    if (q.indexOf("geri") !== -1) {
+      geriGit();
+      return "Önceki ekrana dönülüyor.";
+    }
     if (q.indexOf("ana") !== -1 || q.indexOf("portal") !== -1) {
-      location.href = "https://nextr.tr";
-      return "nextr.tr ana portalına geçiliyor.";
+      ustPencereyeGit(anaPortalAdresiBul());
+      return odyolojiHostMu() ? "odyoloji.nextr.tr ana sayfasına geçiliyor." : "Ana sayfaya geçiliyor.";
     }
 
     var baslik = (document.querySelector(".nx-a5-brand") || {}).textContent || document.title;
@@ -2455,19 +2467,21 @@
     drw.hidden = false;
     var btn = document.getElementById("nxBarCikisBtn");
     if (btn) btn.classList.add("is-active");
+    var hedefUrl = anaPortalAdresiBul();
+    var hedefAd = odyolojiHostMu() ? "odyoloji.nextr.tr" : "ana sayfa";
     drw.innerHTML =
       '<div class="nx-tool-drawer-head">' +
         '<strong>Güvenli Oturum Çıkışı</strong>' +
         '<button type="button" class="nx-a5-btn" id="nxDrawerCloseBtn" style="height:26px;font-size:11.5px;">İptal</button>' +
       '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
-        '<span style="font-size:12.5px;">Geçici oturum önbelleği temizlenecek ve <strong>nextr.tr</strong> ana portalına dönülecektir. Yerel kayıtlı verileriniz korunur.</span>' +
+        '<span style="font-size:12.5px;">Geçici oturum önbelleği temizlenecek ve <strong>' + htmlKacis(hedefAd) + '</strong> ekranına dönülecektir. Yerel kayıtlı verileriniz korunur.</span>' +
         '<button type="button" class="nx-a5-btn" id="nxOnayCikisBtn">Çıkışı Onayla</button>' +
       '</div>';
     document.getElementById("nxDrawerCloseBtn").addEventListener("click", cekmeceKapat);
     document.getElementById("nxOnayCikisBtn").addEventListener("click", function () {
       try { global.sessionStorage.clear(); } catch (_) {}
-      location.href = "https://nextr.tr";
+      ustPencereyeGit(hedefUrl);
     });
   }
 
@@ -2600,9 +2614,17 @@
     }
   }
 
+  function odyolojiHostMu() {
+    var host = String((global.location && global.location.hostname) || "").toLowerCase();
+    return host === "odyoloji.nextr.tr" || host === "sudeloji.nextr.tr";
+  }
+
   function anaPortalAdresiBul() {
     var host = String((global.location && global.location.hostname) || "").toLowerCase();
-    if (host === "kasa.nextr.tr" || host === "odyoloji.nextr.tr" || host === "nextr.tr") {
+    if (odyolojiHostMu()) {
+      return "https://odyoloji.nextr.tr/";
+    }
+    if (host === "kasa.nextr.tr" || host === "nextr.tr") {
       return "https://nextr.tr/";
     }
     return "/";
@@ -2612,13 +2634,19 @@
     if (global.history && global.history.length > 1 && document.referrer) {
       try {
         var refHost = new URL(document.referrer).hostname.toLowerCase();
-        if (refHost === String(global.location.hostname || "").toLowerCase() || refHost.indexOf("nextr.tr") !== -1) {
+        var curHost = String(global.location.hostname || "").toLowerCase();
+        if (odyolojiHostMu()) {
+          if (refHost === "odyoloji.nextr.tr" || refHost === "sudeloji.nextr.tr") {
+            global.history.back();
+            return;
+          }
+        } else if (refHost === curHost || refHost.indexOf("nextr.tr") !== -1) {
           global.history.back();
           return;
         }
       } catch (_) {}
     }
-    global.location.href = anaPortalAdresiBul();
+    ustPencereyeGit(anaPortalAdresiBul());
   }
 
   function anaButonuVarMi(nav) {
@@ -2696,7 +2724,7 @@
       }
       if (altMetin === "ana sayfa" || altMetin === "ana" || altMetin === "home" || baslik.indexOf("ana sayfa") !== -1 || el.id === "nxBarAnaBtn") {
         if (sp) sp.textContent = "Ana Sayfa";
-        el.title = "Ana Sayfa (nextr.tr)";
+        el.title = odyolojiHostMu() ? "Ana Sayfa (odyoloji.nextr.tr)" : "Ana Sayfa (nextr.tr)";
         el.setAttribute("data-nx-ana", "1");
         if (el.tagName === "A") el.setAttribute("href", anaPortalAdresiBul());
       }
@@ -2739,7 +2767,7 @@
     var host = String((global.location && global.location.hostname) || "").toLowerCase();
     var yol = String((global.location && global.location.pathname) || "/");
     var kokYolMu = (yol === "/" || /^\/index\.html$/i.test(yol));
-    if (host === "kasa.nextr.tr" || host === "odyoloji.nextr.tr") return false;
+    if (host === "kasa.nextr.tr") return false;
     return kokYolMu;
   }
 
@@ -3285,7 +3313,8 @@
 
     var isAna = anaSayfaMi(nav);
     if (!isAna && !anaButonuVarMi(nav)) {
-      var anaBtn = butonOlustur("nxBarAnaBtn", "Ana Sayfa", IKONLAR.ana, "Ana Sayfa (nextr.tr)", function () {
+      var anaBaslik = odyolojiHostMu() ? "Ana Sayfa (odyoloji.nextr.tr)" : "Ana Sayfa (nextr.tr)";
+      var anaBtn = butonOlustur("nxBarAnaBtn", "Ana Sayfa", IKONLAR.ana, anaBaslik, function () {
         ustPencereyeGit(anaPortalAdresiBul());
       });
       anaBtn.setAttribute("data-nx-ana", "1");
@@ -3356,7 +3385,7 @@
         var link = t.closest("a[href]");
         if (link && link.getAttribute("href")) {
           var hr = String(link.getAttribute("href") || "").trim();
-          var anaHedefMi = link.getAttribute("data-nx-ana") === "1" || /^https?:\/\/nextr\.tr\/?(?:index\.html)?$/i.test(hr);
+          var anaHedefMi = link.getAttribute("data-nx-ana") === "1" || /^https?:\/\/(?:nextr\.tr|odyoloji\.nextr\.tr|sudeloji\.nextr\.tr)\/?(?:index\.html)?$/i.test(hr);
           if (global.self !== global.top && anaHedefMi) {
             ev.preventDefault();
             ev.stopPropagation();
