@@ -552,16 +552,52 @@
 
     if (btn) {
       btn.addEventListener("click", function () {
+        if (global.NexTRUstBar && typeof global.NexTRUstBar.splVuAyarla === "function") {
+          global.NexTRUstBar.splVuAyarla(!global.NexTRUstBar.splVuAcikMi());
+          return;
+        }
         if (splStream) splDurdur("Kapalı", false);
         else splBaslat();
       });
     }
-    try {
-      if (global.sessionStorage.getItem("nx_spl_oturum_aktif") === "1") {
-        splBaslat();
+    function merkeziSenkronla() {
+      if (btn && global.NexTRUstBar && typeof global.NexTRUstBar.splVuAcikMi === "function") {
+        var acik = global.NexTRUstBar.splVuAcikMi();
+        btn.classList.toggle("is-active", acik);
+        btn.setAttribute("aria-pressed", acik ? "true" : "false");
+        if (acik && valEl && valEl.textContent === "Kapalı") valEl.textContent = "Açılıyor...";
       }
-    } catch (_) {}
-    global.addEventListener("pagehide", function () { splDurdur("Kapalı", true); });
+    }
+    merkeziSenkronla();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", merkeziSenkronla);
+    }
+    global.addEventListener("nx-spl-olcum", function (ev) {
+      var d = ev && ev.detail ? ev.detail : null;
+      if (!d) return;
+      if (btn) {
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+      }
+      if (fill) {
+        fill.style.width = Number(d.pct || 0).toFixed(1) + "%";
+        fill.style.backgroundColor = d.renk || "#0d9488";
+      }
+      if (valEl) valEl.textContent = Number(d.dbSpl || 20).toFixed(1) + " dB SPL · " + (d.durumTxt || "Uygun");
+    });
+    global.addEventListener("nx-spl-durum-degisti", function (ev) {
+      var d = ev && ev.detail ? ev.detail : null;
+      if (!d) return;
+      var aktifMi = Boolean(d.aktif && d.canli);
+      if (btn) {
+        btn.classList.toggle("is-active", Boolean(d.aktif));
+        btn.setAttribute("aria-pressed", d.aktif ? "true" : "false");
+      }
+      if (!aktifMi) {
+        if (fill) { fill.style.width = "0%"; fill.style.backgroundColor = ""; }
+        if (valEl) valEl.textContent = d.etiket || "Kapalı";
+      }
+    });
   }
 
   if (document.readyState === "loading") {

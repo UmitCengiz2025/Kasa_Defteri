@@ -13,7 +13,7 @@
   <style>.nx-a5-wrap{padding:10px 14px 16px;} .nx-a5-bar{margin-bottom:8px;padding:6px 0 8px;} .nx-a5-sec{padding:12px 14px;} .nx-a5-sec-head{padding-bottom:6px;margin-bottom:8px;} .nx-a5-footer{margin-top:8px;padding-top:6px;} .nx-api-row{display:flex;align-items:center;gap:6px;} .nx-api-eye{width:34px;height:34px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--nx-border-strong);border-radius:6px;background:var(--nx-surface);color:var(--nx-muted);cursor:pointer;} .nx-api-eye svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;} .nx-dev-act-btn.is-active .nx-dev-act-box{background:var(--nx-accent);border-color:var(--nx-accent);} .nx-dev-act-btn.is-active .nx-dev-act-box svg{stroke:#ffffff;} .nx-dev-act-btn.is-active{color:var(--nx-text);font-weight:600;}</style>
   <script src="static/js/nx_tema_tekil.js?v=20261210v24"></script>
   <script src="static/js/nx_ikon_yonetici.js?v=20261209v14"></script>
-  <script src="static/js/nx_ust_bar.js?v=20261210v26" defer></script>
+  <script src="static/js/nx_ust_bar.js?v=20261210v27" defer></script>
 </head>
 <body>
   <main class="nx-a5-wrap">
@@ -138,6 +138,23 @@
 
         <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
           <div class="nx-ac-ctrl-ust">
+            <span>SPL VU-Metre</span>
+            <strong data-opt-lbl="1">Kapalı</strong>
+          </div>
+          <div class="nx-opt-ico-grid" id="grpMaestroSplVu" data-nx-splvu-secici="1" role="group" aria-label="Site Geneli SPL VU-Metre">
+            <button type="button" class="nx-opt-ico-btn is-active" data-value="0" data-label="Kapalı" aria-pressed="true" title="Ortam SPL Kapalı">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M22 2L2 22"/></svg></span>
+              <span>Kapalı</span>
+            </button>
+            <button type="button" class="nx-opt-ico-btn" data-value="1" data-label="Açık" aria-pressed="false" title="Tüm Sayfalarda Ortam SPL VU-Metre Açık">
+              <span class="nx-opt-ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></span>
+              <span>Açık</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
+          <div class="nx-ac-ctrl-ust">
             <span>Kim Konuşuyor?</span>
             <strong id="lblMaestroKim">Otomatik</strong>
           </div>
@@ -163,6 +180,7 @@
               <span>Akademi</span>
             </button>
           </div>
+          <div id="grpCihazSesleri" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:6px;border-top:1px solid var(--nx-border);"></div>
         </div>
 
         <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
@@ -351,11 +369,71 @@
         else localStorage.setItem("nx_maestro_rol", nv);
         durumYaz("Maestro rolü güncellendi: " + nv);
       });
+      function cihazSesleriniCiz() {
+        var host = document.getElementById("grpCihazSesleri");
+        if (!host) return;
+        var sesler = (typeof bar.tarayiciSesleriListele === "function") ? bar.tarayiciSesleriListele() : [];
+        var secili = (typeof bar.tarayiciSesOku === "function") ? bar.tarayiciSesOku() : "";
+        host.innerHTML = "";
+        var otoBtn = document.createElement("button");
+        otoBtn.type = "button";
+        otoBtn.className = "nx-a5-btn" + (!secili ? " nx-a5-btn-primary" : "");
+        otoBtn.style.height = "26px";
+        otoBtn.style.fontSize = "11px";
+        otoBtn.textContent = "Profil Otomatik";
+        otoBtn.addEventListener("click", function () {
+          if (typeof bar.tarayiciSesAyarla === "function") bar.tarayiciSesAyarla("");
+          cihazSesleriniCiz();
+          var kp = (typeof bar.kimBilgisi === "function") ? bar.kimBilgisi(bar.kimOku ? bar.kimOku() : "oto") : { ad: "Otomatik", onizleme: "Otomatik ses seçildi." };
+          if (typeof bar.seslendir === "function") bar.seslendir(kp.onizleme, { zorla: true });
+          durumYaz("Cihaz sesi: Profil Otomatik (" + kp.ad + ")");
+        });
+        host.appendChild(otoBtn);
+        if (!sesler.length) {
+          var info = document.createElement("span");
+          info.style.fontSize = "11px";
+          info.style.color = "var(--nx-muted)";
+          info.textContent = "Sistem tek dil sesi sunuyor (ton farkı uygulanır).";
+          host.appendChild(info);
+          return;
+        }
+        for (var i = 0; i < Math.min(8, sesler.length); i++) {
+          (function (sv) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "nx-a5-btn" + (secili === sv.name ? " nx-a5-btn-primary" : "");
+            b.style.height = "26px";
+            b.style.fontSize = "11px";
+            var kisa = sv.name.replace(/Microsoft\s+|Google\s+|Online\s+\(Natural\)\s*-\s*/gi, "").slice(0, 22);
+            b.textContent = kisa;
+            b.title = sv.name + " (" + sv.lang + ")";
+            b.addEventListener("click", function () {
+              if (typeof bar.tarayiciSesAyarla === "function") bar.tarayiciSesAyarla(sv.name);
+              cihazSesleriniCiz();
+              if (typeof bar.seslendir === "function") bar.seslendir("Merhaba, seçili cihaz sesi " + kisa + " etkinleştirildi.", { zorla: true });
+              durumYaz("Seçili cihaz sesi: " + sv.name);
+            });
+            host.appendChild(b);
+          })(sesler[i]);
+        }
+      }
+
       var kimCiz = btnGrubuBagla("grpMaestroKim", "lblMaestroKim", curKim, function (nv) {
+        if (typeof bar.tarayiciSesAyarla === "function") bar.tarayiciSesAyarla("");
         if (typeof bar.kimAyarla === "function") bar.kimAyarla(nv);
         else localStorage.setItem("nx_ai_kim", nv);
-        durumYaz("Konuşmacı profili güncellendi: " + nv);
+        cihazSesleriniCiz();
+        var kp = (typeof bar.kimBilgisi === "function") ? bar.kimBilgisi(nv) : { ad: nv, onizleme: "Konuşmacı değiştirildi." };
+        if (typeof bar.seslendir === "function") {
+          bar.seslendir(kp.onizleme || ("Merhaba, ben " + kp.ad + "."), { zorla: true });
+        }
+        var sb = window.__nxSonTtsBilgi || {};
+        durumYaz("Konuşmacı: " + kp.ad + (sb.pitch ? (" · Ton " + sb.pitch + " · " + (sb.sesAd || "Ses")) : ""));
       });
+      cihazSesleriniCiz();
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.addEventListener("voiceschanged", cihazSesleriniCiz); } catch (_) {}
+      }
       var ttsCiz = btnGrubuBagla("grpMaestroTts", "lblMaestroTts", curTts, function (nv) {
         var acik = nv === "1";
         if (typeof bar.ttsAyarla === "function") bar.ttsAyarla(acik);
@@ -537,6 +615,7 @@
       if (rngMasterV) rngMasterV.addEventListener("input", surguKaydet);
 
       if (typeof bar.oscSecicileriBagla === "function") bar.oscSecicileriBagla();
+      if (typeof bar.splVuSecicileriBagla === "function") bar.splVuSecicileriBagla();
 
       document.getElementById("btnMaestroTest").addEventListener("click", function () {
         if (typeof bar.ttsAyarla === "function" && (!bar.ttsAcikMi || !bar.ttsAcikMi())) {
@@ -544,16 +623,20 @@
           ttsCiz("1");
         }
         var bRol = (typeof bar.rolOku === "function") ? bar.rolOku() : "odyolog";
-        var metin = "Maestro AI ses testi başarılı. Aktif rol " + bRol + ", konuşma hızı ve volüm ayarları uygulanıyor.";
+        var bKim = (typeof bar.kimBilgisi === "function" && bar.kimOku) ? bar.kimBilgisi(bar.kimOku()) : { ad: "Otomatik" };
+        var metin = "Merhaba, ben " + bKim.ad + ". Maestro AI ses testi başarılı. Aktif rol " + bRol + ", hız ve volüm ayarları uygulanıyor.";
         if (typeof bar.seslendir === "function") {
           bar.seslendir(metin, { zorla: true });
         }
-        durumYaz("Ses testi başlatıldı (" + bRol + ").");
+        var sb = window.__nxSonTtsBilgi || {};
+        durumYaz("Ses testi: " + bKim.ad + " (" + bRol + ")" + (sb.sesAd ? (" · " + sb.sesAd + " · Ton " + sb.pitch) : ""));
       });
 
       document.getElementById("btnMaestroSifirla").addEventListener("click", function () {
         if (typeof bar.rolAyarla === "function") bar.rolAyarla("odyolog");
         if (typeof bar.kimAyarla === "function") bar.kimAyarla("oto");
+        if (typeof bar.tarayiciSesAyarla === "function") bar.tarayiciSesAyarla("");
+        if (typeof bar.splVuAyarla === "function") bar.splVuAyarla(false);
         if (typeof bar.ttsAyarla === "function") bar.ttsAyarla(false);
         if (typeof bar.otoYorumAyarla === "function") bar.otoYorumAyarla(true);
         if (typeof bar.uslupAyarla === "function") bar.uslupAyarla("rehber");
@@ -563,6 +646,7 @@
         sesAyarKaydetYerel(varsayilanSes);
         rolCiz("odyolog");
         kimCiz("oto");
+        cihazSesleriniCiz();
         ttsCiz("0");
         otoCiz("1");
         uslupCiz("rehber");
