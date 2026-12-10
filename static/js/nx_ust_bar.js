@@ -13,6 +13,9 @@
     "Ana Sayfa": "Home",
     "Tam Ekran": "Fullscreen",
     "Küçült": "Exit Full",
+    "Tam Ekran Modu": "Fullscreen Mode",
+    "Kapalı (Bildirimsiz)": "Off (No Prompt)",
+    "Açık (Manuel)": "On (Manual)",
     "İndir": "Install",
     "Favori": "Fav",
     "Favoriler": "Favorites",
@@ -184,20 +187,24 @@
     for (var i = 0; i < seciciler.length; i++) {
       var el = seciciler[i];
       el.setAttribute("data-value", aktifDil);
-      var lbl = el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
+      var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
+      var lbl = kutu ? kutu.querySelector("[data-opt-lbl]") : el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
       var hidden = el.querySelector(':scope > input[type="hidden"]');
-      var opts = el.querySelectorAll(".nx-gs-opt");
+      var opts = el.querySelectorAll(".nx-gs-opt, .nx-ac-freq-btn[data-value]");
       var seciliMetin = "";
       for (var j = 0; j < opts.length; j++) {
         var esit = opts[j].getAttribute("data-value") === aktifDil;
         opts[j].classList.toggle("is-selected", esit);
+        opts[j].classList.toggle("is-active", esit);
         if (esit) {
           opts[j].setAttribute("data-selected", "1");
           opts[j].setAttribute("aria-selected", "true");
-          seciliMetin = opts[j].textContent;
+          opts[j].setAttribute("aria-pressed", "true");
+          seciliMetin = opts[j].textContent.trim();
         } else {
           opts[j].removeAttribute("data-selected");
           opts[j].setAttribute("aria-selected", "false");
+          opts[j].setAttribute("aria-pressed", "false");
         }
       }
       if (lbl && seciliMetin) lbl.textContent = seciliMetin;
@@ -281,8 +288,19 @@
             dilAyarla(opt.getAttribute("data-value") || "tr");
           });
         }
+        var freqBtns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        for (var fb = 0; fb < freqBtns.length; fb++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              dilAyarla(btn.getAttribute("data-value") || "tr");
+              if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+                try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+              }
+            });
+          })(freqBtns[fb]);
+        }
         el.addEventListener("change", function () {
-          var opt = el.querySelector(".nx-gs-opt.is-selected");
+          var opt = el.querySelector(".nx-gs-opt.is-selected, .nx-ac-freq-btn.is-active");
           var v = (opt && opt.getAttribute("data-value")) || el.value || el.getAttribute("data-value") || "tr";
           dilAyarla(v);
         });
@@ -448,20 +466,24 @@
     for (var i = 0; i < seciciler.length; i++) {
       var el = seciciler[i];
       el.setAttribute("data-value", aktifStil);
-      var lbl = el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
+      var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
+      var lbl = kutu ? kutu.querySelector("[data-opt-lbl]") : el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
       var hidden = el.querySelector(':scope > input[type="hidden"]');
-      var opts = el.querySelectorAll(".nx-gs-opt");
+      var opts = el.querySelectorAll(".nx-gs-opt, .nx-ac-freq-btn[data-value]");
       var seciliMetin = "";
       for (var j = 0; j < opts.length; j++) {
         var esit = opts[j].getAttribute("data-value") === aktifStil;
         opts[j].classList.toggle("is-selected", esit);
+        opts[j].classList.toggle("is-active", esit);
         if (esit) {
           opts[j].setAttribute("data-selected", "1");
           opts[j].setAttribute("aria-selected", "true");
-          seciliMetin = opts[j].textContent;
+          opts[j].setAttribute("aria-pressed", "true");
+          seciliMetin = opts[j].textContent.trim();
         } else {
           opts[j].removeAttribute("data-selected");
           opts[j].setAttribute("aria-selected", "false");
+          opts[j].setAttribute("aria-pressed", "false");
         }
       }
       if (lbl && seciliMetin) lbl.textContent = seciliMetin;
@@ -525,8 +547,19 @@
             oscStilAyarla(opt.getAttribute("data-value") || "cizgi");
           });
         }
+        var freqBtns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        for (var fb = 0; fb < freqBtns.length; fb++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              oscStilAyarla(btn.getAttribute("data-value") || "cizgi");
+              if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+                try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+              }
+            });
+          })(freqBtns[fb]);
+        }
         el.addEventListener("change", function () {
-          var opt = el.querySelector(".nx-gs-opt.is-selected");
+          var opt = el.querySelector(".nx-gs-opt.is-selected, .nx-ac-freq-btn.is-active");
           var v = (opt && opt.getAttribute("data-value")) || el.value || el.getAttribute("data-value") || "cizgi";
           oscStilAyarla(v);
         });
@@ -1644,6 +1677,16 @@
     return !anaSayfaMi(nav);
   }
 
+  function pwaStandaloneMi() {
+    try {
+      if (global.matchMedia && (global.matchMedia("(display-mode: standalone)").matches || global.matchMedia("(display-mode: fullscreen)").matches)) {
+        return true;
+      }
+      if (global.navigator && global.navigator.standalone === true) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function tamEkranButonGuncelle() {
     var btn = document.getElementById("nxBarTamEkranBtn");
     if (!btn) return;
@@ -1660,6 +1703,7 @@
   }
 
   function tamEkranAc() {
+    if (pwaStandaloneMi()) return;
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
     var docEl = document.documentElement;
     try {
@@ -1670,19 +1714,76 @@
     } catch (_) {}
   }
 
+  function tamEkranKapat() {
+    var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!aktif) return;
+    try {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (_) {}
+  }
+
   function tamEkranTetikle() {
-    var docEl = document.documentElement;
+    if (pwaStandaloneMi()) return;
     var aktif = !!(document.fullscreenElement || document.webkitFullscreenElement);
     try {
       if (aktif) {
         try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "0"); } catch (_) {}
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        tamEkranKapat();
       } else {
         try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "1"); } catch (_) {}
         tamEkranAc();
       }
+      tamEkranAyarSecicileriSenkronla();
     } catch (_) {}
+  }
+
+  function tamEkranAyarSecicileriSenkronla() {
+    var seciliVal = "0";
+    try { seciliVal = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1" ? "1" : "0"; } catch (_) {}
+    var seciciler = document.querySelectorAll("[data-nx-tamekran-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      var el = seciciler[i];
+      var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
+      var lbl = kutu ? kutu.querySelector("[data-opt-lbl]") : null;
+      var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+      var seciliTxt = "";
+      for (var j = 0; j < btns.length; j++) {
+        var esit = btns[j].getAttribute("data-value") === seciliVal;
+        btns[j].classList.toggle("is-active", esit);
+        btns[j].classList.toggle("is-selected", esit);
+        btns[j].setAttribute("aria-pressed", esit ? "true" : "false");
+        if (esit) seciliTxt = btns[j].textContent.trim();
+      }
+      if (lbl && seciliTxt) lbl.textContent = seciliTxt;
+    }
+  }
+
+  function tamEkranAyarSecicileriBagla() {
+    var seciciler = document.querySelectorAll("[data-nx-tamekran-secici]");
+    for (var i = 0; i < seciciler.length; i++) {
+      (function (el) {
+        if (el.getAttribute("data-nx-te-bagli") === "1") return;
+        el.setAttribute("data-nx-te-bagli", "1");
+        var btns = el.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        for (var j = 0; j < btns.length; j++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              var nv = btn.getAttribute("data-value") === "1" ? "1" : "0";
+              try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, nv); } catch (_) {}
+              if (nv === "1") tamEkranAc();
+              else tamEkranKapat();
+              tamEkranAyarSecicileriSenkronla();
+              tamEkranButonGuncelle();
+              if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+                try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+              }
+            });
+          })(btns[j]);
+        }
+      })(seciciler[i]);
+    }
+    tamEkranAyarSecicileriSenkronla();
   }
 
   function indirTetikle() {
@@ -1803,7 +1904,7 @@
 
     mevcutLinkleriNormalizeEt(nav);
 
-    if (anaSayfaMi(nav)) {
+    if (anaSayfaMi(nav) && !pwaStandaloneMi()) {
       var tamEkranBtn = butonOlustur("nxBarTamEkranBtn", "Tam Ekran", IKONLAR.tamEkran, "Tam Ekran Aç / Kapat", tamEkranTetikle);
       var indirBtn = butonOlustur("nxBarIndirBtn", "İndir", IKONLAR.indir, "Uygulamayı Kur / Ayarları İndir", indirTetikle);
       if (nav.firstChild) {
@@ -1825,8 +1926,8 @@
       global.addEventListener("nx-favoriler-degisti", favoriButonuGuncelle);
     }
 
-    var _tamEkranSecici = ".nx-ico-tile, .nx-ico-strip a, .nx-ico-strip button, .nx-ico-sub a, .nx-ico-sub button, .nx-fav-item, .nx-a5-nav-link, .nx-proj-card, .nx-a5-row, .nx-a5-footer a, .nx-ama-tab-btn, [data-nx-grup] button, [data-nx-grup] a, a[href]";
-    if (!global._nxOtoTamEkranDinleyici) {
+    // Otomatik tam ekran kaldırıldı: yalnızca kullanıcı manuel Tam Ekran açtıysa yeni sayfada koru (PWA standalone modunda hiç tetiklenmez)
+    if (!global._nxOtoTamEkranDinleyici && !pwaStandaloneMi()) {
       global._nxOtoTamEkranDinleyici = true;
       var _gezinmeMuafMi = function (t) {
         if (!t) return false;
@@ -1843,18 +1944,13 @@
         return !!(hr && hr !== "#" && hr.indexOf("javascript:") !== 0);
       };
       var _tamEkranYakalayici = function (ev) {
+        if (pwaStandaloneMi()) return;
         var t = ev.target && typeof ev.target.closest === "function" ? ev.target : null;
         if (!t) return;
-        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del") || _gezinmeMuafMi(t)) return;
-        var ikonMu = !!t.closest(_tamEkranSecici);
+        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del, [data-nx-tamekran-secici]") || _gezinmeMuafMi(t) || _sayfaGecisiMi(t)) return;
         var kayitliAktif = false;
         try { kayitliAktif = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1"; } catch (_) {}
-        if (ikonMu) {
-          try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "1"); } catch (_) {}
-          if (!_sayfaGecisiMi(t)) {
-            tamEkranAc();
-          }
-        } else if (kayitliAktif) {
+        if (kayitliAktif) {
           tamEkranAc();
         }
       };
@@ -1895,6 +1991,7 @@
     temaButonunuGuncelle();
     oscSecicileriBagla();
     dilSecicileriBagla();
+    tamEkranAyarSecicileriBagla();
     etkilesimYorumOlaylariniBagla();
     global.addEventListener("nx-tema-degisti", temaButonunuGuncelle);
     if (global.speechSynthesis && typeof global.speechSynthesis.getVoices === "function") {
@@ -1927,7 +2024,9 @@
     oscSecicileriBagla: oscSecicileriBagla,
     dilOku: dilOku,
     dilAyarla: dilAyarla,
-    dilSecicileriBagla: dilSecicileriBagla
+    dilSecicileriBagla: dilSecicileriBagla,
+    pwaStandaloneMi: pwaStandaloneMi,
+    tamEkranAyarSecicileriBagla: tamEkranAyarSecicileriBagla
   };
 
   global.NexTRDil = {

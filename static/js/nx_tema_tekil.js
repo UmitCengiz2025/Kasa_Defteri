@@ -35,12 +35,26 @@
 
   function uygula(tema, kaydet) {
     var hedef = gecerliMi(tema) ? tema : "light";
+    var renk = hedef === "dark" ? "#0f1115" : (hedef === "renkli" ? "#f3f7fc" : "#ffffff");
     if (document.documentElement) {
       document.documentElement.setAttribute("data-theme", hedef);
+      document.documentElement.style.colorScheme = (hedef === "dark" ? "dark" : "light");
       if (document.body) {
         document.body.setAttribute("data-theme", hedef);
       }
     }
+    try {
+      var head = document.head || document.getElementsByTagName("head")[0];
+      if (head) {
+        var mt = head.querySelector('meta[name="theme-color"]');
+        if (!mt) {
+          mt = document.createElement("meta");
+          mt.setAttribute("name", "theme-color");
+          head.appendChild(mt);
+        }
+        mt.setAttribute("content", renk);
+      }
+    } catch (_) {}
     if (kaydet !== false) {
       try {
         global.localStorage.setItem(ANAHTAR, hedef);
@@ -58,16 +72,28 @@
     var seciciler = document.querySelectorAll("[data-nx-tema-secici]");
     for (var i = 0; i < seciciler.length; i++) {
       var el = seciciler[i];
-      if (el.value !== aktifTema) {
-        el.value = aktifTema;
-      }
-      var butonlar = el.querySelectorAll("[data-tema-deger]");
+      el.setAttribute("data-value", aktifTema);
+      try { if (el.value !== aktifTema) el.value = aktifTema; } catch (_) {}
+      var kutu = el.closest ? el.closest(".nx-ac-ctrl-kutu") : null;
+      var lblEl = kutu ? kutu.querySelector("[data-opt-lbl]") : el.querySelector(":scope > .nx-gs-trigger > .nx-gs-label");
+      var seciliMetin = "";
+      var butonlar = el.querySelectorAll("[data-tema-deger], .nx-ac-freq-btn[data-value], .nx-gs-opt[data-value]");
       for (var j = 0; j < butonlar.length; j++) {
         var btn = butonlar[j];
-        var secili = btn.getAttribute("data-tema-deger") === aktifTema;
+        var val = btn.getAttribute("data-tema-deger") || btn.getAttribute("data-value");
+        var secili = val === aktifTema;
         btn.setAttribute("aria-pressed", secili ? "true" : "false");
         btn.classList.toggle("aktif", secili);
+        btn.classList.toggle("is-active", secili);
+        btn.classList.toggle("is-selected", secili);
+        if (secili) {
+          btn.setAttribute("data-selected", "1");
+          seciliMetin = btn.textContent.trim();
+        } else {
+          btn.removeAttribute("data-selected");
+        }
       }
+      if (lblEl && seciliMetin) lblEl.textContent = seciliMetin;
     }
   }
 
@@ -79,17 +105,20 @@
         if (el.dataset.nxTemaBagli === "1") return;
         el.dataset.nxTemaBagli = "1";
         el.addEventListener("change", function (ev) {
-          var deger = (ev && ev.detail && ev.detail.value) || el.value;
+          var deger = (ev && ev.detail && ev.detail.value) || el.value || el.getAttribute("data-value");
           if (gecerliMi(deger)) {
             uygula(deger, true);
           }
         });
-        var butonlar = el.querySelectorAll("[data-tema-deger]");
+        var butonlar = el.querySelectorAll("[data-tema-deger], .nx-ac-freq-btn[data-value], .nx-gs-opt[data-value]");
         for (var j = 0; j < butonlar.length; j++) {
           butonlar[j].addEventListener("click", function () {
-            var d = this.getAttribute("data-tema-deger");
+            var d = this.getAttribute("data-tema-deger") || this.getAttribute("data-value");
             if (gecerliMi(d)) {
               uygula(d, true);
+              if (global.NexTRTactile && typeof global.NexTRTactile.tick === "function") {
+                try { global.NexTRTactile.tick(0, 0.8); } catch (_) {}
+              }
             }
           });
         }
