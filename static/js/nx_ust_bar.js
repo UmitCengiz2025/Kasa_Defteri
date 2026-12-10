@@ -1589,6 +1589,7 @@
       if (altMetin === "geri" || altMetin === "← geri") {
         if (sp) sp.textContent = "Geri";
         el.title = "Önceki Sayfa / Ana Portal (← Geri)";
+        el.setAttribute("data-nx-geri", "1");
       }
     }
   }
@@ -1821,27 +1822,43 @@
     var _tamEkranSecici = ".nx-ico-tile, .nx-ico-strip a, .nx-ico-strip button, .nx-ico-sub a, .nx-ico-sub button, .nx-fav-item, .nx-a5-nav-link, .nx-proj-card, .nx-a5-row, .nx-a5-footer a, .nx-ama-tab-btn, [data-nx-grup] button, [data-nx-grup] a, a[href]";
     if (!global._nxOtoTamEkranDinleyici) {
       global._nxOtoTamEkranDinleyici = true;
+      var _geriTiklamasiMi = function (t) {
+        if (!t) return false;
+        if (t.closest("#nxBarGeriBtn, [data-nx-geri='1']")) return true;
+        var ab = t.closest("a, button");
+        if (!ab) return false;
+        var txt = String(ab.textContent || "").trim().toLowerCase();
+        return txt === "geri" || txt === "← geri";
+      };
+      var _sayfaGecisiMi = function (t) {
+        var lnk = t && t.closest ? t.closest("a[href]") : null;
+        if (!lnk) return false;
+        var hr = String(lnk.getAttribute("href") || "").trim();
+        return !!(hr && hr !== "#" && hr.indexOf("javascript:") !== 0);
+      };
       var _tamEkranYakalayici = function (ev) {
         var t = ev.target && typeof ev.target.closest === "function" ? ev.target : null;
         if (!t) return;
-        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del")) return;
+        if (t.closest("#nxBarTamEkranBtn, #nxDrawerCloseBtn, .nx-fav-del") || _geriTiklamasiMi(t)) return;
         var ikonMu = !!t.closest(_tamEkranSecici);
         var kayitliAktif = false;
         try { kayitliAktif = global.localStorage.getItem(OTO_TAM_EKRAN_ANAHTAR) === "1"; } catch (_) {}
         if (ikonMu) {
           try { global.localStorage.setItem(OTO_TAM_EKRAN_ANAHTAR, "1"); } catch (_) {}
-          tamEkranAc();
+          if (!_sayfaGecisiMi(t)) {
+            tamEkranAc();
+          }
         } else if (kayitliAktif) {
           tamEkranAc();
         }
       };
-      document.addEventListener("pointerdown", _tamEkranYakalayici, true);
-      document.addEventListener("click", _tamEkranYakalayici, true);
+      document.addEventListener("click", _tamEkranYakalayici, false);
     }
 
     var isAna = anaSayfaMi(nav);
     if (!isAna && !geriButonuVarMi(nav)) {
       var geriBtn = butonOlustur("nxBarGeriBtn", "Geri", IKONLAR.geri, "Önceki Sayfa / Ana Portal", geriGit);
+      geriBtn.setAttribute("data-nx-geri", "1");
       if (nav.firstChild) nav.insertBefore(geriBtn, nav.firstChild);
       else nav.appendChild(geriBtn);
     }
