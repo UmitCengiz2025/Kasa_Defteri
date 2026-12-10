@@ -753,10 +753,20 @@ a:hover {
     gap: 10px 8px;
     padding: 10px 8px;
   }
+  .nx-ayar-simge-host .nx-ico-strip {
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)) !important;
+    gap: 8px;
+    padding: 10px;
+  }
   .nx-ico-box {
     width: 76px;
     height: 68px;
     padding: 10px;
+  }
+  .nx-ayar-simge-host .nx-ico-box {
+    width: 56px;
+    height: 46px;
+    padding: 0;
   }
   .nx-ico-box svg {
     width: 44px;
@@ -1168,7 +1178,7 @@ a:hover {
 }
 
 .nx-dev-act-box {
-  width: 54px;
+  width: 56px;
   height: 46px;
   border: 1px solid var(--nx-border-strong);
   border-radius: 8px;
@@ -1180,8 +1190,8 @@ a:hover {
 }
 
 .nx-dev-act-box svg {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   stroke: var(--nx-accent);
   stroke-width: 1.6;
   fill: none;
@@ -1352,4 +1362,33 @@ html[data-motion="reduced"] *::after {
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Ayarlar Sayfasındaki Üst Simge Şeridi (Diğer Seçim ve Eylem Butonlarıyla Birebir Eşit 56x46 px) */
+.nx-ayar-simge-host .nx-ico-strip {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.nx-ayar-simge-host .nx-ico-tile {
+  font-size: 11.5px;
+  font-weight: 500;
+  gap: 4px;
+  padding: 2px;
+}
+
+.nx-ayar-simge-host .nx-ico-box {
+  width: 56px;
+  height: 46px;
+  padding: 0;
+  border-radius: 8px;
+  border-color: var(--nx-border-strong);
+}
+
+.nx-ayar-simge-host .nx-ico-box svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.6;
 }

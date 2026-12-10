@@ -10,11 +10,11 @@
   <title>Ayarlar · Kasa Defteri</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="static/img/logo_aa.png">
-  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v22">
-  <link rel="stylesheet" href="static/css/kasa_a5.css?v=20261210v19">
+  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v23">
+  <link rel="stylesheet" href="static/css/kasa_a5.css?v=20261210v23">
   <script src="static/js/nx_tema_tekil.js?v=20261210v22"></script>
   <script src="static/js/nx_tactile_cihaz.js?v=20261210v22"></script>
-  <script src="static/js/nx_dil.js?v=20261210v21"></script>
+  <script src="static/js/nx_dil.js?v=20261210v23"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -35,7 +35,7 @@
   </header>
 
   <main id="secAyarlar" class="screen active">
-    <div id="kasaAyarSimgeHost" style="margin-bottom:10px;"></div>
+    <div id="kasaAyarSimgeHost" class="nx-ayar-simge-host" style="margin-bottom:10px;"></div>
     <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:stretch;">
       <div class="nx-ac-ctrl-kutu" style="margin-bottom:0;">
         <div class="nx-ac-ctrl-ust">
@@ -113,13 +113,7 @@
     </div>
 
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-      <div class="nx-dev-act-grid" style="margin-bottom:0;">
-        <button type="button" id="btnKasaAyarKaydet" class="nx-dev-act-btn is-primary" onclick="kasaAyarKaydetBildir()" title="Ayarları Kaydet">
-          <span class="nx-dev-act-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h11l3 3v11H5z"/><path d="M9 5v5h6V5"/><path d="M8 19v-5h8v5"/></svg></span>
-          <span>Kaydet</span>
-        </button>
-      </div>
-      <span id="kasaAyarDurum" style="font-size:12px;color:var(--muted);">Değişiklikler anında tarayıcı belleğine yazılır.</span>
+      <span id="kasaAyarDurum" style="font-size:12px;color:var(--muted);">Tüm ayar değişiklikleri anında dinamik olarak kaydedilir ve devrededir.</span>
     </div>
   </main>
 
@@ -135,7 +129,7 @@
 <script src="static/js/kasa_core.js?v=20261209v14"></script>
 <script src="static/js/nx_ikon_yonetici.js?v=20261209v14"></script>
 <script src="static/js/nx_simge_secici.js?v=20261210v20"></script>
-<script src="static/js/nx_ust_bar.js?v=20261210v21" defer></script>
+<script src="static/js/nx_ust_bar.js?v=20261210v23" defer></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (window.NexTRTactile) window.NexTRTactile.bindSettingsCheckbox("kasaTactileChk", "btnKasaTactileTest");

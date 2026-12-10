@@ -8,12 +8,12 @@
   <style id="nx-first-paint">html,body{background-color:#ffffff;color:#111111;}html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0f1115;color:#f3f4f6;}html[data-theme="renkli"],html[data-theme="renkli"] body{background-color:#f3f7fc;color:#0f172a;}</style>
   <title>Diller · Kasa Defteri</title>
   <link rel="icon" type="image/png" href="static/img/logo_aa.png">
-  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v21">
+  <link rel="stylesheet" href="static/css/nx_a5_tek_standart.css?v=20261210v23">
   <style>.nx-a5-wrap{padding:10px 14px 16px;} .nx-a5-bar{margin-bottom:8px;padding:4px 0 6px;} .nx-a5-sec{padding:10px 14px;} .nx-a5-sec-head{padding-bottom:6px;margin-bottom:8px;} .nx-a5-footer{margin-top:8px;padding-top:6px;}</style>
   <link rel="manifest" href="manifest.json">
-  <script src="static/js/nx_tema_tekil.js?v=20261210v21"></script>
-  <script src="static/js/nx_dil.js?v=20261210v21"></script>
-  <script src="static/js/nx_ust_bar.js?v=20261210v21" defer></script>
+  <script src="static/js/nx_tema_tekil.js?v=20261210v22"></script>
+  <script src="static/js/nx_dil.js?v=20261210v23"></script>
+  <script src="static/js/nx_ust_bar.js?v=20261210v23" defer></script>
 </head>
 <body>
   <main class="nx-a5-wrap">
@@ -38,11 +38,11 @@
         <h1 id="dil-h1">Diller (25 Dil Seçimi)</h1>
       </div>
 
-      <div class="nx-a5-result" id="dilSeciliOzet" style="margin-bottom:10px;">
-        Aktif Dil: 🇹🇷 Türkçe (tr · LTR)
+      <div class="nx-a5-result" id="dilSeciliOzet" data-no-i18n="1" style="margin-bottom:10px;">
+        ✓ Aktif Dil: 🇹🇷 Türkçe (tr · LTR)
       </div>
 
-      <div class="nx-flag-grid" id="dilBayrakGrup" data-nx-dil-secici="1" role="group" aria-label="25 Dil Bayraklı Seçim">
+      <div class="nx-flag-grid" id="dilBayrakGrup" data-nx-dil-secici="1" data-no-i18n="1" role="group" aria-label="25 Dil Bayraklı Seçim">
         <button type="button" class="nx-flag-btn is-active" data-value="tr" data-label="Türkçe" data-flag="🇹🇷" data-rtl="0" aria-pressed="true">
           <span class="nx-flag-box" aria-hidden="true">🇹🇷</span>
           <span>Türkçe</span>
@@ -165,21 +165,30 @@
       if (!grp) return;
       var btns = grp.querySelectorAll(".nx-flag-btn[data-value]");
 
-      function guncelleOzet(kod) {
+      function butonMeta(kod) {
         var sKod = String(kod || "tr").toLowerCase();
+        var secili = null;
         for (var i = 0; i < btns.length; i++) {
           var b = btns[i];
           var val = b.getAttribute("data-value") || "tr";
           var aktif = val.toLowerCase() === sKod;
           b.classList.toggle("is-active", aktif);
           b.setAttribute("aria-pressed", aktif ? "true" : "false");
-          if (aktif && ozet) {
-            var fl = b.getAttribute("data-flag") || "";
-            var lbl = b.getAttribute("data-label") || val;
-            var rtl = b.getAttribute("data-rtl") === "1" ? "RTL" : "LTR";
-            ozet.textContent = "Aktif Dil: " + fl + " " + lbl + " (" + val + " · " + rtl + ")";
-          }
+          if (aktif) secili = { fl: b.getAttribute("data-flag") || "", lbl: b.getAttribute("data-label") || val, val: val, rtl: b.getAttribute("data-rtl") === "1" ? "RTL" : "LTR" };
         }
+        return secili;
+      }
+
+      function guncelleOzet(kod, detay) {
+        var meta = butonMeta(kod);
+        if (!meta || !ozet) return;
+        if (detay && detay.durum === "yukleniyor") {
+          ozet.textContent = "⏳ Dil paketi yükleniyor: " + meta.fl + " " + meta.lbl + "...";
+          return;
+        }
+        var paketSayi = (detay && typeof detay.paketSayi === "number") ? detay.paketSayi : 0;
+        var ek = (meta.val !== "tr" && paketSayi > 0) ? (" · " + paketSayi + " terim yüklendi") : "";
+        ozet.textContent = "✓ Aktif Dil: " + meta.fl + " " + meta.lbl + " (" + meta.val + " · " + meta.rtl + ")" + ek;
       }
 
       var bas = (window.NexTRDil && typeof window.NexTRDil.oku === "function")
@@ -191,6 +200,7 @@
         (function (btn) {
           btn.addEventListener("click", function () {
             var nv = btn.getAttribute("data-value") || "tr";
+            if (grp.getAttribute("data-nx-dil-bagli") === "1") return;
             if (window.NexTRDil && typeof window.NexTRDil.uygula === "function") {
               window.NexTRDil.uygula(nv);
             } else if (window.NexTRUstBar && typeof window.NexTRUstBar.dilAyarla === "function") {
@@ -199,13 +209,15 @@
               localStorage.setItem("nx_dil", nv);
               localStorage.setItem("sudeloji_lang", nv);
             }
-            guncelleOzet(nv);
           });
         })(btns[j]);
       }
 
+      window.addEventListener("nx-dil-yukleniyor", function (ev) {
+        if (ev && ev.detail && ev.detail.dil) guncelleOzet(ev.detail.dil, { durum: "yukleniyor" });
+      });
       window.addEventListener("nx-dil-degisti", function (ev) {
-        if (ev && ev.detail && ev.detail.dil) guncelleOzet(ev.detail.dil);
+        if (ev && ev.detail && ev.detail.dil) guncelleOzet(ev.detail.dil, ev.detail);
       });
     });
   </script>

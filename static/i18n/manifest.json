@@ -1,0 +1,282 @@
+{
+  "version": "v3-20261205095846",
+  "generated_utc": "2026-12-05T10:18:53Z",
+  "count": 25,
+  "languages": [
+    {
+      "code": "tr",
+      "name": "Türkçe",
+      "flag": "🇹🇷",
+      "rtl": false,
+      "voice": "tr-TR-EmelNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 0,
+      "tts_count": 83,
+      "pack_url": "/static/i18n/tr/pack.json"
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "flag": "🇬🇧",
+      "rtl": false,
+      "voice": "en-US-JennyNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1860,
+      "tts_count": 50,
+      "pack_url": "/static/i18n/en/pack.json"
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "flag": "🇩🇪",
+      "rtl": false,
+      "voice": "de-DE-KatjaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1974,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/de/pack.json"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "flag": "🇫🇷",
+      "rtl": false,
+      "voice": "fr-FR-DeniseNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/fr/pack.json"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "flag": "🇪🇸",
+      "rtl": false,
+      "voice": "es-ES-ElviraNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/es/pack.json"
+    },
+    {
+      "code": "ar",
+      "name": "العربية",
+      "flag": "🇸🇦",
+      "rtl": true,
+      "voice": "ar-SA-ZariyahNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/ar/pack.json"
+    },
+    {
+      "code": "ru",
+      "name": "Русский",
+      "flag": "🇷🇺",
+      "rtl": false,
+      "voice": "ru-RU-SvetlanaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 46,
+      "pack_url": "/static/i18n/ru/pack.json"
+    },
+    {
+      "code": "zh-CN",
+      "name": "中文 (简体)",
+      "flag": "🇨🇳",
+      "rtl": false,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/zh-CN/pack.json"
+    },
+    {
+      "code": "ja",
+      "name": "日本語",
+      "flag": "🇯🇵",
+      "rtl": false,
+      "voice": "ja-JP-NanamiNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 2051,
+      "tts_count": 52,
+      "pack_url": "/static/i18n/ja/pack.json"
+    },
+    {
+      "code": "ko",
+      "name": "한국어",
+      "flag": "🇰🇷",
+      "rtl": false,
+      "voice": "ko-KR-SunHiNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/ko/pack.json"
+    },
+    {
+      "code": "it",
+      "name": "Italiano",
+      "flag": "🇮🇹",
+      "rtl": false,
+      "voice": "it-IT-ElsaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/it/pack.json"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "flag": "🇧🇷",
+      "rtl": false,
+      "voice": "pt-BR-FranciscaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/pt/pack.json"
+    },
+    {
+      "code": "nl",
+      "name": "Nederlands",
+      "flag": "🇳🇱",
+      "rtl": false,
+      "voice": "nl-NL-ColetteNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/nl/pack.json"
+    },
+    {
+      "code": "pl",
+      "name": "Polski",
+      "flag": "🇵🇱",
+      "rtl": false,
+      "voice": "pl-PL-ZofiaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/pl/pack.json"
+    },
+    {
+      "code": "az",
+      "name": "Azərbaycan",
+      "flag": "🇦🇿",
+      "rtl": false,
+      "voice": "az-AZ-BanuNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1841,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/az/pack.json"
+    },
+    {
+      "code": "fa",
+      "name": "فارسی",
+      "flag": "🇮🇷",
+      "rtl": true,
+      "voice": "fa-IR-DilaraNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/fa/pack.json"
+    },
+    {
+      "code": "uk",
+      "name": "Українська",
+      "flag": "🇺🇦",
+      "rtl": false,
+      "voice": "uk-UA-PolinaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/uk/pack.json"
+    },
+    {
+      "code": "el",
+      "name": "Ελληνικά",
+      "flag": "🇬🇷",
+      "rtl": false,
+      "voice": "el-GR-AthinaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 40,
+      "pack_url": "/static/i18n/el/pack.json"
+    },
+    {
+      "code": "sv",
+      "name": "Svenska",
+      "flag": "🇸🇪",
+      "rtl": false,
+      "voice": "sv-SE-SofieNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1843,
+      "tts_count": 46,
+      "pack_url": "/static/i18n/sv/pack.json"
+    },
+    {
+      "code": "hi",
+      "name": "हिन्दी",
+      "flag": "🇮🇳",
+      "rtl": false,
+      "voice": "hi-IN-SwaraNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1808,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/hi/pack.json"
+    },
+    {
+      "code": "id",
+      "name": "Bahasa Indonesia",
+      "flag": "🇮🇩",
+      "rtl": false,
+      "voice": "id-ID-GadisNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1804,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/id/pack.json"
+    },
+    {
+      "code": "vi",
+      "name": "Tiếng Việt",
+      "flag": "🇻🇳",
+      "rtl": false,
+      "voice": "vi-VN-HoaiMyNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1780,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/vi/pack.json"
+    },
+    {
+      "code": "ro",
+      "name": "Română",
+      "flag": "🇷🇴",
+      "rtl": false,
+      "voice": "ro-RO-AlinaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1780,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/ro/pack.json"
+    },
+    {
+      "code": "bg",
+      "name": "Български",
+      "flag": "🇧🇬",
+      "rtl": false,
+      "voice": "bg-BG-KalinaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1780,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/bg/pack.json"
+    },
+    {
+      "code": "he",
+      "name": "עברית",
+      "flag": "🇮🇱",
+      "rtl": true,
+      "voice": "he-IL-HilaNeural",
+      "version": "v3-20261205095846",
+      "strings_count": 1780,
+      "tts_count": 48,
+      "pack_url": "/static/i18n/he/pack.json"
+    }
+  ]
+}
