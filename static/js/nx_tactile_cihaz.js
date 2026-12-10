@@ -373,7 +373,7 @@
       (function (grp) {
         if (grp.getAttribute("data-nx-opt-init") === "1") return;
         grp.setAttribute("data-nx-opt-init", "1");
-        var btns = grp.querySelectorAll(".nx-ac-freq-btn[data-value]");
+        var btns = grp.querySelectorAll(".nx-ac-freq-btn[data-value], .nx-opt-ico-btn[data-value]");
         if (!btns.length) return;
 
         var parentBox = grp.closest(".nx-ac-ctrl-kutu");
@@ -397,7 +397,7 @@
             btns[k].setAttribute("aria-pressed", aktif ? "true" : "false");
             if (aktif) {
               curVal = bVal;
-              eslesenTxt = btns[k].textContent.trim();
+              eslesenTxt = btns[k].getAttribute("data-label") || btns[k].getAttribute("title") || btns[k].textContent.trim();
             }
           }
           if (lblEl && eslesenTxt) lblEl.textContent = eslesenTxt;

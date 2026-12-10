@@ -64,6 +64,12 @@
     "Karanlık": "Dark",
     "Aydınlık": "Light",
     "Renkli": "Color",
+    "Dokulu": "Textured",
+    "Açıklama": "Guide",
+    "Geri Al": "Undo",
+    "Düzenle": "Edit",
+    "Sil": "Delete",
+    "Projeler": "Projects",
     "Arayüz Teması": "Interface Theme",
     "Görünüm ve Tema": "Appearance & Theme",
     "Konuşan Çizgi": "Voice Meter",
@@ -102,6 +108,19 @@
     "Ölçümü Kaydet": "Save Measurement",
     "Eşiği İşaretle": "Mark Threshold",
     "Temizle": "Clear",
+    "Açıklama": "Guide",
+    "Kontrol": "Control",
+    "İşaretle": "Mark",
+    "Yenile": "Reset",
+    "Grafik": "Chart",
+    "Baz": "Base",
+    "Cihaz Tanımı": "Device Definition",
+    "Ne Amaçlandığı": "Clinical Purpose",
+    "Bu Kontrol ile Ne Nasıl Yapılır": "How to Use This Control",
+    "Klinik Açıklama": "Clinical Guide",
+    "Klinik Rehber": "Clinical Guide",
+    "Python Köprüsü Aktif": "Python Bridge Online",
+    "Çevrimdışı Önizleme": "Offline Preview",
     "Sözleşmeler & KVKK": "Agreements & Privacy",
     "Satış & Lisanslama": "Sales & Licensing",
     "Üye & Rol Sayfaları": "Member & Role Profiles",
@@ -188,6 +207,7 @@
     ses: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
     mikrofon: '<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/>',
     yardim: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 1.9v.5"/><circle cx="12" cy="17" r="0.6"/>',
+    aciklama: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
     ayarlar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
     ay: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
     gunes: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/>',
@@ -577,6 +597,12 @@
     if (String(location.pathname || "").indexOf("/ayarlar/") !== -1) {
       adaylar.push("../../static/i18n/" + encodeURIComponent(k) + "/pack.json");
     }
+    try {
+      var apiTaban = ttsSunucuAdresi();
+      if (apiTaban) {
+        adaylar.push(apiTaban + "/api/i18n/pack/" + encodeURIComponent(k));
+      }
+    } catch (_) {}
 
     function dene(idx) {
       if (idx >= adaylar.length || typeof global.fetch !== "function") {
@@ -806,41 +832,88 @@
       var paketSayi = pk && pk.strings ? Object.keys(pk.strings).length : 0;
 
       if (eksikler.length > 0 && typeof navigator !== "undefined" && navigator.onLine !== false) {
-        var gruplar = [];
-        for (var gi = 0; gi < eksikler.length; gi += 12) {
-          gruplar.push(eksikler.slice(gi, gi + 12));
-        }
-        return Promise.all(gruplar.map(function (grp) {
-          var birlesik = grp.join("\n");
-          return cevirimIciMetinCevir(birlesik, lang).then(function (cevBirlesik) {
-            var satirlar = String(cevBirlesik || "").split("\n");
-            if (satirlar.length === grp.length) {
-              for (var k = 0; k < grp.length; k++) {
-                var kSrc = grp[k];
-                var kTr = String(satirlar[k] || "").trim();
-                if (kTr && kTr !== kSrc) {
-                  dilCeviriOnbellek[lang + "::" + kSrc] = kTr;
-                  var hedefler = eksikHarita[kSrc] || [];
-                  for (var hi = 0; hi < hedefler.length; hi++) {
-                    if (dilOku() !== lang) break;
-                    var hOrig = (origTextMap && origTextMap.has(hedefler[hi])) ? origTextMap.get(hedefler[hi]) : hedefler[hi].nodeValue;
-                    var bB = (hOrig.match(/^\s*/) || [""])[0];
-                    var sB = (hOrig.match(/\s*$/) || [""])[0];
-                    hedefler[hi].nodeValue = bB + kTr + sB;
-                    cevrilenSayi++;
-                  }
+        var backendUrl = "";
+        try { backendUrl = ttsSunucuAdresi(); } catch (_) {}
+        var backendCeviriPromise = (backendUrl && typeof global.fetch === "function")
+          ? fetchZamanAsimli(backendUrl + "/api/translate/batch", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ target_lang: lang, source_lang: "tr", texts: eksikler.slice(0, 80) })
+            }, 6500).then(function (r) {
+              if (!r || !r.ok) return null;
+              return r.json();
+            }).then(function (d) {
+              if (!d || !d.translations) return false;
+              var ceviriler = d.translations;
+              for (var bk in ceviriler) {
+                if (!Object.prototype.hasOwnProperty.call(ceviriler, bk)) continue;
+                var bv = String(ceviriler[bk] || "").trim();
+                if (!bv || bv === bk) continue;
+                dilCeviriOnbellek[lang + "::" + bk] = bv;
+                if (pk && pk.strings) {
+                  pk.strings[bk] = bv;
+                  pk._normMap = null;
+                }
+                var hedeflerB = eksikHarita[bk] || [];
+                for (var bi = 0; bi < hedeflerB.length; bi++) {
+                  if (dilOku() !== lang) break;
+                  var bOrig = (origTextMap && origTextMap.has(hedeflerB[bi])) ? origTextMap.get(hedeflerB[bi]) : hedeflerB[bi].nodeValue;
+                  var bBas = (bOrig.match(/^\s*/) || [""])[0];
+                  var bSon = (bOrig.match(/\s*$/) || [""])[0];
+                  hedeflerB[bi].nodeValue = bBas + bv + bSon;
+                  cevrilenSayi++;
                 }
               }
               dilCeviriOnbellekKaydet();
+              return true;
+            }).catch(function () { return false; })
+          : Promise.resolve(false);
+
+        return backendCeviriPromise.then(function (backendOk) {
+          if (backendOk) {
+            if (dilOku() === lang && !sessizOlay) {
+              try {
+                global.dispatchEvent(new CustomEvent("nx-dil-degisti", { detail: { dil: lang, rtl: RTL_DILLER.indexOf(lang) !== -1, durum: "hazir", paketSayi: paketSayi, cevrilenSayi: cevrilenSayi } }));
+              } catch (_) {}
             }
-          });
-        })).then(function () {
-          if (dilOku() === lang && !sessizOlay) {
-            try {
-              global.dispatchEvent(new CustomEvent("nx-dil-degisti", { detail: { dil: lang, rtl: RTL_DILLER.indexOf(lang) !== -1, durum: "hazir", paketSayi: paketSayi, cevrilenSayi: cevrilenSayi } }));
-            } catch (_) {}
+            return { dil: lang, paketSayi: paketSayi, cevrilenSayi: cevrilenSayi };
           }
-          return { dil: lang, paketSayi: paketSayi, cevrilenSayi: cevrilenSayi };
+          var gruplar = [];
+          for (var gi = 0; gi < eksikler.length; gi += 12) {
+            gruplar.push(eksikler.slice(gi, gi + 12));
+          }
+          return Promise.all(gruplar.map(function (grp) {
+            var birlesik = grp.join("\n");
+            return cevirimIciMetinCevir(birlesik, lang).then(function (cevBirlesik) {
+              var satirlar = String(cevBirlesik || "").split("\n");
+              if (satirlar.length === grp.length) {
+                for (var k = 0; k < grp.length; k++) {
+                  var kSrc = grp[k];
+                  var kTr = String(satirlar[k] || "").trim();
+                  if (kTr && kTr !== kSrc) {
+                    dilCeviriOnbellek[lang + "::" + kSrc] = kTr;
+                    var hedefler = eksikHarita[kSrc] || [];
+                    for (var hi = 0; hi < hedefler.length; hi++) {
+                      if (dilOku() !== lang) break;
+                      var hOrig = (origTextMap && origTextMap.has(hedefler[hi])) ? origTextMap.get(hedefler[hi]) : hedefler[hi].nodeValue;
+                      var bB = (hOrig.match(/^\s*/) || [""])[0];
+                      var sB = (hOrig.match(/\s*$/) || [""])[0];
+                      hedefler[hi].nodeValue = bB + kTr + sB;
+                      cevrilenSayi++;
+                    }
+                  }
+                }
+                dilCeviriOnbellekKaydet();
+              }
+            });
+          })).then(function () {
+            if (dilOku() === lang && !sessizOlay) {
+              try {
+                global.dispatchEvent(new CustomEvent("nx-dil-degisti", { detail: { dil: lang, rtl: RTL_DILLER.indexOf(lang) !== -1, durum: "hazir", paketSayi: paketSayi, cevrilenSayi: cevrilenSayi } }));
+              } catch (_) {}
+            }
+            return { dil: lang, paketSayi: paketSayi, cevrilenSayi: cevrilenSayi };
+          });
         });
       }
 
@@ -884,6 +957,18 @@
       try { global.SudI18nOnline.setLang(hedef); } catch (_) {}
     }
     sayfayiCevir(hedef, false);
+    if (hedef !== "tr" && typeof global.fetch === "function") {
+      try {
+        var prepBase = ttsSunucuAdresi();
+        if (prepBase) {
+          fetchZamanAsimli(prepBase + "/api/i18n/prepare-bundle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lang: hedef, prewarm_tts: true, background_tts: true, max_tts: 6 })
+          }, 5000).catch(function () {});
+        }
+      } catch (_) {}
+    }
     return hedef;
   }
 
@@ -983,12 +1068,21 @@
 
   function ttsSunucuAdresi() {
     try {
+      if (global.SudelojiApiKopru && typeof global.SudelojiApiKopru.apiBase === "function") {
+        var kBase = String(global.SudelojiApiKopru.apiBase() || "").trim();
+        if (kBase) return kBase.replace(/\/+$/, "");
+      }
+    } catch (_) {}
+    try {
       var ozel = String(global.localStorage.getItem("nx_tts_sunucu_url") || global.localStorage.getItem("nx_odyoloji_api_url") || "").trim();
       if (ozel) return ozel.replace(/\/+$/, "");
     } catch (_) {}
     try {
       if (global.SUDELOJI_API_BASE) {
         return String(global.SUDELOJI_API_BASE).trim().replace(/\/+$/, "");
+      }
+      if (global.NEXTR_CONFIG && global.NEXTR_CONFIG.API_BASE_URL) {
+        return String(global.NEXTR_CONFIG.API_BASE_URL).trim().replace(/\/+$/, "");
       }
     } catch (_) {}
     try {
@@ -997,7 +1091,7 @@
       if ((host === "127.0.0.1" || host === "localhost") && port === "5055") {
         return global.location.origin;
       }
-      if (host === "odyoloji.nextr.tr" || host === "sudeloji.nextr.tr") {
+      if (host === "odyoloji.nextr.tr" || host === "sudeloji.nextr.tr" || host.slice(-10) === ".github.io") {
         return "https://odyoloji-api.nextr.tr";
       }
     } catch (_) {}
@@ -1894,16 +1988,15 @@
           }
           return statikPaketTtsCal(hamMetin, temiz, o, aktifDil, rate, vol, istekId, sesAyar);
         }
-        return fetchZamanAsimli(ttsBase + "/api/ai/tts/speak", {
+        var useLangCache = (aktifDil !== "tr") || (kimOku() === "oto");
+        var ttsEndpoint = useLangCache ? "/api/ai/tts/speak-lang" : "/api/ai/tts/speak";
+        var ttsPayload = useLangCache
+          ? { text: temiz, lang: aktifDil, auto_translate: false, persist: true }
+          : { text: temiz, voice_profile: yerelProfil, lang: aktifDil, voice_locale: dilBcp47Bul(aktifDil), stage_id: "ust_bar" };
+        return fetchZamanAsimli(ttsBase + ttsEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: temiz,
-            voice_profile: yerelProfil,
-            lang: aktifDil,
-            voice_locale: dilBcp47Bul(aktifDil),
-            stage_id: "ust_bar"
-          })
+          body: JSON.stringify(ttsPayload)
         }, 9000).then(function (resp) {
           if (!resp || !resp.ok) throw new Error("tts_http");
           return resp.json();
@@ -2358,7 +2451,7 @@
   function cekmeceKapat() {
     var drw = document.getElementById("nxBarDrawer");
     if (drw) drw.hidden = true;
-    ["nxBarSohbetBtn", "nxBarYardimBtn", "nxBarCikisBtn"].forEach(function (id) {
+    ["nxBarSohbetBtn", "nxBarYardimBtn", "nxBarAciklamaBtn", "nxBarCikisBtn"].forEach(function (id) {
       var b = document.getElementById(id);
       if (b) b.classList.remove("is-active");
     });
@@ -2454,6 +2547,87 @@
       '<div style="font-size:12.5px;line-height:1.5;">' +
         (alt ? '<p style="margin:0 0 6px;">' + htmlKacis(alt) + '</p>' : '') +
         '<p style="margin:0;">Konuşan Çizgi yalnızca ses/mikrofon aktifken gerçek dalga gösterir; tıklandığında Maestro AI (' + htmlKacis(rol.ad) + ') açılır.</p>' +
+      '</div>';
+    document.getElementById("nxDrawerCloseBtn").addEventListener("click", cekmeceKapat);
+  }
+
+  function sayfaAciklamaMetniHazirla() {
+    var yol = String((global.location && global.location.pathname) || "/").toLowerCase();
+    var baslik = String((document.querySelector(".nx-a5-brand, h1") || {}).textContent || document.title || "Ekran").trim();
+    var alt = String((document.querySelector(".nx-a5-subtitle, .nx-a5-sub") || {}).textContent || "").trim();
+    var harita = [
+      ["/ayarlar/maestro", "Konuşan Maestro AI seslendirme motoru, ses hızı, sağlayıcı API anahtarı ve konuşma üslubunu yönetir."],
+      ["/ayarlar/diller", "Tüm portal, cihaz ve Maestro AI seslendirme metinleri için 25 dil arasında anlık geçiş sağlar."],
+      ["/ayarlar", "Site geneli görünüm teması (Aydınlık, Karanlık, Renkli, Dokulu), konuşan çizgi ve ses/dokunsal ayarları belirler."],
+      ["/kasa", "Gelir, gider, tahsilat ve günlük kasa akışını tek ekranda özetler; lisans ve yedek ekranlarına bağlanır."],
+      ["/mt5", "MetaTrader 5 canlı köprü durumu, AMA H4 (50/400) backtest sonuçları, Spread/Swap kalkanı ve açık pozisyonları sunar."],
+      ["/kripto", "Kripto piyasa taraması ve sinyal takip ekranıdır."],
+      ["/iddaa", "İddaa maç bülteni analizi ve kupon/tahmin akışını yönetir."],
+      ["/tjk", "TJK yarış programı ve istatistik ekranıdır."],
+      ["/esp", "ESP donanım düğümleri, telemetri ve akıllı kontrol modülüdür."],
+      ["/yolar", "YolAR saha ve görsel yönlendirme modülüdür."],
+      ["/whatsapp", "WhatsApp mesaj köprüsü ve otomatik yanıt akışını yönetir."],
+      ["/formul", "Klinik ve akustik formül hesaplamalarını tek ekranda etkileşimli olarak sunar."],
+      ["/cihaz/kayitlar", "Kaydedilen tüm cihaz ölçümlerini vaka bazında listeler, JSON/CSV dışa aktarır ve veritabanı ile eşitler."],
+      ["/vakalar", "Klinik vaka kodlarını ve vaka geçmişini yönetir."],
+      ["/akademi", "Odyoloji eğitim materyalleri ve OSCE değerlendirme senaryolarını içerir."],
+      ["/sozlesme", "KVKK aydınlatma metni ve kullanım sözleşmelerini sunar."],
+      ["/uye", "Üye profilleri, iletişim doğrulama ve rol yetkilerini düzenler."],
+      ["/sistem", "Sistem mimarisi, servis sağlığı ve modül bağlantı durumunu gösterir."]
+    ];
+    var detay = "";
+    for (var i = 0; i < harita.length; i++) {
+      if (yol.indexOf(harita[i][0]) !== -1) {
+        detay = harita[i][1];
+        break;
+      }
+    }
+    if (!detay) {
+      if (anaSayfaMi(document.querySelector(".nx-a5-bar-sag"))) {
+        detay = odyolojiHostMu()
+          ? "Sudeloji Klinik Odyoloji platformunun ana giriş ekranıdır. Klinik cihazlara, eğitim modüllerine ve sistem ayarlarına tek dokunuşla geçilir."
+          : "nextr.tr dijital ekosisteminin ana ekranıdır. Odyoloji, Kasa, Satış, Projeler, Ayarlar ve Favoriler gruplarına buradan erişilir.";
+      } else {
+        detay = alt || "Bu ekran ilgili modülün tüm kontrol, izleme ve işlem araçlarını A5 tek ekran standardında sunar.";
+      }
+    }
+    var adimlar = [
+      "Ana gruptaki simge kutularına dokunarak ilgili araca veya alt sayfaya geçebilirsiniz; sırayı sürükleyip bırakarak özelleştirebilirsiniz.",
+      "Üst bardaki Geri ve Ana Sayfa simgeleriyle gezinir, Açıklama simgesiyle bu rehberi her ekranda yeniden açabilirsiniz.",
+      "Yapılan tema, dil, ses ve ölçüm değişiklikleri otomatik kaydedilir; yerel Python veya tünel köprüsü aktifken saf değerler veritabanına yazılır."
+    ];
+    return { baslik: baslik, alt: alt, detay: detay, adimlar: adimlar };
+  }
+
+  function aciklamaAc() {
+    var cihazAciklama = document.getElementById("paneAciklama");
+    var cihazBtn = document.getElementById("nxBarAciklamaBtn");
+    if (cihazAciklama && typeof global.switchPane === "function") {
+      cekmeceKapat();
+      var suAnAcik = !cihazAciklama.hidden && cihazAciklama.classList.contains("is-active");
+      global.switchPane(suAnAcik ? "kontrol" : "aciklama");
+      if (cihazBtn) cihazBtn.classList.toggle("is-active", !suAnAcik);
+      return;
+    }
+    var drw = cekmeceSagla();
+    if (!drw) return;
+    if (!drw.hidden && drw.getAttribute("data-mod") === "aciklama") { cekmeceKapat(); return; }
+    cekmeceKapat();
+    drw.setAttribute("data-mod", "aciklama");
+    drw.hidden = false;
+    if (cihazBtn) cihazBtn.classList.add("is-active");
+    var info = sayfaAciklamaMetniHazirla();
+    drw.innerHTML =
+      '<div class="nx-tool-drawer-head">' +
+        '<strong>Sayfa Açıklaması — ' + htmlKacis(info.baslik) + '</strong>' +
+        '<button type="button" class="nx-a5-btn" id="nxDrawerCloseBtn" style="height:26px;font-size:11.5px;">Kapat</button>' +
+      '</div>' +
+      '<div style="font-size:12.5px;line-height:1.52;display:grid;gap:6px;">' +
+        (info.alt ? '<div style="color:var(--nx-muted);">' + htmlKacis(info.alt) + '</div>' : '') +
+        '<div><strong>Tanım &amp; Amaç:</strong> ' + htmlKacis(info.detay) + '</div>' +
+        '<ul style="margin:0;padding-left:18px;color:var(--nx-text-2);">' +
+          info.adimlar.map(function (a) { return '<li>' + htmlKacis(a) + '</li>'; }).join("") +
+        '</ul>' +
       '</div>';
     document.getElementById("nxDrawerCloseBtn").addEventListener("click", cekmeceKapat);
   }
@@ -2699,7 +2873,7 @@
 
   function mevcutLinkleriNormalizeEt(nav) {
     var linkler = Array.prototype.slice.call(nav.querySelectorAll("a, button"));
-    var ayarMi = ayarSayfasiMi();
+    var isAna = anaSayfaMi(nav);
     for (var i = 0; i < linkler.length; i++) {
       var el = linkler[i];
       for (var k = 0; k < el.childNodes.length; k++) {
@@ -2715,14 +2889,18 @@
       var altMetin = hamMetin.toLowerCase();
       var baslik = String(el.title || el.getAttribute("aria-label") || "").toLowerCase();
       if (altMetin === "geri" || altMetin === "← geri" || baslik.indexOf("geri") !== -1 || el.id === "nxBarGeriBtn" || el.id === "btnCihazGeri" || el.getAttribute("data-nx-geri") === "1") {
-        if (!ayarMi) {
+        if (isAna) {
           el.remove();
           continue;
         }
         el.setAttribute("data-nx-geri", "1");
         if (sp) sp.textContent = "Geri";
       }
-      if (altMetin === "ana sayfa" || altMetin === "ana" || altMetin === "home" || baslik.indexOf("ana sayfa") !== -1 || el.id === "nxBarAnaBtn") {
+      if (altMetin === "ana sayfa" || altMetin === "ana" || altMetin === "home" || baslik.indexOf("ana sayfa") !== -1 || el.id === "nxBarAnaBtn" || el.getAttribute("data-nx-ana") === "1") {
+        if (isAna) {
+          el.remove();
+          continue;
+        }
         if (sp) sp.textContent = "Ana Sayfa";
         el.title = odyolojiHostMu() ? "Ana Sayfa (odyoloji.nextr.tr)" : "Ana Sayfa (nextr.tr)";
         el.setAttribute("data-nx-ana", "1");
@@ -2741,6 +2919,51 @@
     b.innerHTML = '<svg class="nx-a5-ico" viewBox="0 0 24 24" aria-hidden="true">' + svgIcerik + '</svg><span>' + htmlKacis(etiket) + '</span>';
     b.addEventListener("click", clickFn);
     return b;
+  }
+
+  function kopruDurumGostergeKur() {
+    var footer = document.querySelector(".nx-a5-footer");
+    if (!footer || document.getElementById("nxKopruDurumRozeti")) return;
+    var rozet = document.createElement("button");
+    rozet.type = "button";
+    rozet.id = "nxKopruDurumRozeti";
+    rozet.style.cssText = "border:1px solid var(--nx-border);background:var(--nx-surface);color:var(--nx-muted);border-radius:999px;padding:3px 9px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;";
+    function guncelle(bagli, url) {
+      rozet.textContent = bagli ? "● Python Köprüsü Aktif" : "○ Çevrimdışı Önizleme · Yeniden Dene";
+      rozet.style.borderColor = bagli ? "var(--nx-accent)" : "var(--nx-border)";
+      rozet.style.color = bagli ? "var(--nx-text)" : "var(--nx-muted)";
+      rozet.title = bagli ? ("Bağlı Python/Tünel adresi: " + (url || "")) : "Yerel Python arka ucu bağlantısını yeniden dene";
+    }
+    var ilkDurum = false;
+    var ilkUrl = "";
+    try {
+      if (global.SudelojiApiKopru && typeof global.SudelojiApiKopru.durum === "function") {
+        var sd = global.SudelojiApiKopru.durum();
+        ilkDurum = Boolean(sd && sd.connected);
+        ilkUrl = (sd && sd.url) || "";
+      } else if (global.NEXTR_CONFIG) {
+        ilkDurum = Boolean(global.NEXTR_CONFIG.CONNECTED);
+        ilkUrl = global.NEXTR_CONFIG.ACTIVE_URL || "";
+      }
+    } catch (_) {}
+    guncelle(ilkDurum, ilkUrl);
+    rozet.addEventListener("click", function () {
+      rozet.textContent = "⏳ Bağlantı yoklanıyor...";
+      var fn = (global.SudelojiApiKopru && global.SudelojiApiKopru.yenidenBaglan)
+        || (global.NEXTR_CONFIG && global.NEXTR_CONFIG.detectActiveTunnel);
+      if (typeof fn === "function") {
+        Promise.resolve(fn(true)).then(function (res) {
+          guncelle(Boolean(res && res.connected), res && res.url);
+        }).catch(function () {
+          guncelle(false, "");
+        });
+      }
+    });
+    global.addEventListener("nx-api-durum", function (ev) {
+      var det = (ev && ev.detail) || {};
+      guncelle(Boolean(det.connected), det.url || "");
+    });
+    footer.appendChild(rozet);
   }
 
   function sabitKonusanCizgiKur() {
@@ -2767,7 +2990,7 @@
     var host = String((global.location && global.location.hostname) || "").toLowerCase();
     var yol = String((global.location && global.location.pathname) || "/");
     var kokYolMu = (yol === "/" || /^\/index\.html$/i.test(yol));
-    if (host === "kasa.nextr.tr") return false;
+    if (host === "kasa.nextr.tr" || host.indexOf("kasa.") === 0 || document.getElementById("kasaBarAlt")) return false;
     return kokYolMu;
   }
 
@@ -3258,15 +3481,57 @@
 
     mevcutLinkleriNormalizeEt(nav);
 
-    if (anaSayfaMi(nav) && !pwaStandaloneMi()) {
-      var tamEkranBtn = butonOlustur("nxBarTamEkranBtn", "Tam Ekran", IKONLAR.tamEkran, "Tam Ekran Aç / Kapat", tamEkranTetikle);
-      var indirBtn = butonOlustur("nxBarIndirBtn", "İndir", IKONLAR.indir, "Uygulamayı Kur / Ayarları İndir", indirTetikle);
-      if (nav.firstChild) {
-        nav.insertBefore(indirBtn, nav.firstChild);
-        nav.insertBefore(tamEkranBtn, indirBtn);
+    var isAna = anaSayfaMi(nav);
+    var pwaMod = pwaStandaloneMi();
+
+    if (!isAna) {
+      if (!geriButonuVarMi(nav)) {
+        var geriBtn = butonOlustur("nxBarGeriBtn", "Geri", IKONLAR.geri, "Bir Önceki Ekrana Dön", function () {
+          if (ayarAltSayfasiMi()) {
+            global.location.href = ayarUstAdresiBul();
+          } else {
+            geriGit();
+          }
+        });
+        geriBtn.setAttribute("data-nx-geri", "1");
+        if (nav.firstChild) nav.insertBefore(geriBtn, nav.firstChild);
+        else nav.appendChild(geriBtn);
+      }
+      if (!anaButonuVarMi(nav)) {
+        var anaBaslik = odyolojiHostMu() ? "Ana Sayfa (odyoloji.nextr.tr)" : "Ana Sayfa (nextr.tr)";
+        var anaBtn = butonOlustur("nxBarAnaBtn", "Ana Sayfa", IKONLAR.ana, anaBaslik, function () {
+          ustPencereyeGit(anaPortalAdresiBul());
+        });
+        anaBtn.setAttribute("data-nx-ana", "1");
+        var geriEl = nav.querySelector("#nxBarGeriBtn, [data-nx-geri='1']");
+        if (geriEl && geriEl.nextSibling) nav.insertBefore(anaBtn, geriEl.nextSibling);
+        else if (geriEl) nav.appendChild(anaBtn);
+        else if (nav.firstChild) nav.insertBefore(anaBtn, nav.firstChild);
+        else nav.appendChild(anaBtn);
       } else {
-        nav.appendChild(tamEkranBtn);
-        nav.appendChild(indirBtn);
+        var mevcutGeri = nav.querySelector("#nxBarGeriBtn, [data-nx-geri='1']");
+        var mevcutAna = nav.querySelector("#nxBarAnaBtn, [data-nx-ana='1']");
+        if (mevcutGeri && mevcutAna && mevcutGeri.compareDocumentPosition(mevcutAna) & 2) {
+          nav.insertBefore(mevcutGeri, mevcutAna);
+        }
+      }
+    }
+
+    if (!pwaMod) {
+      var tamEkranBtn = butonOlustur("nxBarTamEkranBtn", "Tam Ekran", IKONLAR.tamEkran, "Tam Ekran Aç / Kapat", tamEkranTetikle);
+      if (isAna) {
+        var indirBtn = butonOlustur("nxBarIndirBtn", "İndir", IKONLAR.indir, "Uygulamayı Kur / Ayarları İndir", indirTetikle);
+        if (nav.firstChild) {
+          nav.insertBefore(indirBtn, nav.firstChild);
+          nav.insertBefore(tamEkranBtn, indirBtn);
+        } else {
+          nav.appendChild(tamEkranBtn);
+          nav.appendChild(indirBtn);
+        }
+      } else {
+        var anaSonrasi = nav.querySelector("#nxBarAnaBtn, [data-nx-ana='1']");
+        if (anaSonrasi && anaSonrasi.nextSibling) nav.insertBefore(tamEkranBtn, anaSonrasi.nextSibling);
+        else nav.appendChild(tamEkranBtn);
       }
       document.addEventListener("fullscreenchange", tamEkranButonGuncelle);
       document.addEventListener("webkitfullscreenchange", tamEkranButonGuncelle);
@@ -3281,7 +3546,7 @@
     }
 
     // Otomatik tam ekran kaldırıldı: yalnızca kullanıcı manuel Tam Ekran açtıysa yeni sayfada koru (PWA standalone modunda hiç tetiklenmez)
-    if (!global._nxOtoTamEkranDinleyici && !pwaStandaloneMi()) {
+    if (!global._nxOtoTamEkranDinleyici && !pwaMod) {
       global._nxOtoTamEkranDinleyici = true;
       var _gezinmeMuafMi = function (t) {
         if (!t) return false;
@@ -3311,35 +3576,11 @@
       document.addEventListener("click", _tamEkranYakalayici, false);
     }
 
-    var isAna = anaSayfaMi(nav);
-    if (!isAna && !anaButonuVarMi(nav)) {
-      var anaBaslik = odyolojiHostMu() ? "Ana Sayfa (odyoloji.nextr.tr)" : "Ana Sayfa (nextr.tr)";
-      var anaBtn = butonOlustur("nxBarAnaBtn", "Ana Sayfa", IKONLAR.ana, anaBaslik, function () {
-        ustPencereyeGit(anaPortalAdresiBul());
-      });
-      anaBtn.setAttribute("data-nx-ana", "1");
-      if (nav.firstChild) nav.insertBefore(anaBtn, nav.firstChild);
-      else nav.appendChild(anaBtn);
-    }
-
-    if (ayarSayfasiMi() && !geriButonuVarMi(nav)) {
-      var geriBtn = butonOlustur("nxBarGeriBtn", "Geri", IKONLAR.geri, "Bir Önceki Ekrana Dön", function () {
-        if (ayarAltSayfasiMi()) {
-          global.location.href = ayarUstAdresiBul();
-        } else {
-          geriGit();
-        }
-      });
-      geriBtn.setAttribute("data-nx-geri", "1");
-      var anaEl = nav.querySelector("#nxBarAnaBtn, [data-nx-ana='1']");
-      if (anaEl) nav.insertBefore(geriBtn, anaEl);
-      else if (nav.firstChild) nav.insertBefore(geriBtn, nav.firstChild);
-      else nav.appendChild(geriBtn);
-    }
-
     var sesBtn = butonOlustur("nxBarSesBtn", "Ses", IKONLAR.ses, "AI Hoparlör (Sesli Okuma Aç/Kapat)", function () { ttsAyarla(!ttsAcikMi()); });
     if (ttsAcikMi()) sesBtn.classList.add("is-active");
     var mikBtn = butonOlustur("nxBarMikBtn", "Mik", IKONLAR.mikrofon, "AI Mikrofon (Sesli Komut)", mikrofonTetikle);
+    var yardimBtn = butonOlustur("nxBarYardimBtn", "Yardım", IKONLAR.yardim, "Sayfa Yardımı (?)", yardimAc);
+    var aciklamaBtn = butonOlustur("nxBarAciklamaBtn", "Açıklama", IKONLAR.aciklama, "Sayfa / Cihaz Açıklaması", aciklamaAc);
     var ayarBtn = butonOlustur("nxBarAyarBtn", "Ayarlar", IKONLAR.ayarlar, "Ayarlar & Tema", function () {
       var u = ayarlarAdresiniBul();
       if (u === "#secVault" && typeof global.switchScreen === "function") {
@@ -3351,13 +3592,12 @@
 
     nav.appendChild(sesBtn);
     nav.appendChild(mikBtn);
-    if (!isAna) {
-      var yardimBtn = butonOlustur("nxBarYardimBtn", "Yardım", IKONLAR.yardim, "Sayfa Yardımı", yardimAc);
-      nav.appendChild(yardimBtn);
-    }
+    nav.appendChild(yardimBtn);
+    nav.appendChild(aciklamaBtn);
     nav.appendChild(ayarBtn);
 
     sabitKonusanCizgiKur();
+    kopruDurumGostergeKur();
     temaButonunuGuncelle();
     oscSecicileriBagla();
     dilSecicileriBagla();

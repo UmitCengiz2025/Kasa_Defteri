@@ -4,11 +4,12 @@
 
   var ANAHTAR = "nx_tema";
   var ESKI_KASA_ANAHTARI = "kasa_v2_theme";
-  var GECERLI_TEMALAR = ["light", "dark", "renkli"];
+  var GECERLI_TEMALAR = ["light", "dark", "renkli", "dokulu"];
   var ETIKETLER = {
     light: "Aydınlık",
     dark: "Karanlık",
-    renkli: "Renkli"
+    renkli: "Renkli",
+    dokulu: "Dokulu"
   };
 
   function cerezAlanEki() {
@@ -75,7 +76,7 @@
 
   function uygula(tema, kaydet) {
     var hedef = gecerliMi(tema) ? tema : "light";
-    var renk = hedef === "dark" ? "#0f1115" : (hedef === "renkli" ? "#f3f7fc" : "#ffffff");
+    var renk = hedef === "dark" ? "#0f1115" : (hedef === "renkli" ? "#f3f7fc" : (hedef === "dokulu" ? "#f2f0ea" : "#ffffff"));
     if (document.documentElement) {
       document.documentElement.setAttribute("data-theme", hedef);
       document.documentElement.style.colorScheme = (hedef === "dark" ? "dark" : "light");
