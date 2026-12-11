@@ -57,6 +57,7 @@
     }
     if (lbl) lbl.textContent = secili ? secili.textContent : "Seçiniz";
     if (hidden) hidden.value = secili ? (secili.getAttribute("data-value") || "") : "";
+    el.setAttribute("data-value", secili ? (secili.getAttribute("data-value") || "") : "");
   }
 
   function tetikleDegisim(el) {
@@ -106,7 +107,36 @@
     el.setAttribute("data-nx-gs-hazir", "1");
     if (tumMenuler.indexOf(el) === -1) tumMenuler.push(el);
 
-    var hamOpts = Array.prototype.slice.call(el.querySelectorAll(":scope > .nx-gs-opt"));
+    var hamOpts = [];
+    var eskiMenu = el.querySelector(":scope > .nx-gs-menu");
+    if (eskiMenu) {
+      hamOpts = Array.prototype.slice.call(eskiMenu.querySelectorAll(":scope > .nx-gs-opt"));
+    } else {
+      hamOpts = Array.prototype.slice.call(el.querySelectorAll(":scope > .nx-gs-opt"));
+    }
+    if (!hamOpts.length) {
+      var hamOptions = el.querySelectorAll("option");
+      for (var ho = 0; ho < hamOptions.length; ho++) {
+        var oNode = hamOptions[ho];
+        var oVal = oNode.hasAttribute("value") ? oNode.getAttribute("value") : oNode.textContent.trim();
+        var oSel = oNode.hasAttribute("selected") || oNode.getAttribute("data-selected") === "1";
+        hamOpts.push(secenekButonYap(oVal, oNode.textContent.trim(), oSel));
+      }
+    }
+    var baslangicDegeri = el.getAttribute("data-value");
+    var seciliVarMi = hamOpts.some(function (o) {
+      return o.classList.contains("is-selected") || o.getAttribute("data-selected") === "1";
+    });
+    if (!seciliVarMi && baslangicDegeri !== null && baslangicDegeri !== "") {
+      for (var dv = 0; dv < hamOpts.length; dv++) {
+        var dvAttr = hamOpts[dv].getAttribute("data-value") || hamOpts[dv].getAttribute("value") || "";
+        if (dvAttr === baslangicDegeri) {
+          hamOpts[dv].classList.add("is-selected");
+          hamOpts[dv].setAttribute("data-selected", "1");
+          break;
+        }
+      }
+    }
     var nameAttr = el.getAttribute("data-name") || el.getAttribute("name") || "";
 
     var menu = document.createElement("div");
@@ -279,7 +309,7 @@
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") hepsiniKapat(null); });
 
   function init() {
-    document.querySelectorAll("[data-nx-select]").forEach(enhance);
+    document.querySelectorAll("[data-nx-select], .nx-glass-select").forEach(enhance);
   }
 
   if (document.readyState === "loading") {
