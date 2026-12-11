@@ -1,10 +1,10 @@
+/* NexTR & Sudeloji Canlı Sesli Sohbet — Sunucu Kasası İzole Köprüsü + Anahtarsız Yerel Fallback */
 (function (global) {
   "use strict";
   if (global.NexTRCanliSesSohbet) return;
 
   var aktif = false;
   var aktifMod = "hazir";
-  var aktifWs = null;
   var aktifStream = null;
   var aktifAudioCtx = null;
   var aktifProc = null;
@@ -12,10 +12,10 @@
   var oynatCtx = null;
   var oynatZaman = 0;
   var aktifKaynaklar = [];
-  var openaiKayitParcalar = [];
-  var openaiSessizSayac = 0;
-  var openaiKonusmaBasladi = false;
-  var openaiMesgul = false;
+  var sesKayitParcalar = [];
+  var sessizSayac = 0;
+  var konusmaBasladi = false;
+  var kopruMesgul = false;
   var durumDinleyici = null;
 
   function durumBildir(kod, mesaj) {
@@ -27,18 +27,6 @@
     } catch (_) {}
     if (typeof durumDinleyici === "function") {
       try { durumDinleyici({ aktif: aktif, mod: aktifMod, mesaj: mesaj || "" }); } catch (_) {}
-    }
-  }
-
-  function anahtarlariAl() {
-    if (global.NexTRUstBar && typeof global.NexTRUstBar.apiAnahtarlariOku === "function") {
-      return global.NexTRUstBar.apiAnahtarlariOku();
-    }
-    try {
-      var r = global.localStorage.getItem("nx_ai_api_keys");
-      return r ? (JSON.parse(r) || {}) : {};
-    } catch (_) {
-      return {};
     }
   }
 
@@ -69,7 +57,31 @@
       if (oList.indexOf(ozel) !== -1) return ozel;
       return "coral";
     }
-    return ozel;
+    return ozel || "coral";
+  }
+
+  function sesKopruUrlAl() {
+    try {
+      var loc = global.location || {};
+      var h = String(loc.hostname || "").toLowerCase();
+      var p = String(loc.port || "");
+      if ((h === "127.0.0.1" || h === "localhost") && p === "5000") {
+        return "/api/asistan/ses-sohbet";
+      }
+      var cfg = global.NEXTR_CONFIG || {};
+      var aday = String(cfg.ASISTAN_API_URL || cfg.API_BASE_URL || "").trim();
+      if (aday) {
+        var u = new URL(aday);
+        var uh = u.hostname.toLowerCase();
+        if (u.protocol === "https:" && (uh === "nextr.tr" || uh.endsWith(".nextr.tr"))) {
+          return u.origin + "/api/asistan/ses-sohbet";
+        }
+        if (u.protocol === "http:" && (uh === "127.0.0.1" || uh === "localhost") && u.port === "5000") {
+          return u.origin + "/api/asistan/ses-sohbet";
+        }
+      }
+    } catch (_) {}
+    return "";
   }
 
   function barBesle(rms) {
@@ -146,37 +158,6 @@
     return oynatCtx;
   }
 
-  function pcm24ParcaOynat(bytes) {
-    var ctx = oynatCtxAl(24000);
-    if (!ctx || !bytes || bytes.length < 2) return;
-    var ornekSay = Math.floor(bytes.length / 2);
-    var buf = ctx.createBuffer(1, ornekSay, 24000);
-    var ch = buf.getChannelData(0);
-    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    var kareTop = 0;
-    for (var i = 0; i < ornekSay; i++) {
-      var val = dv.getInt16(i * 2, true) / 32768;
-      ch[i] = val;
-      kareTop += val * val;
-    }
-    var rms = Math.min(1, Math.sqrt(kareTop / Math.max(1, ornekSay)) * 3.0);
-    barBesle(rms);
-
-    var src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    var simdi = ctx.currentTime;
-    if (oynatZaman < simdi) oynatZaman = simdi + 0.02;
-    src.start(oynatZaman);
-    oynatZaman += buf.duration;
-    aktifKaynaklar.push(src);
-    src.onended = function () {
-      var idx = aktifKaynaklar.indexOf(src);
-      if (idx !== -1) aktifKaynaklar.splice(idx, 1);
-      if (!aktifKaynaklar.length) barBesle(0);
-    };
-  }
-
   function sesKuyruguKes() {
     while (aktifKaynaklar.length) {
       try { aktifKaynaklar.pop().stop(); } catch (_) {}
@@ -185,12 +166,7 @@
     barBesle(0);
   }
 
-  function durdur() {
-    aktif = false;
-    if (aktifWs) {
-      try { aktifWs.close(); } catch (_) {}
-      aktifWs = null;
-    }
+  function mikrofonKaynakTemizle() {
     if (aktifProc) {
       try { aktifProc.disconnect(); } catch (_) {}
       aktifProc = null;
@@ -205,106 +181,26 @@
       } catch (_) {}
       aktifStream = null;
     }
+  }
+
+  function durdur() {
+    aktif = false;
+    mikrofonKaynakTemizle();
     if (aktifRec) {
       try { aktifRec.abort ? aktifRec.abort() : aktifRec.stop(); } catch (_) {}
       aktifRec = null;
     }
     sesKuyruguKes();
-    openaiKayitParcalar = [];
-    openaiMesgul = false;
+    sesKayitParcalar = [];
+    sessizSayac = 0;
+    konusmaBasladi = false;
+    kopruMesgul = false;
     durumBildir("hazir", "Canlı sesli sohbet kapatıldı.");
     return false;
   }
 
-  function geminiLiveBaslat(keys, konu) {
-    if (!global.navigator || !global.navigator.mediaDevices || !global.navigator.mediaDevices.getUserMedia) {
-      return Promise.reject(new Error("mikrofon_destek_yok"));
-    }
-    durumBildir("gemini_live", "Gemini Live Ses-Ses bağlanıyor...");
-    var wsUrl = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(keys.geminiKey);
-    var Ctx = global.AudioContext || global.webkitAudioContext;
-    return global.navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
-      if (!aktif) { stream.getTracks().forEach(function (t) { t.stop(); }); return false; }
-      aktifStream = stream;
-      aktifWs = new global.WebSocket(wsUrl);
-
-      aktifWs.onopen = function () {
-        if (!aktifWs || aktifWs.readyState !== 1) return;
-        var kurulum = {
-          setup: {
-            model: "models/gemini-2.5-flash-native-audio-preview-09-2025",
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: seciliSesAdi("gemini") }
-                }
-              }
-            },
-            systemInstruction: {
-              parts: [{ text: talimatAl(konu) }]
-            }
-          }
-        };
-        aktifWs.send(JSON.stringify(kurulum));
-        durumBildir("gemini_live", "Gemini Live Ses-Ses açık — doğrudan konuşabilirsiniz.");
-
-        aktifAudioCtx = new Ctx();
-        var src = aktifAudioCtx.createMediaStreamSource(stream);
-        aktifProc = aktifAudioCtx.createScriptProcessor(4096, 1, 1);
-        aktifProc.onaudioprocess = function (ev) {
-          if (!aktif || !aktifWs || aktifWs.readyState !== 1) return;
-          var ch = ev.inputBuffer.getChannelData(0);
-          var pcm = downsampleFloat32ToPcm16(ch, aktifAudioCtx.sampleRate || 48000, 16000);
-          var b64 = uint8ToBase64(new Uint8Array(pcm.buffer));
-          aktifWs.send(JSON.stringify({
-            realtimeInput: {
-              mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: b64 }]
-            }
-          }));
-        };
-        src.connect(aktifProc);
-        aktifProc.connect(aktifAudioCtx.destination);
-      };
-
-      aktifWs.onmessage = function (ev) {
-        if (!aktif) return;
-        function isle(raw) {
-          try {
-            var d = JSON.parse(raw);
-            var sc = d && d.serverContent;
-            if (!sc) return;
-            if (sc.interrupted) sesKuyruguKes();
-            var mt = sc.modelTurn;
-            if (mt && Array.isArray(mt.parts)) {
-              mt.parts.forEach(function (part) {
-                var inl = part && part.inlineData;
-                if (inl && inl.data && String(inl.mimeType || "").indexOf("audio") !== -1) {
-                  pcm24ParcaOynat(base64ToUint8(inl.data));
-                }
-              });
-            }
-          } catch (_) {}
-        }
-        if (typeof ev.data === "string") {
-          isle(ev.data);
-        } else if (ev.data && typeof ev.data.text === "function") {
-          ev.data.text().then(isle).catch(function () {});
-        }
-      };
-
-      aktifWs.onerror = function () {
-        if (aktif) durumBildir("hata", "Gemini Live bağlantısında hata oluştu.");
-      };
-      aktifWs.onclose = function () {
-        if (aktif) durdur();
-      };
-      return true;
-    });
-  }
-
-  function openaiAudioTurGonder(keys, pcmChunks, inRate, konu) {
-    if (!pcmChunks.length || openaiMesgul || !aktif) return;
+  function sunucuSesTurGonder(kopruUrl, pcmChunks, inRate, konu) {
+    if (!pcmChunks.length || kopruMesgul || !aktif) return;
     var toplamLen = 0;
     pcmChunks.forEach(function (a) { toplamLen += a.length; });
     if (toplamLen < Math.round((inRate || 16000) * 0.35)) return;
@@ -314,110 +210,133 @@
     pcmChunks.forEach(function (a) { birlesik.set(a, off); off += a.length; });
     var pcm16 = downsampleFloat32ToPcm16(birlesik, inRate || 48000, 16000);
     var wavB64 = pcm16ToWavBase64(pcm16, 16000);
+    var kaynak = sesKaynakAl();
 
-    openaiMesgul = true;
-    durumBildir("openai_ses", "OpenAI Ses-Ses düşünüyor ve konuşuyor...");
-    global.fetch("https://api.openai.com/v1/chat/completions", {
+    kopruMesgul = true;
+    durumBildir("sunucu_kopru", "Sunucu güvenli ses köprüsü yanıtlıyor...");
+    global.fetch(kopruUrl, {
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + keys.openaiKey,
-        "Content-Type": "application/json"
-      },
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4o-mini-audio-preview",
-        modalities: ["text", "audio"],
-        audio: { voice: seciliSesAdi("openai"), format: "wav" },
-        messages: [
-          { role: "system", content: talimatAl(konu) },
-          {
-            role: "user",
-            content: [
-              { type: "input_audio", input_audio: { data: wavB64, format: "wav" } }
-            ]
-          }
-        ]
+        audio_b64: wavB64,
+        format: "wav",
+        saglayici: kaynak,
+        ses: seciliSesAdi(kaynak === "gemini" ? "gemini" : "openai"),
+        talimat: talimatAl(konu),
+        konu: konu || ""
       })
     }).then(function (r) {
-      if (!r || !r.ok) throw new Error("openai_audio_http_" + (r ? r.status : 0));
-      return r.json();
-    }).then(function (res) {
-      var msg = res && res.choices && res.choices[0] && res.choices[0].message;
-      var aud = msg && msg.audio && msg.audio.data;
-      if (!aud) throw new Error("openai_audio_bos");
-      var bytes = base64ToUint8(aud);
-      var ctx = oynatCtxAl(24000);
-      if (ctx) {
-        return ctx.decodeAudioData(bytes.buffer.slice(0)).then(function (abuf) {
-          var s = ctx.createBufferSource();
-          s.buffer = abuf;
-          s.connect(ctx.destination);
-          aktifKaynaklar.push(s);
-          barBesle(0.55);
-          s.onended = function () {
-            var idx = aktifKaynaklar.indexOf(s);
-            if (idx !== -1) aktifKaynaklar.splice(idx, 1);
-            barBesle(0);
-            openaiMesgul = false;
-            if (aktif) durumBildir("openai_ses", "OpenAI Ses-Ses dinlemede — konuşabilirsiniz.");
-          };
-          s.start(0);
-        });
+      return r.json().catch(function () { return {}; }).then(function (res) {
+        return { status: r.status, ok: r.ok, body: res };
+      });
+    }).then(function (sonuc) {
+      var res = sonuc.body || {};
+      if (!sonuc.ok || !res.ok) {
+        kopruMesgul = false;
+        if (sonuc.status === 401 || res.fallback === "yerel") {
+          mikrofonKaynakTemizle();
+          durumBildir("yerel_sohbet", res.hata || "Yerel sesli rehber moduna geçildi.");
+          tarayiciYedekSohbetBaslat(konu);
+          return;
+        }
+        if (aktif) durumBildir("sunucu_kopru", res.hata || "Sesli yanıt alınamadı, tekrar konuşabilirsiniz.");
+        return;
       }
-      openaiMesgul = false;
+
+      if (res.audio_b64) {
+        var bytes = base64ToUint8(res.audio_b64);
+        var ctx = oynatCtxAl(24000);
+        if (ctx) {
+          return ctx.decodeAudioData(bytes.buffer.slice(0)).then(function (abuf) {
+            var s = ctx.createBufferSource();
+            s.buffer = abuf;
+            s.connect(ctx.destination);
+            aktifKaynaklar.push(s);
+            barBesle(0.55);
+            s.onended = function () {
+              var idx = aktifKaynaklar.indexOf(s);
+              if (idx !== -1) aktifKaynaklar.splice(idx, 1);
+              barBesle(0);
+              kopruMesgul = false;
+              if (aktif) durumBildir("sunucu_kopru", "Sunucu ses köprüsü dinlemede — konuşabilirsiniz.");
+            };
+            s.start(0);
+            if (res.metin) {
+              durumBildir("sunucu_kopru", String(res.metin));
+            }
+          });
+        }
+      }
+
+      kopruMesgul = false;
+      if (res.metin) {
+        durumBildir("sunucu_kopru", String(res.metin));
+        if (global.NexTRUstBar && typeof global.NexTRUstBar.seslendir === "function") {
+          global.NexTRUstBar.seslendir(String(res.metin), { zorla: true });
+        }
+      } else if (aktif) {
+        durumBildir("sunucu_kopru", "Sunucu ses köprüsü dinlemede — konuşabilirsiniz.");
+      }
     }).catch(function () {
-      openaiMesgul = false;
-      if (aktif) durumBildir("openai_ses", "Sesli yanıt alınamadı, tekrar konuşabilirsiniz.");
+      kopruMesgul = false;
+      if (aktif) {
+        mikrofonKaynakTemizle();
+        durumBildir("yerel_sohbet", "Sunucu köprüsüne ulaşılamadı; yerel sesli rehbere geçildi.");
+        tarayiciYedekSohbetBaslat(konu);
+      }
     });
   }
 
-  function openaiSesSohbetBaslat(keys, konu) {
+  function sunucuKopruBaslat(kopruUrl, konu) {
     if (!global.navigator || !global.navigator.mediaDevices || !global.navigator.mediaDevices.getUserMedia) {
       return Promise.reject(new Error("mikrofon_destek_yok"));
     }
     var Ctx = global.AudioContext || global.webkitAudioContext;
-    durumBildir("openai_ses", "OpenAI Ses-Ses modu başlatılıyor...");
-    return global.navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+    if (!Ctx) return Promise.reject(new Error("webaudio_destek_yok"));
+    durumBildir("sunucu_kopru", "Sunucu güvenli ses köprüsü başlatılıyor...");
+    return global.navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
       if (!aktif) { stream.getTracks().forEach(function (t) { t.stop(); }); return false; }
       aktifStream = stream;
       aktifAudioCtx = new Ctx();
       var src = aktifAudioCtx.createMediaStreamSource(stream);
       aktifProc = aktifAudioCtx.createScriptProcessor(4096, 1, 1);
-      openaiKayitParcalar = [];
-      openaiSessizSayac = 0;
-      openaiKonusmaBasladi = false;
-      openaiMesgul = false;
+      sesKayitParcalar = [];
+      sessizSayac = 0;
+      konusmaBasladi = false;
+      kopruMesgul = false;
 
       aktifProc.onaudioprocess = function (ev) {
-        if (!aktif || openaiMesgul) return;
+        if (!aktif || kopruMesgul) return;
         var ch = new Float32Array(ev.inputBuffer.getChannelData(0));
         var top = 0;
         for (var i = 0; i < ch.length; i++) top += ch[i] * ch[i];
         var rms = Math.sqrt(top / Math.max(1, ch.length));
         if (rms > 0.022) {
-          openaiKonusmaBasladi = true;
-          openaiSessizSayac = 0;
-          openaiKayitParcalar.push(ch);
-          if (openaiKayitParcalar.length > 140) {
-            var gonder1 = openaiKayitParcalar.slice();
-            openaiKayitParcalar = [];
-            openaiKonusmaBasladi = false;
-            openaiAudioTurGonder(keys, gonder1, aktifAudioCtx.sampleRate, konu);
+          konusmaBasladi = true;
+          sessizSayac = 0;
+          sesKayitParcalar.push(ch);
+          if (sesKayitParcalar.length > 140) {
+            var gonder1 = sesKayitParcalar.slice();
+            sesKayitParcalar = [];
+            konusmaBasladi = false;
+            sunucuSesTurGonder(kopruUrl, gonder1, aktifAudioCtx.sampleRate, konu);
           }
-        } else if (openaiKonusmaBasladi) {
-          openaiKayitParcalar.push(ch);
-          openaiSessizSayac += 1;
-          if (openaiSessizSayac >= 9) {
-            var gonder2 = openaiKayitParcalar.slice();
-            openaiKayitParcalar = [];
-            openaiKonusmaBasladi = false;
-            openaiSessizSayac = 0;
-            openaiAudioTurGonder(keys, gonder2, aktifAudioCtx.sampleRate, konu);
+        } else if (konusmaBasladi) {
+          sesKayitParcalar.push(ch);
+          sessizSayac += 1;
+          if (sessizSayac >= 9) {
+            var gonder2 = sesKayitParcalar.slice();
+            sesKayitParcalar = [];
+            konusmaBasladi = false;
+            sessizSayac = 0;
+            sunucuSesTurGonder(kopruUrl, gonder2, aktifAudioCtx.sampleRate, konu);
           }
         }
       };
       src.connect(aktifProc);
       aktifProc.connect(aktifAudioCtx.destination);
-      durumBildir("openai_ses", "OpenAI Ses-Ses açık — konuştuğunuzda otomatik yanıtlanır.");
+      durumBildir("sunucu_kopru", "Sunucu ses köprüsü açık — konuştuğunuzda kasa üzerinden yanıtlanır.");
       return true;
     });
   }
@@ -425,7 +344,7 @@
   function tarayiciYedekSohbetBaslat(konu) {
     var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
     if (!SR) {
-      durumBildir("yerel_uyari", "API anahtarı veya tarayıcı ses tanıma bulunamadı.");
+      durumBildir("yerel_uyari", "Bu tarayıcıda ses tanıma desteği bulunamadı.");
       aktif = false;
       return Promise.resolve(false);
     }
@@ -460,7 +379,7 @@
     };
     try {
       aktifRec.start();
-      durumBildir("yerel_sohbet", "Yerel Sesli Rehber Sohbeti açık (API anahtarsız mod).");
+      durumBildir("yerel_sohbet", "Yerel Sesli Rehber Sohbeti açık (tarayıcı anahtarsız mod).");
       return Promise.resolve(true);
     } catch (_) {
       durdur();
@@ -469,12 +388,10 @@
   }
 
   function modOku() {
-    var keys = anahtarlariAl();
-    var kaynak = sesKaynakAl();
-    if (kaynak === "gemini" && keys.geminiKey) return { kod: "gemini_live", ad: "Gemini Live Ses→Ses (Yazısız Hızlı)" };
-    if (kaynak === "openai" && keys.openaiKey) return { kod: "openai_ses", ad: "OpenAI Ses→Ses (Yazısız Hızlı)" };
-    if (keys.geminiKey) return { kod: "gemini_live", ad: "Gemini Live Ses→Ses (Yazısız Hızlı)" };
-    if (keys.openaiKey) return { kod: "openai_ses", ad: "OpenAI Ses→Ses (Yazısız Hızlı)" };
+    var kopruUrl = sesKopruUrlAl();
+    if (kopruUrl) {
+      return { kod: "sunucu_kopru", ad: "Sunucu Güvenli Ses Köprüsü (Kasa İzole)" };
+    }
     return { kod: "yerel_sohbet", ad: "Anahtarsız Akıllı Sesli Rehber (Yerel)" };
   }
 
@@ -483,16 +400,10 @@
     if (typeof o.onDurum === "function") durumDinleyici = o.onDurum;
     if (aktif) durdur();
     aktif = true;
-    var sec = modOku();
-    var keys = anahtarlariAl();
     var konu = o.konu || "";
-    if (sec.kod === "gemini_live" && keys.geminiKey) {
-      return geminiLiveBaslat(keys, konu).catch(function () {
-        return tarayiciYedekSohbetBaslat(konu);
-      });
-    }
-    if (sec.kod === "openai_ses" && keys.openaiKey) {
-      return openaiSesSohbetBaslat(keys, konu).catch(function () {
+    var kopruUrl = sesKopruUrlAl();
+    if (kopruUrl) {
+      return sunucuKopruBaslat(kopruUrl, konu).catch(function () {
         return tarayiciYedekSohbetBaslat(konu);
       });
     }
