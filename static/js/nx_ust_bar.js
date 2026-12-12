@@ -3660,7 +3660,67 @@
     splVuSecicileriSenkronla(splVuAcikMi());
   }
 
+  var _nxHoloLogoDinleyiciKuruldu = false;
+  function _nxHoloLogoTilt(nx, ny) {
+    var rx = (-ny * 16).toFixed(2);
+    var ry = (nx * 16).toFixed(2);
+    var mx = (50 + nx * 38).toFixed(1) + "%";
+    var my = (50 + ny * 38).toFixed(1) + "%";
+    var hue = (nx * 140 + ny * 90 + 180).toFixed(1) + "deg";
+    var seals = document.querySelectorAll(".nx-logo-seal");
+    for (var i = 0; i < seals.length; i++) {
+      var el = seals[i];
+      el.style.transform = "perspective(900px) rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+      el.style.setProperty("--h-mouse-x", mx);
+      el.style.setProperty("--h-mouse-y", my);
+      el.style.setProperty("--h-hue-rotate", hue);
+    }
+  }
+  function solUstHoloLogoKur() {
+    try {
+      var imgs = document.querySelectorAll("img.nx-a5-logo");
+      for (var i = 0; i < imgs.length; i++) {
+        var img = imgs[i];
+        if (!img || !img.parentElement) continue;
+        if (img.closest && img.closest(".nx-logo-seal")) continue;
+        if (img.parentElement.classList && img.parentElement.classList.contains("nx-logo-seal")) continue;
+        var wrap = document.createElement("span");
+        wrap.className = "nx-logo-seal";
+        wrap.setAttribute("aria-hidden", "false");
+        var glow = document.createElement("span");
+        glow.className = "nx-logo-seal-glow";
+        glow.setAttribute("aria-hidden", "true");
+        var sweep = document.createElement("span");
+        sweep.className = "nx-logo-seal-sweep";
+        sweep.setAttribute("aria-hidden", "true");
+        img.parentElement.insertBefore(wrap, img);
+        wrap.appendChild(glow);
+        wrap.appendChild(sweep);
+        wrap.appendChild(img);
+      }
+      if (!_nxHoloLogoDinleyiciKuruldu && document.querySelector(".nx-logo-seal")) {
+        _nxHoloLogoDinleyiciKuruldu = true;
+        global.addEventListener("pointermove", function (e) {
+          var hw = (global.innerWidth || 1) * 0.5, hh = (global.innerHeight || 1) * 0.5;
+          _nxHoloLogoTilt(Math.max(-1, Math.min(1, (e.clientX - hw) / hw)), Math.max(-1, Math.min(1, (e.clientY - hh) / hh)));
+        }, { passive: true });
+        global.addEventListener("touchmove", function (e) {
+          if (!e.touches || !e.touches.length) return;
+          var hw = (global.innerWidth || 1) * 0.5, hh = (global.innerHeight || 1) * 0.5;
+          _nxHoloLogoTilt(Math.max(-1, Math.min(1, (e.touches[0].clientX - hw) / hw)), Math.max(-1, Math.min(1, (e.touches[0].clientY - hh) / hh)));
+        }, { passive: true });
+        if (typeof global.DeviceOrientationEvent !== "undefined") {
+          global.addEventListener("deviceorientation", function (ev) {
+            if (!ev || typeof ev.gamma !== "number" || typeof ev.beta !== "number") return;
+            _nxHoloLogoTilt(Math.max(-1, Math.min(1, ev.gamma / 35)), Math.max(-1, Math.min(1, (ev.beta - 35) / 35)));
+          }, { passive: true });
+        }
+      }
+    } catch (_) {}
+  }
+
   function kur() {
+    solUstHoloLogoKur();
     var nav = document.querySelector(".nx-a5-bar-sag");
     if (!nav || nav.getAttribute("data-nx-bar-hazir") === "1") return;
     nav.setAttribute("data-nx-bar-hazir", "1");
