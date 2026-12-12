@@ -4,7 +4,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border: 1px solid rgba(128, 138, 154, 0.35);
+  border: 1px solid #94a3b8;
   border-radius: 6px;
   background: transparent;
   color: inherit;
@@ -36,10 +36,10 @@
 .nx-fihrist-backdrop.is-open { display: flex; }
 .nx-fihrist-dialog {
   --nx-m-bg: #ffffff;
-  --nx-m-fg: #111827;
-  --nx-m-muted: #4b5563;
-  --nx-m-border: rgba(17, 24, 39, 0.14);
-  --nx-m-hover: rgba(17, 24, 39, 0.04);
+  --nx-m-fg: #000000;
+  --nx-m-muted: #222222;
+  --nx-m-border: #94a3b8;
+  --nx-m-hover: #f1f5f9;
   width: 100%;
   max-width: 640px;
   max-height: 86vh;

@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr" data-theme="light">
 <head>
-  <meta name="color-scheme" content="light">
-  <style id="nx-first-paint">html,body{background-color:#ffffff;color:#111111;}html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0f1115;color:#f3f4f6;}html[data-theme="renkli"],html[data-theme="renkli"] body{background-color:#f3f7fc;color:#0f172a;}html[data-theme="dokulu"],html[data-theme="dokulu"] body{background-color:#f2f0ea;color:#26241f;}</style>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -582,16 +579,16 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
         <div class="grid-4" style="gap:8px;margin-bottom:10px">
           <div>
             <label>Lisans Süresi</label>
-            <div class="nx-glass-select" id="licDays" data-onchange="applyDefaultPrice()" data-value="30"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">1 Ay (30G)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="30" data-selected="1">1 Ay (30G)</button><button type="button" class="nx-gs-opt" role="option" data-value="90">3 Ay (90G)</button><button type="button" class="nx-gs-opt" role="option" data-value="180">6 Ay (180G)</button><button type="button" class="nx-gs-opt" role="option" data-value="365">1 Yıl (365G)</button></div></div>
+            <div class="nx-glass-select" data-nx-select="1" id="licDays" data-onchange="applyDefaultPrice()" data-value="30"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">1 Ay (30G)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="30" data-selected="1">1 Ay (30G)</button><button type="button" class="nx-gs-opt" role="option" data-value="90">3 Ay (90G)</button><button type="button" class="nx-gs-opt" role="option" data-value="180">6 Ay (180G)</button><button type="button" class="nx-gs-opt" role="option" data-value="365">1 Yıl (365G)</button></div></div>
           </div>
           <div><label>Tutar</label><input type="number" id="licFee" step="0.01"></div>
           <div><label>Birim / Konum</label>
             <div style="display:flex;gap:4px">
-              <div class="nx-glass-select" id="licCur" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">TL</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">TL</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR</button></div></div>
-              <div class="nx-glass-select" id="licLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div>
+              <div class="nx-glass-select" data-nx-select="1" id="licCur" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">TL</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">TL</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR</button></div></div>
+              <div class="nx-glass-select" data-nx-select="1" id="licLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div>
             </div>
           </div>
-          <div><label>Kasa Kaydı</label><div class="nx-glass-select" id="licAutoCash" data-value="1"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Gelire Ekle</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="1" data-selected="1">Gelire Ekle</button><button type="button" class="nx-gs-opt" role="option" data-value="0">Ekleme</button></div></div></div>
+          <div><label>Kasa Kaydı</label><div class="nx-glass-select" data-nx-select="1" id="licAutoCash" data-value="1"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Gelire Ekle</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="1" data-selected="1">Gelire Ekle</button><button type="button" class="nx-gs-opt" role="option" data-value="0">Ekleme</button></div></div></div>
         </div>
         <button class="btn btn-gold" style="width:100%;padding:10px" onclick="approveMemberHybrid(null)">
           ✓ Onayla, Kasaya İşle & Dijital Sertifika (QR) Üret
@@ -688,11 +685,11 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
           <input type="date" id="fEnd" onchange="renderCash()">
         </div>
         <div style="display:flex;gap:4px">
-          <div class="nx-glass-select" id="fType" data-onchange="renderCash()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Türler</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Türler</button><button type="button" class="nx-gs-opt" role="option" data-value="INCOME">Gelir</button><button type="button" class="nx-gs-opt" role="option" data-value="EXPENSE">Gider</button></div></div>
-          <div class="nx-glass-select" id="fCur" data-onchange="renderCash()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Paralar</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Paralar</button><button type="button" class="nx-gs-opt" role="option" data-value="TL">TL</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR</button></div></div>
+          <div class="nx-glass-select" data-nx-select="1" id="fType" data-onchange="renderCash()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Türler</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Türler</button><button type="button" class="nx-gs-opt" role="option" data-value="INCOME">Gelir</button><button type="button" class="nx-gs-opt" role="option" data-value="EXPENSE">Gider</button></div></div>
+          <div class="nx-glass-select" data-nx-select="1" id="fCur" data-onchange="renderCash()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Tüm Paralar</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Tüm Paralar</button><button type="button" class="nx-gs-opt" role="option" data-value="TL">TL</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR</button></div></div>
         </div>
         <div>
-          <div class="nx-glass-select" id="fLoc" data-onchange="renderCash()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka + Cüzdan</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Banka + Cüzdan</button><button type="button" class="nx-gs-opt" role="option" data-value="BANK">Sadece Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Sadece Cüzdan</button></div></div>
+          <div class="nx-glass-select" data-nx-select="1" id="fLoc" data-onchange="renderCash()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka + Cüzdan</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Banka + Cüzdan</button><button type="button" class="nx-gs-opt" role="option" data-value="BANK">Sadece Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Sadece Cüzdan</button></div></div>
         </div>
       </div>
     </div>
@@ -736,7 +733,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
         <div><label>İçerik Filtresi</label><input type="text" id="sSearch" placeholder="Örn: Lisans, Kira..." oninput="renderStats()"></div>
         <div><label>Başlangıç</label><input type="date" id="sStart" onchange="renderStats()"></div>
         <div><label>Bitiş</label><input type="date" id="sEnd" onchange="renderStats()"></div>
-        <div><label>Konum</label><div class="nx-glass-select" id="sLoc" data-onchange="renderStats()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka + Cüzdan</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Banka + Cüzdan</button><button type="button" class="nx-gs-opt" role="option" data-value="BANK">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div></div>
+        <div><label>Konum</label><div class="nx-glass-select" data-nx-select="1" id="sLoc" data-onchange="renderStats()" data-value="ALL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka + Cüzdan</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="ALL" data-selected="1">Banka + Cüzdan</button><button type="button" class="nx-gs-opt" role="option" data-value="BANK">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div></div>
       </div>
     </div>
     <div class="grid-2">
@@ -756,7 +753,7 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
 
     <div class="card" id="kasaTemaAyarKart">
       <strong style="color:var(--gold);font-size:12px;display:block;margin-bottom:6px">Görünüm ve Tema (Ayarlar)</strong>
-      <div class="nx-glass-select" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
+      <div class="nx-glass-select" data-nx-select="1" id="kasaTemaSec" data-name="nx_tema" data-value="light" data-nx-tema-secici="1" style="width:100%">
         <button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false">
           <span class="nx-gs-label">Aydınlık (Varsayılan)</span>
           <svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -832,11 +829,11 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
     </div>
     <form id="adminTxForm" onsubmit="saveTx(event)">
       <div class="grid-2" style="gap:8px;margin-bottom:8px">
-        <div><label>İşlem Türü</label><div class="nx-glass-select" id="mType" data-onchange="updateModalRateInfo()" data-value="INCOME"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Gelir (+)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="INCOME" data-selected="1">Gelir (+)</button><button type="button" class="nx-gs-opt" role="option" data-value="EXPENSE">Gider (-)</button></div></div></div>
-        <div><label>Konum</label><div class="nx-glass-select" id="mLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div></div>
+        <div><label>İşlem Türü</label><div class="nx-glass-select" data-nx-select="1" id="mType" data-onchange="updateModalRateInfo()" data-value="INCOME"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Gelir (+)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="INCOME" data-selected="1">Gelir (+)</button><button type="button" class="nx-gs-opt" role="option" data-value="EXPENSE">Gider (-)</button></div></div></div>
+        <div><label>Konum</label><div class="nx-glass-select" data-nx-select="1" id="mLoc" data-value="BANK"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">Banka</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="BANK" data-selected="1">Banka</button><button type="button" class="nx-gs-opt" role="option" data-value="WALLET">Cüzdan</button></div></div></div>
       </div>
       <div class="grid-2" style="gap:8px;margin-bottom:8px">
-        <div><label>Para Birimi</label><div class="nx-glass-select" id="mCur" data-onchange="updateModalRateInfo()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">TL (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">TL (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR (€)</button></div></div></div>
+        <div><label>Para Birimi</label><div class="nx-glass-select" data-nx-select="1" id="mCur" data-onchange="updateModalRateInfo()" data-value="TL"><button type="button" class="nx-gs-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="nx-gs-label">TL (₺)</span><svg class="nx-gs-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="nx-gs-menu" role="listbox"><button type="button" class="nx-gs-opt is-selected" role="option" data-value="TL" data-selected="1">TL (₺)</button><button type="button" class="nx-gs-opt" role="option" data-value="USD">USD ($)</button><button type="button" class="nx-gs-opt" role="option" data-value="EUR">EUR (€)</button></div></div></div>
         <div><label>Tutar</label><input type="number" id="mAmt" step="0.01" min="0.01" required placeholder="0.00"></div>
       </div>
       <div id="mRateWrap" class="hidden" style="margin-bottom:8px">
@@ -1322,9 +1319,16 @@ function renderMembers() {
       <td>${m.days}G (#${m.seq || 1})</td>
       <td>${m.expStr}</td>
       <td>${badge}</td>
-      <td class="right"><button class="btn btn-sm" onclick="reissueMemberQR('${m.hes}')">QR Göster</button></td>
+      <td class="right"><button type="button" class="btn btn-sm" data-qr-hes="${escapeHtml(m.hes)}">QR Göster</button></td>
     </tr>`;
   }).join("");
+  if (tb && tb.dataset.qrBound !== "1") {
+    tb.dataset.qrBound = "1";
+    tb.addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("[data-qr-hes]") : null;
+      if (btn) reissueMemberQR(btn.getAttribute("data-qr-hes") || "");
+    });
+  }
 }
 
 // ============================================================================
@@ -2280,7 +2284,6 @@ async function fetchLiveRates(silent = true) {
 })(window);
 
 </script>
-  <script src="static/js/nx_ikon_yonetici.js?v=20261209v14"></script>
-<script src="static/js/nx_ust_bar.js?v=20261212v49" defer></script>
+<script src="static/js/nx_ust_bar.js" defer></script>
 </body>
 </html>
