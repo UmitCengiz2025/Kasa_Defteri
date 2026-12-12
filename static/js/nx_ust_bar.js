@@ -3883,6 +3883,275 @@
     kur();
   }
 
+  /* ============================================================================
+   * NexTRHoloGyro: Birleşik Jiroskop (DeviceOrientation) + Fare/Dokunmatik Motoru
+   * ============================================================================ */
+  var _holoGyro = (function () {
+    var durum = {
+      px: 50,
+      py: 50,
+      hue: 180,
+      nx: 0,
+      ny: 0,
+      kaynak: "varsayilan",
+      gyroDestekli: typeof global.DeviceOrientationEvent !== "undefined",
+      gyroAktif: false,
+      izinGerekli: Boolean(global.DeviceOrientationEvent && typeof global.DeviceOrientationEvent.requestPermission === "function"),
+      sonBeta: null,
+      sonGamma: null
+    };
+    var hedefPx = 50;
+    var hedefPy = 50;
+    var hedefHue = 180;
+    var hedefNx = 0;
+    var hedefNy = 0;
+    var baseBeta = null;
+    var baseGamma = null;
+    var sonPointerMs = 0;
+    var raf = 0;
+    var dinleyiciler = [];
+    var baslatildi = false;
+    var gyroBagli = false;
+
+    function clamp(v, mn, mx) {
+      return v < mn ? mn : (v > mx ? mx : v);
+    }
+
+    function reduceMotionMu() {
+      try {
+        return !!(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function uygulaStil() {
+      var kok = global.document && global.document.documentElement;
+      if (!kok) return;
+      kok.style.setProperty("--nx-holo-x", durum.px.toFixed(1) + "%");
+      kok.style.setProperty("--nx-holo-y", durum.py.toFixed(1) + "%");
+      kok.style.setProperty("--nx-holo-hue", durum.hue.toFixed(1) + "deg");
+    }
+
+    function bildir() {
+      var kopya = {
+        px: durum.px,
+        py: durum.py,
+        hue: durum.hue,
+        nx: durum.nx,
+        ny: durum.ny,
+        kaynak: durum.kaynak,
+        gyroDestekli: durum.gyroDestekli,
+        gyroAktif: durum.gyroAktif,
+        izinGerekli: durum.izinGerekli,
+        sonBeta: durum.sonBeta,
+        sonGamma: durum.sonGamma
+      };
+      for (var i = 0; i < dinleyiciler.length; i++) {
+        try { dinleyiciler[i](kopya); } catch (_) {}
+      }
+      try {
+        global.dispatchEvent(new CustomEvent("nx-holo-gyro", { detail: kopya }));
+      } catch (_) {}
+    }
+
+    function adim() {
+      raf = 0;
+      if (reduceMotionMu()) return;
+      durum.px += (hedefPx - durum.px) * 0.25;
+      durum.py += (hedefPy - durum.py) * 0.25;
+      durum.nx += (hedefNx - durum.nx) * 0.25;
+      durum.ny += (hedefNy - durum.ny) * 0.25;
+      var dHue = hedefHue - durum.hue;
+      if (dHue > 180) dHue -= 360;
+      if (dHue < -180) dHue += 360;
+      durum.hue = (durum.hue + dHue * 0.22 + 360) % 360;
+      uygulaStil();
+      bildir();
+      if (Math.abs(hedefPx - durum.px) > 0.25 ||
+          Math.abs(hedefPy - durum.py) > 0.25 ||
+          Math.abs(dHue) > 0.8) {
+        raf = global.requestAnimationFrame(adim);
+      }
+    }
+
+    function cizPlanla() {
+      if (!raf && global.requestAnimationFrame) {
+        raf = global.requestAnimationFrame(adim);
+      }
+    }
+
+    function pointerGuncelle(cx, cy, kaynakAdi) {
+      if (typeof cx !== "number" || typeof cy !== "number" || reduceMotionMu()) return;
+      var w = global.innerWidth || 1024;
+      var h = global.innerHeight || 768;
+      var nx = clamp(((cx / w) - 0.5) * 2, -1, 1);
+      var ny = clamp(((cy / h) - 0.5) * 2, -1, 1);
+      sonPointerMs = Date.now();
+      hedefNx = nx;
+      hedefNy = ny;
+      hedefPx = 50 + nx * 42;
+      hedefPy = 50 + ny * 42;
+      hedefHue = ((Math.atan2(cy - (h / 2), cx - (w / 2)) * 180 / Math.PI) + 180) % 360;
+      durum.kaynak = kaynakAdi || "pointer";
+      cizPlanla();
+    }
+
+    function ekranAciAl() {
+      try {
+        if (global.screen && global.screen.orientation && typeof global.screen.orientation.angle === "number") {
+          return global.screen.orientation.angle;
+        }
+        if (typeof global.orientation === "number") return global.orientation;
+      } catch (_) {}
+      return 0;
+    }
+
+    function gyroOlay(ev) {
+      if (!ev || reduceMotionMu()) return;
+      var beta = ev.beta;
+      var gamma = ev.gamma;
+      if (typeof beta !== "number" || !isFinite(beta) || typeof gamma !== "number" || !isFinite(gamma)) {
+        return;
+      }
+      durum.gyroAktif = true;
+      durum.sonBeta = beta;
+      durum.sonGamma = gamma;
+
+      if (baseBeta === null || baseGamma === null) {
+        baseBeta = beta;
+        baseGamma = gamma;
+      } else {
+        baseBeta += (beta - baseBeta) * 0.004;
+        baseGamma += (gamma - baseGamma) * 0.004;
+      }
+
+      var rawX = gamma - baseGamma;
+      var rawY = beta - baseBeta;
+      var aci = ((ekranAciAl() % 360) + 360) % 360;
+      var dX = rawX;
+      var dY = rawY;
+      if (aci === 90) {
+        dX = -rawY;
+        dY = rawX;
+      } else if (aci === 270) {
+        dX = rawY;
+        dY = -rawX;
+      } else if (aci === 180) {
+        dX = -rawX;
+        dY = -rawY;
+      }
+
+      if (Date.now() - sonPointerMs <= 1400) return;
+
+      var nx = clamp(dX / 26, -1, 1);
+      var ny = clamp(dY / 26, -1, 1);
+      hedefNx = nx;
+      hedefNy = ny;
+      hedefPx = 50 + nx * 46;
+      hedefPy = 50 + ny * 46;
+      hedefHue = (180 + nx * 135 + ny * 95 + 360) % 360;
+      durum.kaynak = "gyro";
+      durum.px = durum.px + (hedefPx - durum.px) * 0.35;
+      durum.py = durum.py + (hedefPy - durum.py) * 0.35;
+      durum.nx = durum.nx + (hedefNx - durum.nx) * 0.35;
+      durum.ny = durum.ny + (hedefNy - durum.ny) * 0.35;
+      var dH = hedefHue - durum.hue;
+      if (dH > 180) dH -= 360;
+      if (dH < -180) dH += 360;
+      durum.hue = (durum.hue + dH * 0.35 + 360) % 360;
+      uygulaStil();
+      bildir();
+      cizPlanla();
+    }
+
+    function gyroBagla() {
+      if (gyroBagli) return;
+      gyroBagli = true;
+      global.addEventListener("deviceorientation", gyroOlay, true);
+    }
+
+    function izinIste() {
+      if (!durum.gyroDestekli) return Promise.resolve("unsupported");
+      if (durum.izinGerekli) {
+        try {
+          return global.DeviceOrientationEvent.requestPermission().then(function (yanit) {
+            if (yanit === "granted") gyroBagla();
+            return yanit;
+          }).catch(function () { return "denied"; });
+        } catch (_) {
+          return Promise.resolve("denied");
+        }
+      }
+      gyroBagla();
+      return Promise.resolve("granted");
+    }
+
+    function baslat() {
+      if (baslatildi) return;
+      baslatildi = true;
+      uygulaStil();
+      if (global.document) {
+        global.document.addEventListener("mousemove", function (e) {
+          if (e) pointerGuncelle(e.clientX, e.clientY, "pointer");
+        }, { passive: true });
+        global.document.addEventListener("touchmove", function (e) {
+          var t = (e && e.touches && e.touches[0]) ? e.touches[0] : null;
+          if (t) pointerGuncelle(t.clientX, t.clientY, "touch");
+        }, { passive: true });
+      }
+      if (durum.gyroDestekli) {
+        if (durum.izinGerekli) {
+          var tekSefer = function () {
+            if (global.document) {
+              global.document.removeEventListener("pointerdown", tekSefer, true);
+              global.document.removeEventListener("click", tekSefer, true);
+            }
+            izinIste();
+          };
+          if (global.document) {
+            global.document.addEventListener("pointerdown", tekSefer, { passive: true, capture: true });
+            global.document.addEventListener("click", tekSefer, { passive: true, capture: true });
+          }
+        } else {
+          gyroBagla();
+        }
+      }
+    }
+
+    baslat();
+
+    return {
+      durum: function () {
+        return {
+          px: durum.px,
+          py: durum.py,
+          hue: durum.hue,
+          nx: durum.nx,
+          ny: durum.ny,
+          kaynak: durum.kaynak,
+          gyroDestekli: durum.gyroDestekli,
+          gyroAktif: durum.gyroAktif,
+          izinGerekli: durum.izinGerekli,
+          sonBeta: durum.sonBeta,
+          sonGamma: durum.sonGamma
+        };
+      },
+      dinle: function (cb) {
+        if (typeof cb === "function" && dinleyiciler.indexOf(cb) === -1) {
+          dinleyiciler.push(cb);
+        }
+      },
+      izinIste: izinIste,
+      sifirla: function () {
+        baseBeta = null;
+        baseGamma = null;
+      }
+    };
+  })();
+
+  global.NexTRHoloGyro = _holoGyro;
+
   global.NexTRUstBar = {
     kur: kur,
     sohbetAc: sohbetAc,
