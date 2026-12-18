@@ -8,18 +8,27 @@
     "</svg>";
   var CLOSE_SVG =
     '<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  var CANLI_PROJELER = [
-    { name: "NexTR Ana Portal", url: "https://nextr.tr", desc: "NexTR dijital çözüm merkezi, kurumsal vitrin ve dış erişim kapısı." },
-    { name: "Kasa Defteri (PWA)", url: "https://kasa.nextr.tr", desc: "Çoklu döviz (TRY/USD/EUR) destekli, cihaz HES ve Google Drive kilitli mobil kasa." },
-    { name: "Sudeloji · Odyoloji Platformu", url: "https://odyoloji.nextr.tr", desc: "Medikal odyoloji simülasyon, 20 klinik cihaz konsolu ve akademik eğitim." },
-    { name: "Sudeloji · Klinik Cihazlar (K2)", url: "https://odyoloji.nextr.tr/cihaz/", desc: "AC40 odyometri, ABR, OAE, timpanometri, REM-FIT ve vestibüler modüller." },
-    { name: "Sudeloji · Akademi & OSCE (K5)", url: "https://odyoloji.nextr.tr/akademi/", desc: "Öğrenci arşivi, QR eşleştirme ve akademik değerlendirme merkezi." },
-    { name: "Sudeloji · Yedek Alan Adı", url: "https://sudeloji.nextr.tr", desc: "Sudeloji alternatif kurumsal web erişim noktası." }
+  var _hn = String((global.location && global.location.hostname) || "").toLowerCase();
+  var _odyMi = _hn === "odyoloji.nextr.tr" || _hn === "sudeloji.nextr.tr";
+  var CANLI_PROJELER = _odyMi ? [
+    { name: "Sudeloji · Odyoloji Platformu", url: "/index.html", desc: "Medikal odyoloji simülasyon, 27 klinik cihaz konsolu ve akademik eğitim." },
+    { name: "Sudeloji · Cihaz Vitrini (27)", url: "/vitrin/index.html", desc: "27 klinik odyoloji cihazının 2.5D/3D OLED konsol vitrini." },
+    { name: "Sudeloji · Klinik Cihazlar (K2)", url: "/cihaz/index.html", desc: "AC40 odyometri, ABR, OAE, timpanometri, REM-FIT ve vestibüler modüller." },
+    { name: "Sudeloji · Akademi & OSCE (K5)", url: "/akademi/index.html", desc: "Öğrenci arşivi, QR eşleştirme ve akademik değerlendirme merkezi." },
+    { name: "Sudeloji · Üyelik & Sözleşmeler", url: "/uyelik/index.html", desc: "Üyelik, doğrulama ve KVKK sözleşme merkezi." },
+    { name: "Sudeloji · Site Ayarları", url: "/ayarlar/index.html", desc: "Tema, ses, dalga arka planı ve cihaz ayarları." }
+  ] : [
+    { name: "NexTR Ana Portal", url: "/index.html", desc: "NexTR dijital çözüm merkezi, modül vitrini ve merkezi komuta kapısı." },
+    { name: "MT5 Ticaret Motoru", url: "/mt5/index.html", desc: "33 varlık 4H matris, WFO/Backtest ve Spread/Swap kalkanı." },
+    { name: "İddaa & TJK Analitik", url: "/iddaa/index.html", desc: "Dixon-Coles, Bayes konsensüs ve kupon takip ekranları." },
+    { name: "Merkezi Rehber & Gruplar", url: "/rehber/index.html", desc: "İzole rehber, CSV/Excel aktarımı ve mesaj grupları." },
+    { name: "Üyelik & Sözleşmeler", url: "/uyelik/index.html", desc: "Üyelik, doğrulama ve KVKK sözleşme merkezi." },
+    { name: "Site Ayarları", url: "/ayarlar/index.html", desc: "Tema, ses, dalga arka planı ve dokunsal ayarlar." }
   ];
-  var YEREL_SERVISLER = [
-    { name: "NexTR Yerel Komuta Merkezi", url: "http://127.0.0.1:5000", desc: "Ana Flask sunucusu, portföy, kasa ve ticaret/analitik motorları." },
-    { name: "Sudeloji Yerel Sunucu", url: "http://127.0.0.1:5055", desc: "Sudeloji yerel Flask geliştirme ve klinik test sunucusu." },
-    { name: "Maestro AI Köprüsü", url: "http://127.0.0.1:5077", desc: "Yerel ajansal CLI ve kod denetim köprüsü." }
+  var YEREL_SERVISLER = _odyMi ? [
+    { name: "Sudeloji Yerel Sunucu", url: "http://127.0.0.1:5055", desc: "Sudeloji yerel Flask geliştirme ve klinik test sunucusu." }
+  ] : [
+    { name: "NexTR Yerel Komuta Merkezi", url: "http://127.0.0.1:5000", desc: "Ana Flask sunucusu, portföy, kasa ve ticaret/analitik motorları." }
   ];
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
