@@ -122,3 +122,20 @@ footer.nx-a5-footer {
 
 .app-shell .pill,
 .nx-pill { border-radius: var(--nx-radius-pill) !important; }
+
+
+/* Gec yuklenen JS/Tema katmanlarinin gri ortusunu engelle */
+html #nxKarsilamaOverlay.nx-welcome-overlay,
+html[data-theme] #nxKarsilamaOverlay.nx-welcome-overlay {
+  background: radial-gradient(circle at 50% 25%, rgba(12, 19, 34, 0.92), rgba(4, 7, 14, 0.97)) !important;
+}
+html #nxKarsilamaOverlay .nx-welcome-card,
+html[data-theme] #nxKarsilamaOverlay .nx-welcome-card {
+  background: linear-gradient(165deg, rgba(13, 20, 36, 0.96), rgba(8, 13, 24, 0.99)) !important;
+  border: 1px solid rgba(212, 175, 55, 0.30) !important;
+}
+#nxKarsilamaOverlay .nx-welcome-card::before,
+#nxKarsilamaOverlay .nx-welcome-card::after {
+  background: transparent !important;
+  opacity: 0 !important;
+}

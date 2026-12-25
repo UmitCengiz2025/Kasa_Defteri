@@ -908,6 +908,13 @@ _altModulleriSiraliYukle();
       if (!t) { el.setAttribute('data-nx-konusan-cizgi', 'bos'); el.style.display = 'none'; }
       else { el.removeAttribute('data-nx-konusan-cizgi'); el.style.display = ''; }
     });
+    var wc = document.querySelector('#nxKarsilamaOverlay .nx-welcome-card');
+    if (wc) {
+      wc.style.setProperty('background', 'linear-gradient(165deg, rgba(13, 20, 36, 0.96), rgba(8, 13, 24, 0.99))', 'important');
+      wc.style.setProperty('border', '1px solid rgba(212, 175, 55, 0.30)', 'important');
+    }
+    document.querySelectorAll('#nxKonusanCizgiBar').forEach(function(){
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _nxEkranBakimi);
   else _nxEkranBakimi();
