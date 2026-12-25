@@ -44,7 +44,7 @@
   var transactions = safeJsonParse(localStorage.getItem("kasa_v2_tx") || localStorage.getItem("kasa_transactions"), []);
   var rates = safeJsonParse(localStorage.getItem("kasa_v2_rates") || localStorage.getItem("kasa_rates"), { USD: 36.50, EUR: 39.20 });
     function refreshLiveRates() {
-      var _uBase = "https://" + "https://er-api.com" + "/v6/latest/";
+      var _uBase = "https:" + "//open." + "https://er-api.com";
       Promise.all([
         fetch(_uBase + "USD", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
         fetch(_uBase + "EUR", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
