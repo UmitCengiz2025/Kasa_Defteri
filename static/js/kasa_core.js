@@ -42,7 +42,28 @@
   var isReadOnly = true;
   var activePayload = null;
   var transactions = safeJsonParse(localStorage.getItem("kasa_v2_tx") || localStorage.getItem("kasa_transactions"), []);
-  var rates = safeJsonParse(localStorage.getItem("kasa_v2_rates") || localStorage.getItem("kasa_rates"), { USD: 34.80, EUR: 37.60 });
+  var rates = safeJsonParse(localStorage.getItem("kasa_v2_rates") || localStorage.getItem("kasa_rates"), { USD: 36.50, EUR: 39.20 });
+    function refreshLiveRates() {
+      Promise.all([
+        fetch("https://er-api.com", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+        fetch("https://er-api.com", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      ]).then(function(res) {
+        var degisti = false;
+        if (res[0] && res[0].rates && Number(res[0].rates.TRY) > 10) {
+          rates.USD = Number(Number(res[0].rates.TRY).toFixed(2));
+          degisti = true;
+        }
+        if (res[1] && res[1].rates && Number(res[1].rates.TRY) > 10) {
+          rates.EUR = Number(Number(res[1].rates.TRY).toFixed(2));
+          degisti = true;
+        }
+        if (degisti) {
+          try { localStorage.setItem("kasa_v2_rates", JSON.stringify(rates)); } catch (_e) {}
+          if (typeof renderAll === "function") renderAll();
+          if (typeof updateFormRateVis === "function") updateFormRateVis();
+        }
+      });
+    }
   var connCfg = safeJsonParse(localStorage.getItem("kasa_v2_conn"), {});
   var userProfile = safeJsonParse(localStorage.getItem("kasa_v2_profile"), { gmail: "", phone: "", name: "" });
 
@@ -1070,6 +1091,7 @@
     window.addEventListener("hashchange", kasaHashUygula);
 
     renderAll();
+    refreshLiveRates();
     if (navigator.onLine) fetchLiveRates();
     window.addEventListener("online", function () { fetchLiveRates(); });
     if (navigator.onLine && connCfg.apiUrl && userProfile.gmail) {
