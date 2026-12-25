@@ -860,15 +860,61 @@ _altModulleriSiraliYukle();
 })(); /* nx-ses-btn-sync-v136 */
 
 
+
+
 ;(function(){
-  function _nxBosCizgiGizle(){
-    document.querySelectorAll('#nxKonusanCizgi,.nx-konusan-cizgi,#nxSpeechLine,.nx-speech-line').forEach(function(el){
+  // 1) Alt alan adlari arasi yonetici oturumu aktarimi (#nx_oturum=...)
+  try {
+    var mHash = String(location.hash || '').match(/nx_oturum=([^&]+)/);
+    if (mHash && mHash[1]) {
+      var coz = JSON.parse(decodeURIComponent(mHash[1]));
+      if (coz && coz.ad) {
+        localStorage.setItem('nx_aktif_oturum', JSON.stringify(coz));
+        if (coz.rol) localStorage.setItem('nx_aktif_rol', String(coz.rol));
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    var kayitli = JSON.parse(localStorage.getItem('nx_aktif_oturum') || 'null');
+    if (kayitli && kayitli.ad) {
+      document.querySelectorAll('a[href*="kasa.nextr.tr"], a[href*="odyoloji.nextr.tr"], a[href*="nextr.tr"]').forEach(function(a){
+        if (a.dataset.nxOturumBagli) return;
+        a.dataset.nxOturumBagli = '1';
+        a.addEventListener('click', function(){
+          try {
+            var u = new URL(a.href);
+            if (u.hostname !== location.hostname) {
+              u.hash = 'nx_oturum=' + encodeURIComponent(JSON.stringify(kayitli));
+              a.href = u.toString();
+            }
+          } catch (_e) {}
+        });
+      });
+    }
+  } catch (_eOturum) {}
+
+  // 2) Bos Konusan Cizgi Bar (#nxKonusanCizgiBar) gizleyici + Karsilama overlay koyu cam uyumu
+  function _nxEkranBakimi(){
+    document.querySelectorAll('#nxKonusanCizgiBar,#nxKonusanCizgi,.nx-konusan-cizgi,#nxSpeechLine,.nx-speech-line').forEach(function(el){
       var t = (el.textContent || '').replace(/[|\s\u00a0]/g, '');
       if (!t) { el.setAttribute('data-nx-konusan-cizgi', 'bos'); el.style.display = 'none'; }
       else { el.removeAttribute('data-nx-konusan-cizgi'); el.style.display = ''; }
     });
+    // Karsilama modalini da koyu cam temaya cek
+    document.querySelectorAll('div,section').forEach(function(el){
+      var txt = (el.textContent || '');
+      if (txt.indexOf('NexTR Dijital Ekosistem') !== -1 && txt.indexOf('?yeliksiz Deneme ile Devam Et') !== -1 && el.offsetHeight > 220 && el.offsetWidth > 320 && el.offsetWidth < window.innerWidth * 0.92) {
+        el.style.background = 'linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(11, 18, 32, 0.98))';
+        el.style.border = '1px solid rgba(212, 175, 55, 0.30)';
+        el.style.color = '#f8fafc';
+      }
+      if ((txt.indexOf('Devam Et') !== -1 || txt.indexOf('+ Yeni ?ye') !== -1) && txt.indexOf('hologram') !== -1 && el.offsetHeight > 120 && el.offsetHeight < 340) {
+        el.style.background = 'linear-gradient(155deg, rgba(22, 32, 54, 0.94), rgba(15, 23, 42, 0.96))';
+        el.style.border = '1px solid rgba(148, 163, 184, 0.25)';
+        el.style.color = '#f8fafc';
+      }
+    });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _nxBosCizgiGizle);
-  else _nxBosCizgiGizle();
-  setInterval(_nxBosCizgiGizle, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _nxEkranBakimi);
+  else _nxEkranBakimi();
+  setInterval(_nxEkranBakimi, 700);
 })();

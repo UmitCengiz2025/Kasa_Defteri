@@ -10,16 +10,66 @@
 }
 
 /* Bos veya yalnizca imlec (|) iceren Konusan Cizgi seridini gizle */
+#nxKonusanCizgiBar:empty,
+#nxKonusanCizgiBar[data-nx-konusan-cizgi="bos"],
 #nxKonusanCizgi:empty,
 .nx-konusan-cizgi:empty,
-#nxSpeechLine:empty,
-.nx-speech-line:empty,
 [data-nx-konusan-cizgi="bos"] {
   display: none !important;
   height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
+}
+
+/* Giris Karsilama Ekrani (Devam Et / + Yeni Uye) Koyu Cam Standart Kabuk */
+#nxKarsilamaOverlay,
+.nx-karsilama-overlay,
+.nx-welcome-backdrop {
+  background: rgba(6, 10, 18, 0.86) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+#nxKarsilamaPanel,
+.nx-karsilama-panel,
+.nx-welcome-panel,
+.nx-welcome-box {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(11, 18, 32, 0.98)) !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+  color: #f8fafc !important;
+  border-radius: 18px !important;
+}
+
+#nxKarsilamaPanel h1, #nxKarsilamaPanel h2, .nx-karsilama-panel h2, .nx-welcome-panel h2 {
+  color: #f8fafc !important;
+}
+
+#nxKarsilamaPanel p, .nx-karsilama-panel p, .nx-welcome-panel p {
+  color: #94a3b8 !important;
+}
+
+.nx-karsilama-kart,
+.nx-welcome-card,
+#nxKarsilamaPanel .nx-holo-card,
+#nxKarsilamaPanel [role="button"] {
+  background: linear-gradient(155deg, rgba(22, 32, 54, 0.92), rgba(15, 23, 42, 0.95)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #f8fafc !important;
+  border-radius: 14px !important;
+}
+
+.nx-karsilama-kart:hover,
+.nx-welcome-card:hover,
+#nxKarsilamaPanel .nx-holo-card:hover {
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.14) !important;
+}
+
+.nx-karsilama-kart *,
+.nx-welcome-card *,
+#nxKarsilamaPanel .nx-holo-card * {
+  color: inherit !important;
 }
 
 /* Tum alt sitelerde ortak kart, buton ve ust/alt bar olculeri */
