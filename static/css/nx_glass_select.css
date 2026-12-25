@@ -4,9 +4,16 @@
   display: inline-flex;
   align-items: stretch;
   min-width: 110px;
+  max-width: 100%;
   vertical-align: middle;
   font-family: inherit;
   z-index: 20;
+}
+
+.f-row .nx-glass-select {
+  display: flex;
+  width: 100%;
+  min-width: 0;
 }
 
 .nx-glass-select.is-open {
@@ -15,7 +22,7 @@
 
 .nx-gs-trigger {
   width: 100%;
-  min-height: 30px;
+  min-height: 34px;
   padding: 4px 10px;
   border-radius: 7px;
   border: 1px solid var(--nx-border, #94a3b8);
@@ -156,4 +163,25 @@ html[data-theme="renkli"] .nx-gs-opt.is-selected {
   background: #dbeafe;
   border-color: #1e3a8a;
   color: #1e3a8a;
+}
+
+html[data-theme="dokulu"] .nx-gs-trigger {
+  background: var(--nx-surface, #f7f5ef);
+  border-color: var(--nx-border-strong, #b8b2a2);
+  color: var(--nx-text, #26241f);
+}
+
+html[data-theme="dokulu"] .nx-gs-menu {
+  background: rgba(247, 245, 239, 0.96);
+  border-color: var(--nx-border-strong, #b8b2a2);
+}
+
+html[data-theme="dokulu"] .nx-gs-opt {
+  color: var(--nx-text, #26241f);
+}
+
+html[data-theme="dokulu"] .nx-gs-opt.is-selected {
+  background: rgba(122, 88, 8, 0.14);
+  border-color: var(--nx-accent, #7a5808);
+  color: var(--nx-accent, #7a5808);
 }

@@ -1,0 +1,39 @@
+/* === NexTR & Sudeloji TEK STANDART KART & ZÜMRÜT TEMA (CR80 1.586:1) === */
+:root {
+  --nx-bg-deep: #040c0a;
+  --nx-bg-surface: #081512;
+  --nx-bg-panel: #0b1d18;
+  --nx-border-emerald: rgba(52, 211, 153, 0.24);
+  --nx-card-w: 340px;
+  --nx-card-h: 214px;
+  --nx-card-ratio: 1.586 / 1;
+}
+
+body.theme-dark, [data-theme="dark"] body, body[data-nx-surface="dark"] {
+  background: radial-gradient(circle at 50% 18%, #0d261f 0%, #050f0c 55%, #030807 100%) !important;
+  color: #ecfdf5 !important;
+}
+
+/* Giris kartlari (Devam Et / + Yeni Uye) ve ic vitrin kartlari birebir ayni olcu */
+.nx-entry-cards, .sud-entry-cards, .entry-card-grid, .giris-kart-izgara {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 18px !important;
+}
+
+.nx-entry-card, .sud-entry-card, .entry-card, .giris-kart, .vitrin-kart, .project-hero-card {
+  width: var(--nx-card-w) !important;
+  max-width: 92vw !important;
+  height: var(--nx-card-h) !important;
+  aspect-ratio: var(--nx-card-ratio) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--nx-border-emerald) !important;
+  box-sizing: border-box !important;
+}
+
+/* 3. resimdeki ic vitrin bolum kutularini 2. resimdeki zumrut-koyu palete esitle */
+.sud-section-box, .module-grid-wrap, .vitrin-ust-kutu, .panel-koyu-kutu {
+  background: linear-gradient(180deg, rgba(10, 27, 22, 0.94) 0%, rgba(5, 15, 12, 0.98) 100%) !important;
+  border: 1px solid var(--nx-border-emerald) !important;
+}

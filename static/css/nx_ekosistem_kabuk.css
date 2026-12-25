@@ -1,0 +1,57 @@
+/* NexTR Ekosistem Tek Standart Gorsel Kabuk (Single Source of Truth) */
+:root {
+  --nx-radius-card: 14px;
+  --nx-radius-btn: 10px;
+  --nx-radius-pill: 999px;
+  --nx-pad-card: 16px;
+  --nx-bar-h: 64px;
+  --nx-btn-h: 36px;
+  --nx-btn-lg-h: 42px;
+}
+
+/* Bos veya yalnizca imlec (|) iceren Konusan Cizgi seridini gizle */
+#nxKonusanCizgi:empty,
+.nx-konusan-cizgi:empty,
+#nxSpeechLine:empty,
+.nx-speech-line:empty,
+[data-nx-konusan-cizgi="bos"] {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* Tum alt sitelerde ortak kart, buton ve ust/alt bar olculeri */
+.app-shell .card,
+.nx-card,
+.nx-proj-card {
+  border-radius: var(--nx-radius-card) !important;
+  padding: var(--nx-pad-card) !important;
+}
+
+.app-shell .btn,
+.nx-btn {
+  border-radius: var(--nx-radius-btn) !important;
+  min-height: var(--nx-btn-h);
+  font-weight: 600;
+}
+
+.app-shell .btn-block,
+.app-shell .btn-lg {
+  min-height: var(--nx-btn-lg-h);
+}
+
+.app-shell .pill,
+.nx-pill {
+  border-radius: var(--nx-radius-pill) !important;
+}
+
+.nx-a5-bar {
+  min-height: var(--nx-bar-h) !important;
+}
+
+.nx-a5-footer {
+  border-radius: 12px;
+  margin-top: 14px;
+}

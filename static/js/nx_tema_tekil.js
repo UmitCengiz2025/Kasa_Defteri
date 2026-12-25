@@ -229,6 +229,9 @@
       if (!hedef.hareketNormal) root.setAttribute("data-motion", "reduced");
       else root.removeAttribute("data-motion");
     }
+    try {
+      global.dispatchEvent(new CustomEvent("nx-gorsel-degisti", { detail: hedef }));
+    } catch (_) {}
     return hedef;
   }
 
