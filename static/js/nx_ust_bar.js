@@ -864,27 +864,15 @@ _altModulleriSiraliYukle();
 
 
 
+
+
 ;(function(){
   try {
-    var mHash = String(location.hash || '').match(/nx_oturum_paketi=([^&]+)/);
-    if (mHash && mHash[1]) {
-      var paket = JSON.parse(decodeURIComponent(mHash[1]));
-      if (paket && typeof paket === 'object') {
-        Object.keys(paket).forEach(function(k){
-          try { localStorage.setItem(k, paket[k]); } catch (_e) {}
-        });
-      }
+    var mH = String(location.hash || '').match(/nx_oturum_paketi=([^&]+)/);
+    if (mH && mH[1]) {
+      var pkt = JSON.parse(decodeURIComponent(mH[1]));
+      Object.keys(pkt || {}).forEach(function(k){ try { localStorage.setItem(k, pkt[k]); } catch (_e) {} });
       history.replaceState(null, '', location.pathname + location.search);
-    }
-    function _nxOturumPaketiTopla() {
-      var p = {};
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && (k.indexOf('nx_') === 0 || k.indexOf('nextr_') === 0)) {
-          p[k] = localStorage.getItem(k);
-        }
-      }
-      return p;
     }
     document.addEventListener('click', function(ev){
       var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
@@ -892,31 +880,44 @@ _altModulleriSiraliYukle();
       try {
         var u = new URL(a.href, location.href);
         if (u.hostname.endsWith('nextr.tr') && u.hostname !== location.hostname) {
-          var pkt = _nxOturumPaketiTopla();
-          if (Object.keys(pkt).length > 0) {
-            u.hash = 'nx_oturum_paketi=' + encodeURIComponent(JSON.stringify(pkt));
-            a.href = u.toString();
+          var p = {};
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && (k.indexOf('nx_') === 0 || k.indexOf('nextr_') === 0)) p[k] = localStorage.getItem(k);
           }
+          if (Object.keys(p).length > 0) { u.hash = 'nx_oturum_paketi=' + encodeURIComponent(JSON.stringify(p)); a.href = u.toString(); }
         }
       } catch (_e) {}
     }, true);
-  } catch (_eOturum) {}
+  } catch (_eO) {}
 
-  function _nxEkranBakimi(){
-    document.querySelectorAll('#nxKonusanCizgiBar,#nxKonusanCizgi,.nx-konusan-cizgi,#nxSpeechLine,.nx-speech-line').forEach(function(el){
+  var _bgIkon = ['circuit-board.svg', 'graph-paper.svg', 'bubbles.svg', 'stripes.svg', 'plus.svg', 'diagonal-lines.svg', 'hexagons.svg'];
+  function _nxBgDesen() {
+    var hv = (Array.isArray(window.SUD_VITRIN_SVG_ARSIV) && window.SUD_VITRIN_SVG_ARSIV.length) ? window.SUD_VITRIN_SVG_ARSIV : _bgIkon;
+    var sec = hv[Math.floor(Math.random() * hv.length)] || 'circuit-board.svg';
+    document.documentElement.style.setProperty('--nx-bg-svg-url', 'url("/static/img/vitrin_ikonlar/' + encodeURIComponent(sec) + '")');
+  }
+  function _nxBakim() {
+    document.querySelectorAll('.nx-a5-bar img.nx-a5-logo, .nx-a5-bar-sol > img').forEach(function(img){
+      if (img.closest('.nx-logo-seal')) return;
+      var w = document.createElement('span'); w.className = 'nx-logo-seal';
+      var g = document.createElement('span'); g.className = 'nx-logo-seal-glow';
+      var s = document.createElement('span'); s.className = 'nx-logo-seal-sweep';
+      img.parentNode.insertBefore(w, img); w.appendChild(g); w.appendChild(s); w.appendChild(img);
+    });
+    document.querySelectorAll('#nxKonusanCizgiBar,#nxKonusanCizgi,.nx-konusan-cizgi').forEach(function(el){
       var t = (el.textContent || '').replace(/[|\s\u00a0]/g, '');
       if (!t) { el.setAttribute('data-nx-konusan-cizgi', 'bos'); el.style.display = 'none'; }
       else { el.removeAttribute('data-nx-konusan-cizgi'); el.style.display = ''; }
     });
     var wc = document.querySelector('#nxKarsilamaOverlay .nx-welcome-card');
     if (wc) {
-      wc.style.setProperty('background', 'linear-gradient(165deg, rgba(13, 20, 36, 0.96), rgba(8, 13, 24, 0.99))', 'important');
-      wc.style.setProperty('border', '1px solid rgba(212, 175, 55, 0.30)', 'important');
+      wc.style.setProperty('background', 'linear-gradient(165deg, rgba(13, 20, 36, 0.98), rgba(8, 13, 24, 0.99))', 'important');
+      wc.style.setProperty('border', '1px solid rgba(212, 175, 55, 0.35)', 'important');
     }
-    document.querySelectorAll('#nxKonusanCizgiBar').forEach(function(){
-    });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _nxEkranBakimi);
-  else _nxEkranBakimi();
-  setInterval(_nxEkranBakimi, 800);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ _nxBakim(); _nxBgDesen(); });
+  else { _nxBakim(); _nxBgDesen(); }
+  setInterval(_nxBakim, 700);
+  setInterval(_nxBgDesen, 5300);
 })();

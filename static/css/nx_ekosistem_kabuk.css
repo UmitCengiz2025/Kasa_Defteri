@@ -1,141 +1,50 @@
-/* NexTR Ekosistem Tek Standart Gorsel Kabuk (Full-Bleed Bar + Standart Cerceve) */
-:root {
-  --nx-radius-card: 14px;
-  --nx-radius-btn: 10px;
-  --nx-radius-pill: 999px;
-  --nx-pad-card: 16px;
-  --nx-bar-h: 66px;
-  --nx-btn-h: 38px;
-  --nx-btn-lg-h: 42px;
+/* NexTR Tek Standart Kabuk: Asenkron Arka Plan Desen + Hologram Logo + Full-Bleed Bar */
+:root { --nx-radius-card: 18px; --nx-radius-btn: 10px; --nx-radius-pill: 999px; --nx-pad-card: 16px; --nx-bar-h: 78px; }
+html, body { background-color: #080d18 !important; color: #f8fafc !important; }
+body::before, #nxKarsilamaOverlay::before {
+  content: "" !important; position: fixed !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important;
+  background-image: var(--nx-bg-svg-url) !important; background-repeat: repeat !important; background-size: 38px 38px !important;
+  opacity: 0.055 !important; filter: invert(1) brightness(1.4) !important;
 }
-
-/* Ust Bar ve Alt Bar: Dar ic cerceveden cikartilmis tam ekran genisligi (Full-Bleed) */
-body > .nx-a5-bar,
-.app-shell > .nx-a5-bar,
-.nx-wrap > .nx-a5-bar,
-.nx-shell > .nx-a5-bar,
-header.nx-a5-bar {
-  width: 100vw !important;
-  max-width: 100vw !important;
-  margin-left: calc(50% - 50vw) !important;
-  margin-right: calc(50% - 50vw) !important;
-  margin-top: 0 !important;
-  border-radius: 0 !important;
-  border-left: 0 !important;
-  border-right: 0 !important;
-  border-top: 0 !important;
-  padding: 10px 24px !important;
-  min-height: var(--nx-bar-h) !important;
-  box-sizing: border-box !important;
+body > *, .app-shell { position: relative; z-index: 1; }
+#nxGirisDalgaCanvas { opacity: 0.12 !important; }
+html #nxKarsilamaOverlay.nx-welcome-overlay, html[data-theme] #nxKarsilamaOverlay.nx-welcome-overlay {
+  background: radial-gradient(circle at 50% 20%, rgba(15, 23, 42, 0.92), rgba(6, 10, 19, 0.97)) !important;
+  backdrop-filter: blur(12px) !important;
 }
-
-body > .nx-a5-footer,
-.app-shell > .nx-a5-footer,
-.nx-wrap > .nx-a5-footer,
-.nx-shell > .nx-a5-footer,
-footer.nx-a5-footer {
-  width: 100vw !important;
-  max-width: 100vw !important;
-  margin-left: calc(50% - 50vw) !important;
-  margin-right: calc(50% - 50vw) !important;
-  margin-bottom: 0 !important;
-  border-radius: 0 !important;
-  border-left: 0 !important;
-  border-right: 0 !important;
-  border-bottom: 0 !important;
-  padding: 12px 24px !important;
-  box-sizing: border-box !important;
+html #nxKarsilamaOverlay .nx-welcome-card, html[data-theme] #nxKarsilamaOverlay .nx-welcome-card {
+  width: min(860px, 94vw) !important; max-width: 860px !important;
+  background: linear-gradient(165deg, rgba(13, 20, 36, 0.98), rgba(8, 13, 24, 0.99)) !important;
+  border: 1px solid rgba(212, 175, 55, 0.35) !important; border-radius: 20px !important; color: #f8fafc !important;
 }
-
-/* Bos veya yalnizca imlec (|) iceren Konusan Cizgi seridini gizle */
-#nxKonusanCizgiBar:empty,
-#nxKonusanCizgiBar[data-nx-konusan-cizgi="bos"],
-#nxKonusanCizgi:empty,
-.nx-konusan-cizgi:empty,
-[data-nx-konusan-cizgi="bos"] {
-  display: none !important;
-  height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-}
-
-/* Giris Karsilama Ekrani: Ana Sayfa Hologram Vitrin Kartlari ile Birebir Ayni Ozellikler */
-#nxKarsilamaOverlay.nx-welcome-overlay {
-  background: radial-gradient(circle at 50% 25%, rgba(12, 19, 34, 0.88), rgba(4, 7, 14, 0.95)) !important;
-  backdrop-filter: blur(16px) !important;
-}
-
-#nxKarsilamaOverlay .nx-welcome-card {
-  background: linear-gradient(165deg, rgba(13, 20, 36, 0.94), rgba(8, 13, 24, 0.97)) !important;
-  border: 1px solid rgba(212, 175, 55, 0.28) !important;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  border-radius: 18px !important;
-  color: #f8fafc !important;
-}
-
-#nxKarsilamaOverlay .nx-welcome-baslik { color: #f8fafc !important; }
-#nxKarsilamaOverlay .nx-welcome-alt { color: #94a3b8 !important; }
-
-/* Ana sayfadaki .nx-secili-cihaz-kart desenini (--c-svg-url), 3B egimini ve prizmatik hologramini koru */
+#nxKarsilamaOverlay .nx-welcome-card::before, #nxKarsilamaOverlay .nx-welcome-card::after { display: none !important; }
+#nxKarsilamaOverlay .nx-welcome-baslik, #nxKarsilamaOverlay .nx-welcome-holo-kart .nx-sck-baslik { color: #ffffff !important; }
+#nxKarsilamaOverlay .nx-welcome-alt, #nxKarsilamaOverlay .nx-welcome-holo-kart .nx-sck-alt, #nxKarsilamaOverlay .nx-welcome-holo-kart .nx-sck-altbar span { color: #cbd5e1 !important; }
 #nxKarsilamaOverlay .nx-secili-cihaz-kart.nx-welcome-holo-kart {
-  background-color: #0e1628 !important;
-  border-color: rgba(212, 175, 55, 0.30) !important;
-  color: #f8fafc !important;
-  transform-style: preserve-3d !important;
-  transition: transform 0.18s ease-out, box-shadow 0.22s ease, border-color 0.22s ease !important;
+  min-height: 224px !important; border-radius: 18px !important; background-color: #0e1628 !important;
+  border: 1px solid rgba(212, 175, 55, 0.32) !important; color: #f8fafc !important; transform-style: preserve-3d !important;
 }
-
-#nxKarsilamaOverlay .nx-welcome-holo-kart:hover {
-  border-color: rgba(212, 175, 55, 0.68) !important;
-  box-shadow: 0 18px 40px rgba(212, 175, 55, 0.18), 0 0 24px rgba(56, 189, 248, 0.14) !important;
+#nxKarsilamaOverlay .nx-welcome-guest { background: rgba(15, 23, 42, 0.92) !important; border: 1px solid rgba(212, 175, 55, 0.28) !important; color: #f8fafc !important; }
+.nx-a5-bar .nx-logo-seal {
+  width: 60px !important; height: 60px !important; min-width: 60px !important; border-radius: 50% !important;
+  position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  overflow: hidden !important; border: 1.5px solid rgba(212, 175, 55, 0.45) !important; background: #0b1220 !important;
 }
-
-#nxKarsilamaOverlay .nx-welcome-holo-kart .nx-sck-baslik { color: #f8fafc !important; }
-#nxKarsilamaOverlay .nx-welcome-holo-kart .nx-sck-alt,
-#nxKarsilamaOverlay .nx-welcome-holo-kart .nx-sck-altbar span { color: #cbd5e1 !important; }
-
-#nxKarsilamaOverlay .nx-welcome-guest {
-  background: rgba(15, 23, 42, 0.88) !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
-  color: #e2e8f0 !important;
-  border-radius: 10px !important;
+.nx-a5-bar .nx-logo-seal .nx-logo-seal-glow, #nxWlcLogoKutu .nx-logo-seal-glow {
+  display: block !important; position: absolute !important; inset: -35% !important; z-index: 1 !important; pointer-events: none !important;
+  background: conic-gradient(from var(--nx-holo-hue, 0deg), #ff6b9d, #ffd166, #06d6a0, #38bdf8, #a78bfa, #ff6b9d) !important;
+  animation: nxLogoDon 7s linear infinite !important; opacity: 0.92 !important;
 }
-
-/* Ortak kart, buton ve pill olculeri */
-.app-shell .card,
-.nx-card,
-.nx-proj-card {
-  border-radius: var(--nx-radius-card) !important;
-  padding: var(--nx-pad-card) !important;
+.nx-a5-bar .nx-logo-seal .nx-logo-seal-sweep, #nxWlcLogoKutu .nx-logo-seal-sweep {
+  display: block !important; position: absolute !important; inset: 0 !important; z-index: 2 !important; pointer-events: none !important;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.92) 50%, transparent 62%) !important;
+  background-size: 240% 100% !important; animation: nxLogoIsikAk 2.1s linear infinite !important;
 }
-
-.app-shell .btn,
-.nx-btn {
-  border-radius: var(--nx-radius-btn) !important;
-  min-height: var(--nx-btn-h);
-  font-weight: 600;
+.nx-a5-bar .nx-logo-seal img { position: relative !important; z-index: 3 !important; width: 68% !important; height: 68% !important; object-fit: contain !important; }
+@keyframes nxLogoDon { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+body > .nx-a5-bar, .app-shell > .nx-a5-bar, .nx-wrap > .nx-a5-bar, header.nx-a5-bar,
+body > .nx-a5-footer, .app-shell > .nx-a5-footer, .nx-wrap > .nx-a5-footer, footer.nx-a5-footer {
+  width: 100vw !important; max-width: 100vw !important; margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important;
+  border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; padding: 10px 24px !important; box-sizing: border-box !important;
 }
-
-.app-shell .btn-block,
-.app-shell .btn-lg { min-height: var(--nx-btn-lg-h); }
-
-.app-shell .pill,
-.nx-pill { border-radius: var(--nx-radius-pill) !important; }
-
-
-/* Gec yuklenen JS/Tema katmanlarinin gri ortusunu engelle */
-html #nxKarsilamaOverlay.nx-welcome-overlay,
-html[data-theme] #nxKarsilamaOverlay.nx-welcome-overlay {
-  background: radial-gradient(circle at 50% 25%, rgba(12, 19, 34, 0.92), rgba(4, 7, 14, 0.97)) !important;
-}
-html #nxKarsilamaOverlay .nx-welcome-card,
-html[data-theme] #nxKarsilamaOverlay .nx-welcome-card {
-  background: linear-gradient(165deg, rgba(13, 20, 36, 0.96), rgba(8, 13, 24, 0.99)) !important;
-  border: 1px solid rgba(212, 175, 55, 0.30) !important;
-}
-#nxKarsilamaOverlay .nx-welcome-card::before,
-#nxKarsilamaOverlay .nx-welcome-card::after {
-  background: transparent !important;
-  opacity: 0 !important;
-}
+#nxKonusanCizgiBar:empty, #nxKonusanCizgiBar[data-nx-konusan-cizgi="bos"], [data-nx-konusan-cizgi="bos"] { display: none !important; }
