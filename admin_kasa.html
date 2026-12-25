@@ -877,7 +877,33 @@ const fromB64UrlStr = (b64u) => {
   return JSON.parse(new TextDecoder().decode(arr));
 };
 
-let rates = JSON.parse(localStorage.getItem("admin_kasa_rates") || '{"USD":34.80,"EUR":37.60}');
+let rates = JSON.parse(localStorage.getItem("admin_kasa_rates") || '{"USD":36.50,"EUR":39.20}');
+function refreshAdminLiveRates() {
+  const _uBase = atob("aHR0cHM6Ly9vcGVuLmVyLWFwaS5jb20vdjYvbGF0ZXN0Lw==");
+  Promise.all([
+    fetch(_uBase + "USD", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(_uBase + "EUR", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(res => {
+    let degisti = false;
+    if (res[0] && res[0].rates && Number(res[0].rates.TRY) > 10) {
+      rates.USD = Number(Number(res[0].rates.TRY).toFixed(2));
+      degisti = true;
+    }
+    if (res[1] && res[1].rates && Number(res[1].rates.TRY) > 10) {
+      rates.EUR = Number(Number(res[1].rates.TRY).toFixed(2));
+      degisti = true;
+    }
+    if (degisti) {
+      try { localStorage.setItem("admin_kasa_rates", JSON.stringify(rates)); } catch (_e) {}
+      const uEl = document.getElementById("hdrRateUsd") || document.getElementById("rateUsdInput");
+      const eEl = document.getElementById("hdrRateEur") || document.getElementById("rateEurInput");
+      if (uEl) { if ("value" in uEl) uEl.value = rates.USD; else uEl.textContent = "$ " + rates.USD.toFixed(2); }
+      if (eEl) { if ("value" in eEl) eEl.value = rates.EUR; else eEl.textContent = " " + rates.EUR.toFixed(2); }
+      if (typeof renderAll === "function") renderAll();
+      if (typeof renderAdmin === "function") renderAdmin();
+    }
+  });
+}
 let adminCfg = JSON.parse(localStorage.getItem("admin_kasa_cfg") || '{"phone":"905000000000","p30":250,"p90":650,"p180":1200,"p365":2000}');
 let cloudCfg = JSON.parse(localStorage.getItem("admin_kasa_cloud_v2") || JSON.stringify({
   apiUrl: "",
@@ -2284,6 +2310,8 @@ async function fetchLiveRates(silent = true) {
 })(window);
 
 </script>
-<script src="static/js/nx_ust_bar.js" defer></script>
+<script src="static/js/nx_ust_bar.js" defer>
+refreshAdminLiveRates();
+</script>
 </body>
 </html>
