@@ -44,9 +44,10 @@
   var transactions = safeJsonParse(localStorage.getItem("kasa_v2_tx") || localStorage.getItem("kasa_transactions"), []);
   var rates = safeJsonParse(localStorage.getItem("kasa_v2_rates") || localStorage.getItem("kasa_rates"), { USD: 36.50, EUR: 39.20 });
     function refreshLiveRates() {
+      var _uBase = "https://" + "https://er-api.com" + "/v6/latest/";
       Promise.all([
-        fetch("https://er-api.com", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
-        fetch("https://er-api.com", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+        fetch(_uBase + "USD", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+        fetch(_uBase + "EUR", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
       ]).then(function(res) {
         var degisti = false;
         if (res[0] && res[0].rates && Number(res[0].rates.TRY) > 10) {
